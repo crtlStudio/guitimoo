@@ -1,0 +1,42 @@
+/* O fogo de artifício ocupa o palco todo, por cima da ilha, sem apanhar toques */
+.fogo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* O foguete a subir: um risco de luz com cauda */
+.foguete {
+  position: absolute;
+  width: max(4px, 0.6cqw);
+  height: 6cqw;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: linear-gradient(to top, transparent, var(--cor));
+  box-shadow: 0 0 0.8cqw var(--cor);
+}
+
+/* O clarão redondo no momento da explosão */
+.clarao {
+  position: absolute;
+  width: 10cqw;
+  height: 10cqw;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, var(--cor) 35%, transparent 70%);
+}
+
+/* Uma faísca: uma bola brilhante com o centro branco e uma auréola da cor */
+.faisca {
+  --tam: max(7px, 1.3cqw);
+  position: absolute;
+  width: var(--tam);
+  height: var(--tam);
+  margin: calc(var(--tam) / -2) 0 0 calc(var(--tam) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #fff 25%, var(--cor) 60%);
+  box-shadow:
+    0 0 0.6cqw 0.2cqw var(--cor),
+    0 0 1.6cqw 0.4cqw var(--cor);
+}

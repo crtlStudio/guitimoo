@@ -28,6 +28,9 @@ src/
     sons/                efeitos (certo, erro, estrela...) e musica-inicio.m4a
   paginas/               ecrãs partilhados: home, mascotes, niveis, jogos, objetivo, construcao
   mundos/<mascote>/
+    mapa.js              o mapa do mundo (pedras, níveis, cores): o ecrã é o genérico
+                         comum/componentes/mapaMundo/ (rota /mundo/<mascote>; ligar no App.jsx
+                         e com `mundo:` na mascote do config.js)
     jogos/<jogo>/        os ecrãs do jogo (.jsx, .module.css) e as instruções
     jogos/<jogo>/regras/ a lógica do jogo, sem ecrã, com os testes (*.test.js) ao lado
     dados/               os .json do mundo

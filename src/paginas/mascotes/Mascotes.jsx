@@ -19,7 +19,7 @@ const POSICAO = {
  * Escolher a mascote: a criança escolhe quem vai ajudar a acabar o projeto.
  * A mascote que já estava escolhida tem uma estrela. Pode-se trocar sempre:
  * o progresso de cada mascote fica guardado. É a 1.ª escolha: a seguir,
- * o nível (com a mascote escolhida ao lado).
+ * o mapa do mundo da mascote (se já tiver) ou o nível (com a mascote ao lado).
  */
 function Mascotes() {
   const navegar = useNavigate()
@@ -27,7 +27,8 @@ function Mascotes() {
 
   function escolher(id) {
     mudarProgresso((progresso) => escolherMascote(progresso, id))
-    navegar('/nivel')
+    // Mascote com mundo (ex.: o Sapo) → o mapa do mundo; as outras → o nível
+    navegar(MASCOTES.find((m) => m.id === id)?.mundo ?? '/nivel')
   }
 
   return (

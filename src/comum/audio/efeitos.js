@@ -8,6 +8,7 @@
 //   tictac  → o ponteiro do relógio (jogo das Horas) a avançar
 //   cubinho → (Matemática) um cubinho posto num prato
 //   cair    → (Matemática) um cubinho largado fora dos pratos
+//   fogo    → o fogo de artifício da entrada no mapa de um mundo
 //
 // Os ficheiros estão em src/comum/sons/. Para trocar um som, basta
 // substituir o ficheiro mantendo o nome.
@@ -23,6 +24,7 @@ import somToque from '../sons/toque.mp3'
 import somTicTac from '../sons/tictac.mp3'
 import somCubinho from '../sons/cubinho.mp3'
 import somCair from '../sons/cair.mp3'
+import somFogo from '../sons/fogo_artificio.mp3'
 import { volumeDe } from './volume'
 
 // Volume "normal" de cada som (0 = mudo, 1 = máximo). O volume real é este
@@ -36,6 +38,7 @@ const EFEITOS = {
   tictac: { src: somTicTac, volume: 0.35 },
   cubinho: { src: somCubinho, volume: 0.8 }, // Matemática: um cubinho posto num prato
   cair: { src: somCair, volume: 0.7 }, // Matemática: um cubinho largado fora dos pratos
+  fogo: { src: somFogo, volume: 0.8 }, // o fogo de artifício da entrada no mapa do mundo
 }
 
 /**
@@ -69,6 +72,35 @@ export function tocarEfeito(nome) {
   som.off('fade') // se estava a ser calado (calarEfeitos), já não interessa
   som.volume(volumeComDefinicoes(EFEITOS[nome].volume))
   som.play()
+}
+
+/**
+ * Quanto tempo dura um efeito, em segundos (ex.: o fogo de artifício, para a
+ * animação durar o mesmo). Se o som ainda não acabou de carregar, devolve 0.
+ */
+export function duracaoDoEfeito(nome) {
+  const som = obter(nome)
+  return som.state() === 'loaded' ? som.duration() : 0
+}
+
+/**
+ * Pára um efeito que esteja a tocar: já (ex.: a criança saltou a animação),
+ * ou a baixar o volume durante `fade` milissegundos (ex.: cortar o som do
+ * fogo de artifício aos 4 s sem acabar de repente).
+ */
+export function pararEfeito(nome, fade = 0) {
+  const som = carregados[nome]
+  if (!som) return
+  som.off('fade')
+  if (!fade || !som.playing()) {
+    som.stop()
+    return
+  }
+  som.fade(som.volume(), 0, fade)
+  som.once('fade', () => {
+    som.stop()
+    som.volume(volumeComDefinicoes(EFEITOS[nome].volume)) // repõe o volume para a próxima vez
+  })
 }
 
 /**

@@ -1,0 +1,83 @@
+/* A ilha por trás, mais escura, e um cartão claro no meio (medidas em cqw) */
+.veu {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(20, 40, 60, 0.35);
+}
+
+.cartao {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4cqw;
+  padding: 2.5cqw 5cqw 3cqw;
+  border-radius: 3cqw;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.78));
+  border: max(3px, 0.45cqw) solid var(--cor);
+  box-shadow: 0 0.6cqw 2cqw rgba(0, 0, 0, 0.3);
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  color: #5a3912;
+}
+
+.obras {
+  font-size: clamp(40px, 10cqw, 130px);
+  line-height: 1;
+}
+
+.numero {
+  position: absolute;
+  top: -2.4cqw;
+  left: -2.4cqw;
+  display: grid;
+  place-items: center;
+  width: 7cqw;
+  height: 7cqw;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 50%;
+  background: var(--cor);
+  border: max(2px, 0.3cqw) solid #fff;
+  font-size: clamp(18px, 4cqw, 48px);
+  color: #fff;
+  --contorno: #5a3912;
+  text-shadow:
+    -0.06em -0.06em 0 var(--contorno),
+    0.06em -0.06em 0 var(--contorno),
+    -0.06em 0.06em 0 var(--contorno),
+    0.06em 0.06em 0 var(--contorno);
+  box-shadow: 0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.3);
+}
+
+.texto {
+  margin: 0;
+  font-size: clamp(16px, 3.2cqw, 40px);
+}
+
+/* Os botões provisórios ⭐ ⭐⭐ ⭐⭐⭐ */
+.provisorio {
+  display: flex;
+  gap: 1.4cqw;
+  margin-top: 0.6cqw;
+  padding-top: 1.4cqw;
+  border-top: 2px dashed rgba(90, 57, 18, 0.25);
+}
+
+.botao {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.8cqw 1.6cqw;
+  cursor: pointer;
+  font-size: clamp(14px, 2.4cqw, 30px);
+  line-height: 1;
+  border-radius: 999px;
+  background: #fff6d6;
+  border: max(2px, 0.3cqw) solid #f5c96a;
+  box-shadow: 0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.2);
+  -webkit-tap-highlight-color: transparent;
+}

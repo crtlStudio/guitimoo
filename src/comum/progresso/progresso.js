@@ -26,6 +26,7 @@
 //             pecas: { matematica: 2, ... },  // as peças desse projeto que já viu
 //           },
 //           objetivoVisto: true,      // já viu a página do objetivo desta mascote
+//           estrelasDosNiveis: [3, 1, 0, 0, 0],  // o mundo da mascote (ver mundos.js)
 //         },
 //         ...
 //       },
@@ -34,6 +35,7 @@
 // }
 // ============================================================
 import { ESTRELAS_POR_PECA, JOGOS, MASCOTES, NIVEIS, PECAS_POR_COR, PERFIL_PRINCIPAL } from './config'
+import { estrelasVazias, repararEstrelasDosNiveis } from './mundos'
 
 /** A versão da forma dos dados. Sobe quando a forma mudar. */
 export const VERSAO = 1
@@ -83,6 +85,7 @@ function novaMascote() {
     reserva: zeroPorJogo(),
     vistas: { projeto: 0, pecas: zeroPorJogo() },
     objetivoVisto: false,
+    estrelasDosNiveis: estrelasVazias(),
   }
 }
 
@@ -456,6 +459,8 @@ function repararMascote(m) {
     vistas: repararVistas(m.vistas, projetos),
     // Guardado antes de existir a página do objetivo: ainda não a viu
     objetivoVisto: m.objetivoVisto === true,
+    // Guardado antes de existirem os mundos: começa com os níveis a 0
+    estrelasDosNiveis: repararEstrelasDosNiveis(m.estrelasDosNiveis),
   }
 }
 

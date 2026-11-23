@@ -1,0 +1,366 @@
+/*
+ * O mapa do mundo, dentro do palco 16:9 da Moldura.
+ * Medidas em cqw (1% da largura do palco; a altura do palco é 56,25cqw).
+ * Posições das pedras e do sapo em % do palco (vêm do mapa.js do mundo).
+ */
+
+/* Ocupa o palco todo e corta o que sai (a câmara com zoom, o sapo a chegar) */
+.palco {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ---------- A câmara: a ilha, o brilho e o sapo ---------- */
+.camada {
+  position: absolute;
+  inset: 0;
+}
+
+.fundo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* A luz que pulsa por cima da pedra escolhida */
+.brilho {
+  position: absolute;
+  width: var(--tamanho);
+  height: calc(var(--tamanho) * 0.42);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 240, 0.9) 0%,
+    rgba(255, 221, 64, 0.75) 50%,
+    rgba(255, 190, 30, 0.35) 75%
+  );
+  /* Um anel dourado à volta, para se ver bem em qualquer cor de pedra */
+  border: max(3px, 0.45cqw) solid #ffc928;
+  box-shadow: 0 0 2.4cqw 1cqw rgba(255, 205, 50, 0.9);
+  pointer-events: none;
+}
+
+/* O sapo: centrado em x e com os pés (o fundo da imagem) no ponto da pedra */
+.sapo {
+  position: absolute;
+  translate: -50% -100%;
+  pointer-events: none;
+}
+
+.sapoImagem {
+  display: block;
+  height: 100%;
+  width: auto;
+  transform-origin: 50% 100%; /* achata a partir dos pés */
+  filter: drop-shadow(0 0.4cqw 0.5cqw rgba(0, 0, 0, 0.35));
+}
+
+/* ---------- Os níveis: a pedra (para tocar) e a etiqueta ao lado ---------- */
+
+/* Alvo invisível por cima de cada pedra da imagem */
+.pedra {
+  position: absolute;
+  width: var(--tamanho);
+  height: calc(var(--tamanho) * 0.45);
+  min-width: 44px;
+  min-height: 30px;
+  translate: -50% -50%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Etiqueta pequena: a bolinha com o número (na cor da pedra) e o nome.
+   Pode estar ao lado da pedra (.naPedra) ou na lista à direita (.lista). */
+.etiqueta {
+  display: flex;
+  align-items: center;
+  gap: 0.6cqw;
+  height: 4.4cqw;
+  min-height: 30px;
+  padding: 0 1.2cqw 0 0.4cqw;
+  cursor: pointer;
+  font: inherit;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: max(2px, 0.25cqw) solid var(--cor);
+  box-shadow: 0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.25);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Ao lado da pedra: começa em x (no meio da altura, em y) e cresce para a direita */
+.naPedra {
+  position: absolute;
+  translate: 0 -50%;
+}
+
+/* À esquerda da pedra: acaba em x (cresce para a esquerda) */
+.aEsquerda {
+  translate: -100% -50%;
+}
+
+/* A lista das etiquetas, à direita, por cima do céu e das árvores.
+   Todas com a mesma largura (a da mais comprida): stretch estica-as. */
+.lista {
+  position: absolute;
+  top: 2cqw;
+  right: 1.6cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.7cqw;
+}
+
+/* Na lista: um pouco mais pequenas do que na apresentação */
+.etiqueta.naLista {
+  height: 3.7cqw;
+  min-height: 28px;
+  gap: 0.5cqw;
+  padding: 0 1cqw 0 0.3cqw;
+}
+
+.naLista .numero {
+  width: 2.8cqw;
+  height: 2.8cqw;
+  min-width: 21px;
+  min-height: 21px;
+  font-size: clamp(12px, 1.6cqw, 21px);
+}
+
+.naLista .nome {
+  font-size: clamp(10px, 1.3cqw, 17px);
+}
+
+/* O cadeado encostado à direita (as etiquetas têm todas a mesma largura) */
+.naLista .cadeado {
+  margin-left: auto;
+  padding-left: 0.4cqw;
+  font-size: clamp(11px, 1.4cqw, 18px);
+}
+
+/* Depois da apresentação: só a bolinha do número, encostada à pedra
+   (o centro da bolinha fica no ponto `marcador` do mapa.js) */
+.etiqueta.marcador {
+  position: absolute;
+  translate: -50% -50%;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.marcador .numero {
+  width: 3.6cqw;
+  height: 3.6cqw;
+  min-width: 26px;
+  min-height: 26px;
+  border: max(2px, 0.3cqw) solid #fff;
+  box-shadow: 0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.35);
+  font-size: clamp(14px, 2.1cqw, 28px);
+}
+
+/* Número de um nível fechado: cinzento, mas com o contorno branco */
+.fechada.marcador .numero {
+  opacity: 0.85;
+}
+
+.numero {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.4cqw;
+  height: 3.4cqw;
+  min-width: 24px;
+  min-height: 24px;
+  border-radius: 50%;
+  background: var(--cor);
+  font-size: clamp(13px, 2cqw, 26px);
+  line-height: 1;
+  color: #fff;
+  --contorno: #5a3912;
+  text-shadow:
+    -0.06em -0.06em 0 var(--contorno),
+    0.06em -0.06em 0 var(--contorno),
+    -0.06em 0.06em 0 var(--contorno),
+    0.06em 0.06em 0 var(--contorno);
+}
+
+.nome {
+  font-size: clamp(11px, 1.5cqw, 20px);
+  line-height: 1;
+  color: #5a3912;
+}
+
+/* Fechada: mais clara, sem cor viva, com o cadeado */
+.fechada {
+  cursor: default;
+  background: rgba(255, 255, 255, 0.6);
+  border-color: rgba(255, 255, 255, 0.8);
+}
+
+.fechada .numero {
+  filter: grayscale(0.7);
+  opacity: 0.75;
+}
+
+.fechada .nome {
+  opacity: 0.6;
+}
+
+.cadeado {
+  flex: none;
+  margin-left: 0.2cqw;
+  font-size: clamp(12px, 1.7cqw, 22px);
+  line-height: 1;
+}
+
+/* ---------- A dificuldade: em cima à esquerda, por cima das nuvens ---------- */
+/* Os mesmos cartões de vidro do ecrã dos jogos (Jogos.module.css) */
+.dificuldades {
+  position: absolute;
+  top: 1.6cqw;
+  left: 1.6cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8cqw;
+}
+
+.dificuldade {
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+  height: 5.6cqw;
+  min-height: 36px;
+  padding: 0 1.6cqw 0 0.6cqw;
+  cursor: pointer;
+  font: inherit;
+  border-radius: 999px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.2));
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
+  border: max(2px, 0.3cqw) solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 0.4cqw 1cqw rgba(0, 0, 0, 0.2);
+  opacity: 0.8;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A escolhida: contorno dourado e vidro mais claro (como no ecrã dos jogos) */
+.escolhida {
+  border-color: #f5c96a;
+  background: linear-gradient(to bottom, rgba(255, 246, 214, 0.85), rgba(255, 236, 170, 0.55));
+  opacity: 1;
+}
+
+.dificuldadeIcone {
+  width: 4.4cqw;
+  min-width: 28px;
+}
+
+/* Texto dourado com contorno castanho, como os títulos */
+.dificuldadeNome {
+  font-size: clamp(13px, 2.1cqw, 28px);
+  line-height: 1;
+  color: #f5c96a;
+  --contorno: #5a3912;
+  text-shadow:
+    -0.05em -0.05em 0 var(--contorno),
+    0.05em -0.05em 0 var(--contorno),
+    -0.05em 0.05em 0 var(--contorno),
+    0.05em 0.05em 0 var(--contorno),
+    0 0.1em 0.1em rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- O botão verde "Jogar" (em baixo, à esquerda, a pulsar) ---------- */
+.jogarSitio {
+  position: absolute;
+  left: 2.4cqw;
+  bottom: 3cqw;
+}
+
+.jogar {
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+  height: 8cqw;
+  min-height: 52px;
+  padding: 0 3cqw 0 1cqw;
+  cursor: pointer;
+  font: inherit;
+  font-size: clamp(20px, 3.6cqw, 46px);
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0.06em 0 #1f6b2a;
+  border-radius: 999px;
+  background: linear-gradient(to bottom, #6fd36f, #3fa34d 60%, #2f8a3c);
+  border: max(3px, 0.4cqw) solid #fff;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    0 0.5cqw 1.2cqw rgba(0, 0, 0, 0.3);
+  animation: pulsar 1.4s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.jogar:active {
+  animation: none;
+  transform: scale(0.93);
+}
+
+/* A seta ▶ numa bolinha branca */
+.jogarSeta {
+  display: grid;
+  place-items: center;
+  width: 5.6cqw;
+  height: 5.6cqw;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  color: #3fa34d;
+  font-size: 0.7em;
+  text-shadow: none;
+  padding-left: 0.12em; /* o ▶ parece mais centrado */
+}
+
+/* Cresce um pouco e acende uma luz verde à volta, sem parar */
+@keyframes pulsar {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.5),
+      0 0.5cqw 1.2cqw rgba(0, 0, 0, 0.3),
+      0 0 0 0 rgba(111, 211, 111, 0.7);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.5),
+      0 0.5cqw 1.2cqw rgba(0, 0, 0, 0.3),
+      0 0 0 1.4cqw rgba(111, 211, 111, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jogar {
+    animation: none;
+  }
+}

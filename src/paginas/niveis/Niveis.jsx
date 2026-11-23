@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import EcraEscolha from '../../comum/componentes/EcraEscolha'
 import ImagemMascote from '../../comum/componentes/ImagemMascote'
 import { useMascoteAtiva, usePerfil } from '../../comum/componentes/useProgresso'
@@ -18,12 +18,15 @@ import styles from './Niveis.module.css'
  */
 function Niveis() {
   const navegar = useNavigate()
+  const local = useLocation()
   const atual = usePerfil()?.nivel
   const mascote = useMascoteAtiva()
 
   function escolher(id) {
     mudarProgresso((progresso) => escolherNivel(progresso, id))
-    navegar(objetivoJaVisto(progressoAtual()) ? '/jogos' : '/objetivo')
+    // Se veio de um jogo que precisava do nível (ex.: o ▶ da Ilha do Sapo), segue para lá
+    const depois = local.state?.depois
+    navegar(depois ?? (objetivoJaVisto(progressoAtual()) ? '/jogos' : '/objetivo'))
   }
 
   return (

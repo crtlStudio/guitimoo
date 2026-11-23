@@ -88,6 +88,33 @@ function pararMusicaFundo() {
   musica.once('fade', () => musica.stop())
 }
 
+// Músicas de página já a carregar (ver prepararMusica), pelo endereço do ficheiro
+const preparadas = new Map()
+
+/**
+ * Começa a carregar a música de uma página, sem a tocar. Quando o
+ * useMusicaPagina a pedir, já está pronta e começa logo, sem o atraso de
+ * carregar (ex.: no mapa do mundo, para a música entrar mesmo ao mesmo tempo
+ * que o fogo de artifício).
+ */
+export function prepararMusica(src, volume = VOLUME_FUNDO) {
+  if (!src || preparadas.has(src)) return
+  preparadas.set(src, new Howl({ src: [src], loop: true, volume: comDefinicoes(volume), html5: true, mute: mudo }))
+}
+
+/** A música já preparada para este ficheiro (e deixa de estar guardada), ou uma nova. */
+function obterMusica(src, volume) {
+  const preparada = preparadas.get(src)
+  preparadas.delete(src)
+  if (!preparada) {
+    return new Howl({ src: [src], loop: true, volume: comDefinicoes(volume), html5: true, mute: mudo })
+  }
+  // O volume e o som podem ter mudado nas Definições enquanto carregava
+  preparada.volume(comDefinicoes(volume))
+  preparada.mute(mudo)
+  return preparada
+}
+
 /**
  * Para usar nas páginas com som próprio: pára a música de fundo,
  * toca a música da página em loop e, ao sair, a música de fundo recomeça.
@@ -100,9 +127,7 @@ export function useMusicaPagina(src, volume = VOLUME_FUNDO) {
     clearTimeout(retomarTimer)
     pararMusicaFundo()
 
-    const musica = src
-      ? new Howl({ src: [src], loop: true, volume: comDefinicoes(volume), html5: true, mute: mudo })
-      : null
+    const musica = src ? obterMusica(src, volume) : null
     if (musica) {
       musicasAtivas.set(musica, volume)
       musica.play()

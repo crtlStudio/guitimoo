@@ -1,5 +1,8 @@
 import { Routes, Route } from 'react-router-dom'
 import Guarda from './comum/componentes/Guarda'
+import EmConstrucao from './comum/componentes/mapaMundo/EmConstrucao'
+import MapaMundo from './comum/componentes/mapaMundo/MapaMundo'
+import { MAPA_SAPO } from './mundos/sapo/mapa'
 import Home from './paginas/home/Home'
 import Niveis from './paginas/niveis/Niveis'
 import Mascotes from './paginas/mascotes/Mascotes'
@@ -12,7 +15,7 @@ import Memoria from './mundos/tartaruga/jogos/memoria/Memoria'
 import Horas from './mundos/tartaruga/jogos/horas/Horas'
 import Detetive from './mundos/coruja/jogos/detetive/Detetive'
 
-// O percurso: início → nível → mascote → jogo.
+// O percurso: início → mascote → nível → jogo (o Sapo: início → mascote → Ilha do Sapo).
 // A <Guarda> manda a criança para trás se faltar escolher alguma coisa
 // (ex.: abrir um jogo sem ter escolhido o nível).
 // A rota de cada jogo é o seu id em config.js (e o nome da sua pasta).
@@ -24,6 +27,9 @@ function App() {
       <Route path="/mascotes" element={<Mascotes />} />
       <Route element={<Guarda mascote />}>
         <Route path="/nivel" element={<Niveis />} />
+        {/* Os mundos das mascotes: o mapa e os níveis (o config de cada mundo está na pasta dele) */}
+        <Route path="/mundo/sapo" element={<MapaMundo mundo={MAPA_SAPO} />} />
+        <Route path="/mundo/sapo/nivel/:numero" element={<EmConstrucao mundo={MAPA_SAPO} />} />
       </Route>
       <Route element={<Guarda nivel mascote />}>
         <Route path="/objetivo" element={<Objetivo />} />

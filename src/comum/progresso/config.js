@@ -37,6 +37,7 @@ export const MASCOTES = [
   {
     id: 'sapo',
     nome: 'Sapo construtor',
+    mundo: '/mundo/sapo', // o mapa do mundo (as mascotes sem `mundo` vão para a escolha do nível)
     chamada: 'o Sapo',
     emoji: '🐸',
     projeto: 'a casa',
