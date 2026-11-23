@@ -1,0 +1,62 @@
+import { useNavigate } from 'react-router-dom'
+import EcraEscolha from '../../comum/componentes/EcraEscolha'
+import { usePerfil } from '../../comum/componentes/useProgresso'
+import { MASCOTES } from '../../comum/progresso/config'
+import { mudarProgresso } from '../../comum/progresso/estado'
+import { escolherMascote } from '../../comum/progresso/progresso'
+import imagemMascotes from '../../comum/imagens/fundo_mascotes.webp'
+import styles from './Mascotes.module.css'
+
+// Onde fica cada mascote na imagem (da esquerda para a direita)
+const POSICAO = {
+  sapo: styles.sapo,
+  panda: styles.panda,
+  coruja: styles.coruja,
+  tartaruga: styles.tartaruga,
+}
+
+/**
+ * Escolher a mascote: a criança escolhe quem vai ajudar a acabar o projeto.
+ * A mascote que já estava escolhida tem uma estrela. Pode-se trocar sempre:
+ * o progresso de cada mascote fica guardado. É a 1.ª escolha: a seguir,
+ * o nível (com a mascote escolhida ao lado).
+ */
+function Mascotes() {
+  const navegar = useNavigate()
+  const ativa = usePerfil()?.mascoteAtiva
+
+  function escolher(id) {
+    mudarProgresso((progresso) => escolherMascote(progresso, id))
+    navegar('/nivel')
+  }
+
+  return (
+    <EcraEscolha titulo="Quem vais ajudar?" voltar="/" imagem={imagemMascotes}>
+      <nav aria-label="Mascotes">
+        {MASCOTES.map(({ id, nome }) => {
+          // 'Sapo construtor' → 2 linhas: 'Sapo' e 'construtor'
+          const [primeira, ...resto] = nome.split(' ')
+          return (
+            <button
+              key={id}
+              type="button"
+              className={`${styles.botao} ${POSICAO[id]} ${id === ativa ? styles.ativa : ''}`}
+              onClick={() => escolher(id)}
+              aria-pressed={id === ativa}
+            >
+              {id === ativa && (
+                <span className={styles.estrela} aria-hidden="true">
+                  ⭐
+                </span>
+              )}
+              <span className={styles.linha}>{primeira}</span>
+              <span className={styles.linha}>{resto.join(' ')}</span>
+            </button>
+          )
+        })}
+      </nav>
+    </EcraEscolha>
+  )
+}
+
+export default Mascotes
