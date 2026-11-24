@@ -13,6 +13,7 @@
 //   resposta:        o número que a criança escolhe no fim (ou null em 'contar')
 //   chave:           identificador da conta (para o histórico, ex.: 'soma:5:2')
 // ============================================================
+import { assinaturaDaBalanca } from './contasDoJogo'
 
 /**
  * Os níveis de cada idade, do mais fácil para o mais difícil.
@@ -93,15 +94,17 @@ export function contasPossiveis(escalao, nivel) {
 }
 
 /**
- * Sorteia uma conta do nível que NÃO esteja no histórico (as últimas que saíram).
- * Se todas estiverem no histórico (níveis com poucas contas), aceita qualquer
+ * Sorteia uma conta do nível que NÃO esteja no histórico (as últimas que saíram)
+ * nem em `evitar` (as assinaturas das contas que já saíram neste jogo, também
+ * no Cartão das contas: ver contasDoJogo.js).
+ * Se não houver nenhuma assim (níveis com poucas contas), aceita qualquer
  * uma, exceto a última de todas (nunca sai a mesma duas vezes seguidas).
  *
  * Devolve { conta, historico }: o histórico novo, já com esta conta.
  */
-export function sortearConta(escalao, nivel, historico = [], aleatorio = Math.random) {
+export function sortearConta(escalao, nivel, historico = [], aleatorio = Math.random, evitar = []) {
   const todas = contasPossiveis(escalao, nivel)
-  let livres = todas.filter((c) => !historico.includes(c.chave))
+  let livres = todas.filter((c) => !historico.includes(c.chave) && !evitar.includes(assinaturaDaBalanca(c)))
   if (livres.length === 0) livres = todas.filter((c) => c.chave !== historico[historico.length - 1])
   if (livres.length === 0) livres = todas
 

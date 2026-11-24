@@ -2,15 +2,20 @@ import { DndContext } from '@dnd-kit/core'
 import { motion } from 'motion/react'
 import { Cena, Dedo, InstrucoesEmPaineis, Visto } from '../../../../comum/componentes/demonstracao/Demonstracao'
 import { usePassos } from '../../../../comum/componentes/demonstracao/usePassos'
+import { TIPOS } from '../../../../comum/sorteio/rodizio'
 import { DESCIDA_POR_CUBINHO } from './regras/balanca'
 import Balanca from './Balanca'
 import { DesenhoCubinho } from './Cubinho'
 import {
+  CARTAO,
+  CASINHA,
   CHAO_34,
   CHAO_CONTAS,
   CONTAS,
   LOGICA,
   PASSOS_34,
+  PASSOS_CARTAO,
+  PASSOS_CASINHA,
   PASSOS_CONTAS,
   PASSOS_LOGICA,
   PASSOS_QUANTIDADES,
@@ -226,18 +231,132 @@ function DemoQuantidades({ aCorrer, aoAcabar }) {
   )
 }
 
+// ---------- 4. Cartão das contas (só na Ilha do Sapo) ----------
+
+/** O cartão "2 + 1 = __": o dedo olha para a conta, toca no 3 e o 3 vai para o vazio. */
+function DemoCartao({ aCorrer, aoAcabar }) {
+  const estado = usePassos(PASSOS_CARTAO, aCorrer, aoAcabar)
+
+  return (
+    <Cena>
+      <span className={`${styles.caixa} ${styles.cartaoDaConta}`} style={{ left: '50cqw', top: `${CARTAO.y}cqw` }}>
+        <span className={styles.azul}>2</span>
+        <span>+</span>
+        <span className={styles.verde}>1</span>
+        <span>=</span>
+        <span className={`${styles.vazioDoCartao} ${estado.escolhido ? styles.vazioCerto : ''}`}>
+          {estado.escolhido && (
+            <motion.span className={styles.resultado} initial={{ scale: 0.3 }} animate={{ scale: [0.3, 1.25, 1] }}>
+              3
+            </motion.span>
+          )}
+        </span>
+      </span>
+
+      {CARTAO.opcoes.map(({ numero, x }) => (
+        <motion.span
+          key={numero}
+          className={`${styles.cartaoNumero} ${styles.noFundo}`}
+          style={{ left: `${x}cqw`, top: `${CARTAO.yDasOpcoes}cqw` }}
+          animate={{ opacity: numero === 3 && estado.escolhido ? 0 : 1 }}
+        >
+          {numero}
+        </motion.span>
+      ))}
+
+      {estado.certo && <Visto x={90} y={6} />}
+      <Dedo estado={estado} tamanho={13} desenharLevado={desenharLevado} />
+    </Cena>
+  )
+}
+
+// ---------- 5. Casinha dos números (só na Ilha do Sapo) ----------
+
+/** A casinha 10 = 6 + __: o dedo olha para o 10 e para o 6, toca no 4 e o 4 vai para o vazio. */
+function DemoCasinha({ aCorrer, aoAcabar }) {
+  const estado = usePassos(PASSOS_CASINHA, aCorrer, aoAcabar)
+  const { todo, esquerda, direita } = CASINHA
+
+  return (
+    <Cena>
+      {/* As linhas do todo até cada parte */}
+      <svg className={styles.linhasDaCasinha} viewBox="0 0 100 63" aria-hidden="true">
+        {[esquerda, direita].map((parte, i) => (
+          <line
+            key={i}
+            x1={todo.x}
+            y1={todo.y}
+            x2={parte.x}
+            y2={parte.y}
+            stroke={estado.certo ? '#3fa34d' : '#a8692a'}
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+        ))}
+      </svg>
+      <span className={`${styles.circuloDaCasinha} ${styles.resultado}`} style={{ left: `${todo.x}cqw`, top: `${todo.y}cqw` }}>
+        {todo.numero}
+      </span>
+      <span className={`${styles.circuloDaCasinha} ${styles.azul}`} style={{ left: `${esquerda.x}cqw`, top: `${esquerda.y}cqw` }}>
+        {esquerda.numero}
+      </span>
+      <span className={styles.maisDaCasinha} style={{ left: '50cqw', top: `${esquerda.y}cqw` }}>
+        +
+      </span>
+      <span
+        className={`${styles.circuloDaCasinha} ${styles.circuloVazio} ${estado.escolhido ? styles.vazioCerto : ''}`}
+        style={{ left: `${direita.x}cqw`, top: `${direita.y}cqw` }}
+      >
+        {estado.escolhido && (
+          <motion.span className={styles.verde} initial={{ scale: 0.3 }} animate={{ scale: [0.3, 1.25, 1] }}>
+            4
+          </motion.span>
+        )}
+      </span>
+
+      {CASINHA.opcoes.map(({ numero, x }) => (
+        <motion.span
+          key={numero}
+          className={`${styles.cartaoNumero} ${styles.noFundo}`}
+          style={{ left: `${x}cqw`, top: `${CASINHA.yDasOpcoes}cqw` }}
+          animate={{ opacity: numero === 4 && estado.escolhido ? 0 : 1 }}
+        >
+          {numero}
+        </motion.span>
+      ))}
+
+      {estado.certo && <Visto x={90} y={8} />}
+      <Dedo estado={estado} tamanho={13} desenharLevado={desenharLevado} />
+    </Cena>
+  )
+}
+
+/** O painel de cada jogo, pelo nome do rodizio.js (e o 'cartao' e a 'casinha', só da Ilha do Sapo). */
+const DEMOS = {
+  balanca: DemoBalanca,
+  logica: DemoLogica,
+  quantidades: DemoQuantidades,
+  cartao: DemoCartao,
+  casinha: DemoCasinha,
+}
+
+/** A largura do cartão (cqw), pelo número de painéis: com menos, fica mais estreito. */
+const LARGURA = { 1: 48, 2: 76, 3: 90 }
+
 /**
- * Ecrã com o objetivo do jogo, antes de começar: os 3 jogos lado a lado e,
+ * Ecrã com o objetivo do jogo, antes de começar: os jogos lado a lado e,
  * um de cada vez, o dedo mostra como se joga (ver InstrucoesEmPaineis).
- * Props: escalao ('3-4', '5-6', '7-8') e aoComecar (função do botão).
+ * Props: escalao ('3-4', '5-6', '7-8'), aoComecar (função do botão) e
+ * tipos: os jogos que vão sair (ex.: ['balanca'] no nível 1 da Ilha do Sapo).
  */
-function Instrucoes({ escalao, aoComecar }) {
+function Instrucoes({ escalao, aoComecar, tipos = TIPOS }) {
   return (
     <InstrucoesEmPaineis
       titulo="Matemática e Lógica!"
-      demos={[DemoBalanca, DemoLogica, DemoQuantidades]}
+      demos={tipos.map((tipo) => DEMOS[tipo])}
       escalao={escalao}
       aoComecar={aoComecar}
+      largura={LARGURA[tipos.length] ?? 90}
     />
   )
 }

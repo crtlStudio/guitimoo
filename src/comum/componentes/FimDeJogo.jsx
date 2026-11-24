@@ -18,10 +18,12 @@ import styles from './FimDeJogo.module.css'
  * - placar: o placar do jogo que acabou (de useJogo)
  * - premio: o que o jogo deu à mascote (de useJogo): peças e projetos acabados
  * - aoJogarOutraVez: função do botão "Jogar outra vez"
- * O botão "Outro jogo" volta à escolha dos jogos, e o 🏠 leva à construção
- * da mascote (com uma seta a apontar, se este jogo deu peças novas).
+ * - voltar: para onde vai o botão "Outro jogo" (por omissão, a escolha dos
+ *   jogos; nos jogos de um mundo, o mapa do mundo)
+ * O 🏠 leva à construção da mascote (com uma seta a apontar, se este jogo
+ * deu peças novas).
  */
-function FimDeJogo({ placar, premio, aoJogarOutraVez }) {
+function FimDeJogo({ placar, premio, aoJogarOutraVez, voltar = '/jogos' }) {
   const navegar = useNavigate()
   // Quantos projetos acabados já foram festejados (a festa grande aparece uma vez por cada)
   const [projetosVistos, setProjetosVistos] = useState(0)
@@ -100,7 +102,7 @@ function FimDeJogo({ placar, premio, aoJogarOutraVez }) {
           <motion.button
             type="button"
             className={styles.outroJogo}
-            onClick={() => navegar('/jogos')}
+            onClick={() => navegar(voltar)}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.3 }}

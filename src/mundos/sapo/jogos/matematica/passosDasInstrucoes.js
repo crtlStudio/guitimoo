@@ -157,3 +157,54 @@ export const PASSOS_QUANTIDADES = [
   { ms: 400, leva: null, naCaixa: 2 },
   { ms: 2200, dedo: null, certo: true },
 ]
+
+// ---------- 4. Cartão das contas (só na Ilha do Sapo) ----------
+
+/** O cartão "2 + 1 = __" em cima e os 4 números por baixo (cqw da cena). */
+export const CARTAO = {
+  y: 16, // o centro do cartão
+  vazio: 75, // o centro do espaço vazio, no cartão
+  opcoes: [
+    { numero: 4, x: 20 },
+    { numero: 3, x: 40 },
+    { numero: 1, x: 60 },
+    { numero: 5, x: 80 },
+  ],
+  yDasOpcoes: 44,
+}
+
+/** O dedo passa pela conta, toca no 3 e o 3 voa para o espaço vazio. */
+export const PASSOS_CARTAO = [
+  { ms: 600, dedo: null, escolhido: false, certo: false },
+  { ms: 900, dedo: [30, CARTAO.y + 5] },
+  { ms: 900, dedo: [CARTAO.vazio, CARTAO.y + 5] },
+  { ms: 800, dedo: [CARTAO.opcoes[1].x, CARTAO.yDasOpcoes + 3] },
+  { ms: 500, toca: 1, escolhido: true },
+  { ms: 2200, dedo: null, certo: true },
+]
+
+// ---------- 5. Casinha dos números (só na Ilha do Sapo) ----------
+
+/** A casinha 10 = 6 + __ em cima e os 4 números por baixo (cqw da cena). */
+export const CASINHA = {
+  todo: { x: 50, y: 11, numero: 10 },
+  esquerda: { x: 28, y: 30, numero: 6 },
+  direita: { x: 72, y: 30 }, // o círculo vazio (a resposta é 4)
+  opcoes: [
+    { numero: 3, x: 20 },
+    { numero: 5, x: 40 },
+    { numero: 4, x: 60 },
+    { numero: 6, x: 80 },
+  ],
+  yDasOpcoes: 51,
+}
+
+/** O dedo passa pelo 10 e pelo 6, toca no 4 e o 4 vai para o círculo vazio. */
+export const PASSOS_CASINHA = [
+  { ms: 600, dedo: null, escolhido: false, certo: false },
+  { ms: 900, dedo: [CASINHA.todo.x, CASINHA.todo.y + 4] },
+  { ms: 900, dedo: [CASINHA.esquerda.x, CASINHA.esquerda.y + 4] },
+  { ms: 800, dedo: [CASINHA.opcoes[2].x, CASINHA.yDasOpcoes + 3] },
+  { ms: 500, toca: 1, escolhido: true },
+  { ms: 2200, dedo: null, certo: true },
+]

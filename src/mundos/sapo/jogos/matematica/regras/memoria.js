@@ -10,6 +10,7 @@
 // ============================================================
 import { Preferences } from '@capacitor/preferences'
 import { HISTORICO, NIVEIS, sortearConta } from './contas'
+import { assinaturaDaBalanca, contasUsadas, marcarComoUsada } from './contasDoJogo'
 import { ajustarNivel } from './dificuldade'
 
 // (As chaves guardadas no telemóvel mantêm o nome antigo do jogo, de propósito:
@@ -49,11 +50,13 @@ function guardar(escalao, progresso) {
 }
 
 /**
- * Sorteia a próxima conta (do nível atual, sem repetir as últimas) e guarda
- * o histórico. Devolve { conta, progresso } com o progresso novo.
+ * Sorteia a próxima conta (do nível atual, sem repetir as últimas nem as que
+ * já saíram neste jogo, também no cartão) e guarda o histórico.
+ * Devolve { conta, progresso } com o progresso novo.
  */
 export function proximaConta(escalao, progresso, aleatorio = Math.random) {
-  const { conta, historico } = sortearConta(escalao, progresso.nivel, progresso.historico, aleatorio)
+  const { conta, historico } = sortearConta(escalao, progresso.nivel, progresso.historico, aleatorio, contasUsadas())
+  marcarComoUsada(assinaturaDaBalanca(conta))
   return { conta, progresso: guardar(escalao, { ...progresso, historico }) }
 }
 

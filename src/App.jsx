@@ -1,6 +1,5 @@
 import { Routes, Route } from 'react-router-dom'
 import Guarda from './comum/componentes/Guarda'
-import EmConstrucao from './comum/componentes/mapaMundo/EmConstrucao'
 import MapaMundo from './comum/componentes/mapaMundo/MapaMundo'
 import { MAPA_SAPO } from './mundos/sapo/mapa'
 import Home from './paginas/home/Home'
@@ -9,7 +8,7 @@ import Mascotes from './paginas/mascotes/Mascotes'
 import Jogos from './paginas/jogos/Jogos'
 import Construcao from './paginas/construcao/Construcao'
 import Objetivo from './paginas/objetivo/Objetivo'
-import Matematica from './mundos/sapo/jogos/matematica/Matematica'
+import { MatematicaDaIlha, NivelDaIlha } from './mundos/sapo/JogosDaIlha'
 import Portugues from './mundos/panda/jogos/portugues/Portugues'
 import Memoria from './mundos/tartaruga/jogos/memoria/Memoria'
 import Horas from './mundos/tartaruga/jogos/horas/Horas'
@@ -29,13 +28,14 @@ function App() {
         <Route path="/nivel" element={<Niveis />} />
         {/* Os mundos das mascotes: o mapa e os níveis (o config de cada mundo está na pasta dele) */}
         <Route path="/mundo/sapo" element={<MapaMundo mundo={MAPA_SAPO} />} />
-        <Route path="/mundo/sapo/nivel/:numero" element={<EmConstrucao mundo={MAPA_SAPO} />} />
       </Route>
       <Route element={<Guarda nivel mascote />}>
         <Route path="/objetivo" element={<Objetivo />} />
         <Route path="/jogos" element={<Jogos />} />
         <Route path="/construcao" element={<Construcao />} />
-        <Route path="/matematica" element={<Matematica />} />
+        {/* Os níveis da Ilha (o jogo do nível, ou 🚧) e o Jogar: precisam da dificuldade */}
+        <Route path="/mundo/sapo/nivel/:numero" element={<NivelDaIlha />} />
+        <Route path="/matematica" element={<MatematicaDaIlha />} />
         <Route path="/portugues" element={<Portugues />} />
         <Route path="/memoria" element={<Memoria />} />
         <Route path="/horas" element={<Horas />} />

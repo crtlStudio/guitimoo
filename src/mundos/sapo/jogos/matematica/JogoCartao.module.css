@@ -1,0 +1,134 @@
+/*
+ * Cartão das contas: o cartão com a conta em cima, ao centro, e os 4 números
+ * por baixo. Medidas em cqw (1% da largura do palco; a altura é 56,25cqw).
+ */
+
+/* O cartão: papel claro com moldura de madeira (como o quadro das Quantidades) */
+.cartao {
+  position: absolute;
+  left: 50%;
+  top: 9cqw;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  padding: 2cqw 4cqw;
+  background: rgba(255, 253, 246, 0.95);
+  border: max(4px, 0.9cqw) solid #a8692a;
+  border-radius: 2.4cqw;
+  box-shadow: 0 1.2cqw 2.4cqw rgba(0, 0, 0, 0.28);
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Um número do cartão */
+.parte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6cqw;
+}
+
+.numero {
+  display: block;
+  font-size: max(2.2rem, 8.5cqw);
+  line-height: 1;
+  color: #5a3912;
+}
+
+.sinal {
+  font-size: max(2rem, 7cqw);
+  line-height: 1;
+  color: #5a3912;
+}
+
+.azul {
+  color: #2f80d8;
+}
+
+.verde {
+  color: #3fa34d;
+}
+
+.laranja {
+  color: #f07c1b;
+}
+
+/* O espaço vazio: tracejado a laranja; fica verde quando está certo */
+.vazio {
+  display: grid;
+  place-items: center;
+  min-width: 11cqw;
+  height: 10.5cqw;
+  padding: 0 1cqw;
+  box-sizing: border-box;
+  border: max(3px, 0.5cqw) dashed #f07c1b;
+  border-radius: 1.6cqw;
+  background: rgba(240, 124, 27, 0.08);
+}
+
+.certo {
+  border-style: solid;
+  border-color: #3fa34d;
+  background: #d9f7c9;
+}
+
+/* ---------- Os 4 números para escolher ---------- */
+.opcoes {
+  position: absolute;
+  left: 50%;
+  top: 33cqw;
+  translate: -50% 0;
+  display: flex;
+  gap: 2.6cqw;
+}
+
+.opcao,
+.lugarVazio {
+  width: 11cqw;
+  min-width: 52px;
+  min-height: 52px;
+  aspect-ratio: 1;
+}
+
+.opcao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5cqw;
+  padding: 0;
+  cursor: pointer;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  color: #5a3912;
+  background: #fffdf6;
+  border: max(3px, 0.4cqw) solid #f5c96a;
+  border-radius: 2cqw;
+  box-shadow:
+    0 0.5cqw 0 #c9912f,
+    0 1cqw 1.6cqw rgba(0, 0, 0, 0.22);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.numeroOpcao {
+  font-size: max(1.6rem, 6.4cqw);
+  line-height: 1;
+}
+
+/* Um número já tentado e errado: fica claro (sem castigo, só não se toca outra vez) */
+.errado {
+  cursor: default;
+  opacity: 0.35;
+  box-shadow: none;
+}
+
+/* O balão da mascote, em baixo à direita */
+.mensagem {
+  position: absolute;
+  right: 3%;
+  bottom: 4%;
+  max-width: 28cqw;
+  white-space: normal;
+}

@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { mudarProgresso } from '../../progresso/estado'
-import { MAXIMO_ESTRELAS, completarNivel, estrelasDosNiveis, nivelEstaAberto } from '../../progresso/mundos'
+import { ESTRELAS_PARA_PASSAR, estrelasDosNiveis, nivelEstaAberto, somarEstrelasAoNivel } from '../../progresso/mundos'
 import EcraEscolha from '../EcraEscolha'
 import { useProgresso } from '../useProgresso'
 import styles from './EmConstrucao.module.css'
@@ -11,9 +11,9 @@ import styles from './EmConstrucao.module.css'
  * Rota: <mundo.rota>/nivel/<número> (ex.: /mundo/sapo/nivel/2).
  * Voltar leva ao mapa, com o sapo na pedra deste nível (?pedra=2).
  *
- * PROVISÓRIO: os botões ⭐ / ⭐⭐ / ⭐⭐⭐ completam o nível com essas
- * estrelas, para se poder experimentar o desbloqueio no mapa. Saem quando
- * os mini-jogos estiverem feitos.
+ * PROVISÓRIO: o botão "+100 ⭐" junta ao nível as estrelas que faltam para
+ * passar, para se poder experimentar o desbloqueio no mapa. Sai quando os
+ * mini-jogos estiverem feitos.
  */
 function EmConstrucao({ mundo }) {
   const navegar = useNavigate()
@@ -28,8 +28,8 @@ function EmConstrucao({ mundo }) {
     return <Navigate to={mundo.rota} replace />
   }
 
-  function completar(quantas) {
-    mudarProgresso((p) => completarNivel(p, mundo.id, numero, quantas))
+  function completar() {
+    mudarProgresso((p) => somarEstrelasAoNivel(p, mundo.id, numero, ESTRELAS_PARA_PASSAR))
     navegar(voltar)
   }
 
@@ -52,18 +52,15 @@ function EmConstrucao({ mundo }) {
 
         {/* PROVISÓRIO: para experimentar o desbloqueio dos níveis */}
         <div className={styles.provisorio} role="group" aria-label="Experimentar: completar o nível">
-          {Array.from({ length: MAXIMO_ESTRELAS }, (_, i) => i + 1).map((quantas) => (
-            <motion.button
-              key={quantas}
-              type="button"
-              className={styles.botao}
-              onClick={() => completar(quantas)}
-              aria-label={`Completar com ${quantas} ${quantas === 1 ? 'estrela' : 'estrelas'}`}
-              whileTap={{ scale: 0.92 }}
-            >
-              {'⭐'.repeat(quantas)}
-            </motion.button>
-          ))}
+          <motion.button
+            type="button"
+            className={styles.botao}
+            onClick={completar}
+            aria-label={`Completar com ${ESTRELAS_PARA_PASSAR} estrelas`}
+            whileTap={{ scale: 0.92 }}
+          >
+            +{ESTRELAS_PARA_PASSAR} ⭐
+          </motion.button>
         </div>
       </div>
     </EcraEscolha>

@@ -194,3 +194,68 @@
 .resultado {
   color: #e0a100;
 }
+
+/* ---------- Cartão das contas (só na Ilha do Sapo) ---------- */
+/* O cartão "2 + 1 = __": a caixa branca, mais baixa, com a conta lá dentro */
+.cartaoDaConta {
+  gap: 2.4cqw;
+  height: 18cqw;
+  padding: 0 3cqw;
+  font-size: 10cqw;
+  line-height: 1;
+  color: #5a3912;
+}
+
+/* O espaço vazio da conta: tracejado; fica verde quando o número lá chega */
+.vazioDoCartao {
+  display: grid;
+  place-items: center;
+  width: 13cqw;
+  height: 13cqw;
+  box-sizing: border-box;
+  border: 0.7cqw dashed #f07c1b;
+  border-radius: 2cqw;
+}
+
+.vazioCerto {
+  border-style: solid;
+  border-color: #3fa34d;
+  background: #d9f7c9;
+}
+
+/* ---------- Casinha dos números (só na Ilha do Sapo) ---------- */
+.linhasDaCasinha {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Um círculo da casinha (posicionado pelo centro) */
+.circuloDaCasinha {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 15cqw;
+  height: 15cqw;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #fffdf6;
+  border: 0.8cqw solid #a8692a;
+  font-size: 8cqw;
+  line-height: 1;
+}
+
+.circuloVazio {
+  border-style: dashed;
+  border-color: #f07c1b;
+}
+
+.maisDaCasinha {
+  position: absolute;
+  translate: -50% -50%;
+  font-size: 8cqw;
+  line-height: 1;
+  color: #5a3912;
+}

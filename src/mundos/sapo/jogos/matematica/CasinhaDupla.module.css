@@ -1,0 +1,162 @@
+/*
+ * Casinha dupla: 5 círculos (posicionados pelo centro, em cqw do palco) e,
+ * à direita, a coluna dos 4 números. A 1.ª conta em madeira (castanho); a
+ * 2.ª em azul, como no desenho.
+ */
+.casinha {
+  --azul: #1aa3e8;
+  position: absolute;
+  inset: 0;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.parteAzul {
+  position: absolute;
+  inset: 0;
+}
+
+.linhas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.linha {
+  stroke: #a8692a;
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+.linhaAzul {
+  stroke: var(--azul);
+}
+
+.circulo {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 11.5cqw;
+  height: 11.5cqw;
+  min-width: 50px;
+  min-height: 50px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: rgba(255, 253, 246, 0.97);
+  border: max(4px, 0.7cqw) solid #a8692a;
+  box-shadow: 0 0.8cqw 1.6cqw rgba(0, 0, 0, 0.25);
+}
+
+.azulContorno {
+  border-color: var(--azul);
+}
+
+/* O círculo vazio: tracejado a laranja, com uma luz que pisca */
+.vazio {
+  border-style: dashed;
+  border-color: #f07c1b;
+  background: rgba(255, 246, 230, 0.97);
+}
+
+.pisca {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: #ffcf6b;
+}
+
+/* Quando o número certo chega: verde */
+.certo {
+  border-style: solid;
+  border-color: #3fa34d;
+  background: #d9f7c9;
+}
+
+.numero {
+  position: relative;
+  font-size: max(1.6rem, 5.6cqw);
+  line-height: 1;
+  color: #5a3912;
+}
+
+.azul {
+  color: var(--azul);
+}
+
+/* Os sinais − e + */
+.sinal {
+  position: absolute;
+  translate: -50% -50%;
+  font-size: max(1.6rem, 5.4cqw);
+  line-height: 1;
+  color: #5a3912;
+}
+
+/* O "+" da 2.ª conta, azul (mais forte do que a cor do .sinal) */
+.sinal.azul {
+  color: var(--azul);
+}
+
+/* ---------- A coluna dos 4 números, à direita ---------- */
+.opcoes {
+  position: absolute;
+  right: 6cqw;
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4cqw;
+}
+
+.opcao,
+.lugarVazio {
+  width: 9cqw;
+  min-width: 46px;
+  min-height: 46px;
+  aspect-ratio: 1;
+}
+
+.opcao {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: max(1.4rem, 5cqw);
+  line-height: 1;
+  color: #5a3912;
+  background: #fffdf6;
+  border: max(3px, 0.4cqw) solid #f5c96a;
+  border-radius: 2cqw;
+  box-shadow:
+    0 0.5cqw 0 #c9912f,
+    0 1cqw 1.6cqw rgba(0, 0, 0, 0.22);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Os números da 2.ª conta: contorno azul, para se ver que são da parte azul */
+.opcaoAzul {
+  border-color: #1aa3e8;
+  box-shadow:
+    0 0.5cqw 0 #1280b8,
+    0 1cqw 1.6cqw rgba(0, 0, 0, 0.22);
+}
+
+.errado {
+  cursor: default;
+  opacity: 0.35;
+  box-shadow: none;
+}
+
+/* O balão da mascote, em baixo, à esquerda da coluna */
+.mensagem {
+  position: absolute;
+  right: 18cqw;
+  bottom: 4%;
+  max-width: 26cqw;
+  white-space: normal;
+}

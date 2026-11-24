@@ -41,8 +41,12 @@ function contarEstrelas(jogoId, quantas) {
  * - premio: o que este jogo deu à mascote, ou null
  *   { jogoId, pecasGanhas, pecasExtra, projetosAcabados } (para o ecrã de fim)
  * - aoAcertar(), aoErrar(), recomecar(novasPerguntas?)
+ *
+ * Opções (o 3.º argumento, opcional):
+ * - aoGanharEstrelas(quantas): chamada sempre que as estrelas contam
+ *   (ex.: o mapa do mundo junta-as às do nível que se está a jogar)
  */
-export function useJogo(perguntas, jogoId) {
+export function useJogo(perguntas, jogoId, { aoGanharEstrelas } = {}) {
   const [placar, setPlacar] = useState(() => novoPlacar(perguntas))
   const [ganho, setGanho] = useState(null)
   const [fim, setFim] = useState(false)
@@ -50,6 +54,17 @@ export function useJogo(perguntas, jogoId) {
   const [premio, setPremio] = useState(null)
   // O id do jogo numa "caixa" (ref): a limpeza ao sair da página usa-o
   const idDoJogo = useRef(jogoId)
+  // O aviso das estrelas também numa caixa, sempre o mais recente
+  const avisarEstrelas = useRef(aoGanharEstrelas)
+  useEffect(() => {
+    avisarEstrelas.current = aoGanharEstrelas
+  })
+
+  /** Conta as estrelas (total e peças) e avisa quem quiser saber. */
+  function contar(quantas) {
+    avisarEstrelas.current?.(quantas)
+    return contarEstrelas(idDoJogo.current, quantas)
+  }
 
   // Cópia do placar sempre atualizada: os jogos chamam aoAcertar/aoErrar
   // de dentro de temporizadores, onde o `placar` do estado pode estar velho.
@@ -74,7 +89,7 @@ export function useJogo(perguntas, jogoId) {
     porEntregar.current.push(entrega)
     depois(ms, () => {
       porEntregar.current = porEntregar.current.filter((e) => e !== entrega)
-      const resultado = contarEstrelas(idDoJogo.current, quantas)
+      const resultado = contar(quantas)
       if (resultado) setPremio((antes) => somarPremios(antes, idDoJogo.current, resultado))
       tocarEfeito('estrela')
       setGanho((g) => ({ quantas, vez: (g?.vez ?? 0) + 1 }))
@@ -85,11 +100,14 @@ export function useJogo(perguntas, jogoId) {
   function cancelarTudo() {
     temporizadores.current.forEach(clearTimeout)
     temporizadores.current = []
-    porEntregar.current.forEach((e) => contarEstrelas(idDoJogo.current, e.quantas))
+    porEntregar.current.forEach((e) => contar(e.quantas))
     porEntregar.current = []
   }
 
-  // Ao sair da página: cancela o que estava agendado (e guarda as estrelas)
+  // Ao sair da página: cancela o que estava agendado (e guarda as estrelas).
+  // Só ao sair (por isso a lista vazia): o que o cancelarTudo usa está em
+  // refs, sempre atualizadas, incluindo o aviso das estrelas.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => cancelarTudo, [])
 
   function aoErrar() {

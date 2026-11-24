@@ -1,13 +1,14 @@
 // ============================================================
 // Os níveis do mundo de cada mascote (o caminho de pedras).
 //
-// Cada mascote guarda as estrelas dos seus 5 níveis numa lista:
-//   mascotes.sapo.estrelasDosNiveis = [3, 1, 0, 0, 0]
-//   (nível 1 com 3 estrelas, nível 2 com 1, os outros por fazer)
+// Cada nível junta as estrelas ganhas a jogá-lo (5 por cada resposta certa
+// à primeira e 15 no fim de cada jogo, como em toda a app):
+//   mascotes.sapo.estrelasDosNiveis = [100, 35, 0, 0, 0]
+//   (nível 1 completo, nível 2 com 35 estrelas, os outros ainda fechados)
 //
-// - Um nível está COMPLETO se tem pelo menos 1 estrela.
+// - Um nível está COMPLETO quando junta ESTRELAS_PARA_PASSAR (100).
 // - Um nível está ABERTO se é o 1.º ou se o anterior está completo.
-// - Repetir um nível guarda a melhor pontuação (nunca se perde nada).
+// - As estrelas nunca se perdem: um nível completo continua a juntar.
 //
 // Funções puras, como as do progresso.js: devolvem um progresso NOVO.
 // Os níveis contam-se a partir de 1 (nível 1 = posição 0 da lista).
@@ -16,8 +17,8 @@
 /** Quantos níveis tem o mundo de cada mascote. */
 export const NIVEIS_POR_MUNDO = 5
 
-/** O máximo de estrelas de um nível. */
-export const MAXIMO_ESTRELAS = 3
+/** Quantas estrelas é preciso juntar num nível para abrir o seguinte. */
+export const ESTRELAS_PARA_PASSAR = 100
 
 /** A lista de quem ainda não jogou: [0, 0, 0, 0, 0]. */
 export function estrelasVazias() {
@@ -26,42 +27,56 @@ export function estrelasVazias() {
 
 /**
  * Aproveita o que estava guardado e devolve sempre uma lista válida de 5
- * números entre 0 e 3. Sem lista (progresso de antes dos mundos): tudo a 0.
+ * números inteiros ≥ 0. Sem lista (progresso de antes dos mundos): tudo a 0.
  */
 export function repararEstrelasDosNiveis(lista) {
   const certas = estrelasVazias()
   if (!Array.isArray(lista)) return certas
   return certas.map((_, i) => {
     const n = lista[i]
-    return Number.isInteger(n) && n > 0 ? Math.min(n, MAXIMO_ESTRELAS) : 0
+    return Number.isInteger(n) && n > 0 ? n : 0
   })
 }
 
-/** As estrelas dos 5 níveis de uma mascote, no perfil que está a jogar. */
+/** As estrelas de cada um dos 5 níveis de uma mascote, no perfil que está a jogar. */
 export function estrelasDosNiveis(progresso, mascoteId) {
   const mascote = progresso.perfis[progresso.perfilAtivo].mascotes[mascoteId]
   return repararEstrelasDosNiveis(mascote?.estrelasDosNiveis)
 }
 
-/** Se o nível (1 a 5) está aberto: é o 1.º, ou o anterior já tem estrelas. */
+/** Se o nível (1 a 5) já juntou as estrelas para passar. */
+export function nivelEstaCompleto(estrelas, numero) {
+  return (estrelas[numero - 1] ?? 0) >= ESTRELAS_PARA_PASSAR
+}
+
+/** Se o nível (1 a 5) está aberto: é o 1.º, ou o anterior está completo. */
 export function nivelEstaAberto(estrelas, numero) {
   if (numero < 1 || numero > NIVEIS_POR_MUNDO) return false
-  return numero === 1 || estrelas[numero - 2] > 0
+  return numero === 1 || nivelEstaCompleto(estrelas, numero - 1)
 }
 
 /**
- * A criança acabou um nível com `quantas` estrelas (1 a 3). Fica guardada a
- * melhor pontuação desse nível, e assim o nível seguinte abre. Um nível
- * fechado ou um número estranho não muda nada (devolve o mesmo progresso).
+ * O nível em que a criança está: o primeiro que ainda não está completo
+ * (ou o último, se já os acabou todos).
  */
-export function completarNivel(progresso, mascoteId, numero, quantas) {
+export function nivelAtual(estrelas) {
+  for (let n = 1; n <= NIVEIS_POR_MUNDO; n++) {
+    if (!nivelEstaCompleto(estrelas, n)) return n
+  }
+  return NIVEIS_POR_MUNDO
+}
+
+/**
+ * A criança ganhou `quantas` estrelas a jogar o nível `numero`: juntam-se às
+ * desse nível (e, ao chegar às 100, o nível seguinte abre). Um nível fechado
+ * ou números estranhos não mudam nada (devolve o mesmo progresso).
+ */
+export function somarEstrelasAoNivel(progresso, mascoteId, numero, quantas) {
   const atuais = estrelasDosNiveis(progresso, mascoteId)
   if (!nivelEstaAberto(atuais, numero) || !Number.isInteger(quantas) || quantas < 1) return progresso
-  const melhor = Math.max(atuais[numero - 1], Math.min(quantas, MAXIMO_ESTRELAS))
-  if (melhor === atuais[numero - 1]) return progresso
   const copia = structuredClone(progresso)
   const novas = [...atuais]
-  novas[numero - 1] = melhor
+  novas[numero - 1] += quantas
   copia.perfis[copia.perfilAtivo].mascotes[mascoteId].estrelasDosNiveis = novas
   return copia
 }

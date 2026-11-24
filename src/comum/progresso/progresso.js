@@ -26,7 +26,7 @@
 //             pecas: { matematica: 2, ... },  // as peças desse projeto que já viu
 //           },
 //           objetivoVisto: true,      // já viu a página do objetivo desta mascote
-//           estrelasDosNiveis: [3, 1, 0, 0, 0],  // o mundo da mascote (ver mundos.js)
+//           estrelasDosNiveis: [100, 35, 0, 0, 0],  // as estrelas de cada nível do mundo (ver mundos.js)
 //         },
 //         ...
 //       },

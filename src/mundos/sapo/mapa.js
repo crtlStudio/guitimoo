@@ -20,7 +20,12 @@
 // - marcador: o centro da bolinha com o número, encostada à pedra, que fica
 //   depois da apresentação. Os do 3 e do 4 estão perto: se os aproximares
 //   mais, tocam-se no telemóvel. Não podem ir além de x ≈ 66 (a lista).
-// - rota: o endereço do mini-jogo, ou null enquanto não existe (abre 🚧)
+// - jogos: os jogos da Matemática deste nível, que se intercalam ao calhas:
+//   'balanca', 'cartao' (o Cartão das contas), 'casinha' (a Casinha dos
+//   números), 'logica' ou 'quantidades'. O cartão e a casinha não saem no Fácil.
+//   Lista vazia enquanto o nível não tem jogo (abre 🚧). Tocar no nível abre
+//   a Matemática com estes jogos; o "Jogar" mistura os jogos de todos os
+//   níveis abertos. Ver JogosDaIlha.jsx.
 // ============================================================
 import fundo from './imagens/fundo_mundo.webp'
 import mascote from './imagens/sapo_costas.webp'
@@ -47,32 +52,32 @@ export const MAPA_SAPO = {
   /** Do nível 1 (em baixo) ao 5 (perto da casa), pela ordem do caminho. */
   niveis: [
     {
-      numero: 1, nome: 'Balança das contas', cor: '#8fd8a0', x: 43, y: 63.5, fator: 0.62, rota: null,
+      numero: 1, nome: 'Balança das contas', cor: '#8fd8a0', x: 43, y: 63.5, fator: 0.62, jogos: ['balanca', 'cartao', 'casinha'],
       etiqueta: { lado: 'esquerda', x: 33, y: 64 },
       marcador: { x: 32.5, y: 64 },
     },
     {
-      numero: 2, nome: 'Sequências', cor: '#f4cf3a', x: 41.5, y: 53.5, fator: 0.5, rota: null,
+      numero: 2, nome: 'Sequências', cor: '#f4cf3a', x: 41.5, y: 53.5, fator: 0.5, jogos: [],
       etiqueta: { lado: 'esquerda', x: 34, y: 53.5 },
       marcador: { x: 33.5, y: 50.5 },
     },
     {
-      numero: 3, nome: 'Encontra os números', cor: '#f08b3e', x: 52.5, y: 44.5, fator: 0.4, rota: null,
+      numero: 3, nome: 'Encontra os números', cor: '#f08b3e', x: 52.5, y: 44.5, fator: 0.4, jogos: [],
       etiqueta: { x: 60, y: 45 },
       marcador: { x: 59.5, y: 45 },
     },
     {
-      numero: 4, nome: 'Liga as colunas', cor: '#f2877a', x: 56.5, y: 38, fator: 0.33, rota: null,
+      numero: 4, nome: 'Liga as colunas', cor: '#f2877a', x: 56.5, y: 38, fator: 0.33, jogos: [],
       etiqueta: { x: 62, y: 34.5 },
       marcador: { x: 63.5, y: 37.5 },
     },
     {
-      numero: 5, nome: 'Desafio final', cor: '#e0473f', x: 48.5, y: 32.5, fator: 0.28, rota: null,
+      numero: 5, nome: 'Desafio final', cor: '#e0473f', x: 48.5, y: 32.5, fator: 0.28, jogos: [],
       etiqueta: { x: 56, y: 24 },
       marcador: { x: 54, y: 28 },
     },
   ],
 
-  /** O botão verde "Jogar": os jogos de Matemática e Lógica. */
+  /** O botão verde "Jogar": os jogos de Matemática e Lógica dos níveis abertos. */
   jogar: { rota: '/matematica' },
 }
