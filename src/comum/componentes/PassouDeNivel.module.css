@@ -1,0 +1,48 @@
+/* "Passaste de nível!": uma faixa verde no cartão do fim, com a bolinha do nível novo */
+.nivel {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  padding: 1.2cqw 2cqw;
+  border-radius: 2cqw;
+  background: linear-gradient(to bottom, #6fd36f, #3fa34d);
+  border: max(2px, 0.35cqw) solid #fff;
+  box-shadow: 0 0.5cqw 1.2cqw rgba(0, 0, 0, 0.2);
+}
+
+.titulo {
+  font-size: max(1.2rem, 3.6cqw);
+  line-height: 1.1;
+  color: #fff;
+  text-shadow: 0 0.06em 0 #1f6b2a;
+}
+
+.novo {
+  display: flex;
+  align-items: center;
+  gap: 0.6cqw;
+}
+
+/* A bolinha do nível que abriu (dourada) */
+.bolinha {
+  display: grid;
+  place-items: center;
+  width: 6.4cqw;
+  height: 6.4cqw;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #fff6d6, #f5c96a 70%);
+  border: max(2px, 0.35cqw) solid #fff;
+  font-size: max(1.3rem, 3.6cqw);
+  line-height: 1;
+  color: #5a3912;
+}
+
+.cadeado {
+  font-size: max(1.2rem, 3.2cqw);
+  line-height: 1;
+}

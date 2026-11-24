@@ -7,6 +7,8 @@ import Festa from './Festa'
 import PremioPecas from './PremioPecas'
 import ProjetoAcabado from './ProjetoAcabado'
 import CabecaMascote from './CabecaMascote'
+import FogoDeArtificio from './mapaMundo/FogoDeArtificio'
+import PassouDeNivel, { DURACAO_DA_FESTA_DE_NIVEL } from './PassouDeNivel'
 import styles from './FimDeJogo.module.css'
 
 /**
@@ -20,10 +22,14 @@ import styles from './FimDeJogo.module.css'
  * - aoJogarOutraVez: função do botão "Jogar outra vez"
  * - voltar: para onde vai o botão "Outro jogo" (por omissão, a escolha dos
  *   jogos; nos jogos de um mundo, o mapa do mundo)
+ * - semPecas: true = sem peças nem botão da construção (ex.: na Ilha do Sapo,
+ *   onde as estrelas servem para passar de nível)
+ * - passouDeNivel: null, ou { numero, ultimo }: este jogo completou o nível
+ *   `numero` do mundo → "Passaste de nível!" com fogo de artifício e o seu som
  * O 🏠 leva à construção da mascote (com uma seta a apontar, se este jogo
  * deu peças novas).
  */
-function FimDeJogo({ placar, premio, aoJogarOutraVez, voltar = '/jogos' }) {
+function FimDeJogo({ placar, premio, aoJogarOutraVez, voltar = '/jogos', semPecas = false, passouDeNivel = null }) {
   const navegar = useNavigate()
   // Quantos projetos acabados já foram festejados (a festa grande aparece uma vez por cada)
   const [projetosVistos, setProjetosVistos] = useState(0)
@@ -91,12 +97,15 @@ function FimDeJogo({ placar, premio, aoJogarOutraVez, voltar = '/jogos' }) {
           </motion.li>
         </ul>
 
+        {/* Passou de nível no mundo (ex.: as 100 estrelas do nível da Ilha) */}
+        {passouDeNivel && <PassouDeNivel numero={passouDeNivel.numero} ultimo={passouDeNivel.ultimo} />}
+
         {/* As peças que este jogo deu à mascote */}
-        {premio && <PremioPecas premio={premio} jogoId={premio.jogoId} />}
+        {premio && !semPecas && <PremioPecas premio={premio} jogoId={premio.jogoId} />}
 
         <div className={styles.botoes}>
           {/* Ver as peças novas a entrar na construção */}
-          <BotaoConstrucao className={styles.construcao} seta="esquerda" />
+          {!semPecas && <BotaoConstrucao className={styles.construcao} seta="esquerda" />}
 
           {/* Volta à escolha dos jogos */}
           <motion.button
@@ -127,6 +136,13 @@ function FimDeJogo({ placar, premio, aoJogarOutraVez, voltar = '/jogos' }) {
           </motion.button>
         </div>
       </motion.div>
+
+      {/* Passou de nível: fogo de artifício por cima de tudo (o som está no PassouDeNivel) */}
+      {passouDeNivel && (
+        <div className={styles.fogoPorCima}>
+          <FogoDeArtificio key={passouDeNivel.numero} duracao={DURACAO_DA_FESTA_DE_NIVEL} />
+        </div>
+      )}
 
       {/* Projeto completo: a festa grande, por cima de tudo */}
       {projetosAcabados > projetosVistos && (

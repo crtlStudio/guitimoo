@@ -1,7 +1,7 @@
 import { Navigate, useParams } from 'react-router-dom'
 import EmConstrucao from '../../comum/componentes/mapaMundo/EmConstrucao'
 import { usePerfil, useProgresso } from '../../comum/componentes/useProgresso'
-import { mudarProgresso } from '../../comum/progresso/estado'
+import { mudarProgresso, progressoAtual } from '../../comum/progresso/estado'
 import { estrelasDosNiveis, nivelEstaAberto, nivelEstaCompleto, somarEstrelasAoNivel } from '../../comum/progresso/mundos'
 import Matematica from './jogos/matematica/Matematica'
 import { MAPA_SAPO } from './mapa'
@@ -14,12 +14,24 @@ import { MAPA_SAPO } from './mapa'
 // - Botão "Jogar" (/matematica): a Matemática com os jogos de todos os níveis
 //   abertos. As estrelas juntam-se às do primeiro desses níveis por completar.
 //   As outras mascotes continuam a ver a Matemática de sempre, com os 3 jogos.
-// No fim, voltar leva ao mapa da Ilha, com o sapo na pedra do nível.
+// Na Ilha as estrelas não dão legos à casa do Sapo: servem para passar de
+// nível. Quando chegam às 100, o fim do jogo diz "Passaste de nível!", com
+// fogo de artifício. No fim, voltar leva ao mapa da Ilha, com o sapo na pedra do nível.
 // ============================================================
 
-/** Junta as estrelas ganhas às do nível `numero` da Ilha. */
-const juntarAoNivel = (numero) => (quantas) =>
+/** Se o nível `numero` da Ilha está completo agora. */
+const completo = (numero) => nivelEstaCompleto(estrelasDosNiveis(progressoAtual(), MAPA_SAPO.id), numero)
+
+/**
+ * Junta as estrelas ganhas às do nível `numero` da Ilha. Se com elas o nível
+ * ficou completo, devolve { numero, ultimo } (para o "Passaste de nível!").
+ */
+const juntarAoNivel = (numero) => (quantas) => {
+  const antes = completo(numero)
   mudarProgresso((p) => somarEstrelasAoNivel(p, MAPA_SAPO.id, numero, quantas))
+  if (antes || !completo(numero)) return null
+  return { numero, ultimo: numero === MAPA_SAPO.niveis.length }
+}
 
 /** O endereço do mapa da Ilha, com o sapo na pedra do nível `numero`. */
 const mapaNaPedra = (numero) => `${MAPA_SAPO.rota}?pedra=${numero}`
@@ -42,6 +54,7 @@ export function NivelDaIlha() {
       tipos={nivel.jogos}
       voltar={mapaNaPedra(numero)}
       aoGanharEstrelas={juntarAoNivel(numero)}
+      semPecas
     />
   )
 }
@@ -65,6 +78,6 @@ export function MatematicaDaIlha() {
   const atual = abertos.find((n) => !nivelEstaCompleto(estrelas, n.numero)) ?? abertos.at(-1)
 
   return (
-    <Matematica tipos={tipos} voltar={mapaNaPedra(0)} aoGanharEstrelas={juntarAoNivel(atual.numero)} />
+    <Matematica tipos={tipos} voltar={mapaNaPedra(0)} aoGanharEstrelas={juntarAoNivel(atual.numero)} semPecas />
   )
 }

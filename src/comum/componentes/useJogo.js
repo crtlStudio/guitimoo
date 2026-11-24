@@ -14,10 +14,13 @@ const ATRASO_DO_FIM = ATRASO_DA_ESTRELA + 1000
 /** No fim do jogo, a estrela dos +15 soa este tempo depois da "festa". */
 const ATRASO_DA_ESTRELA_DA_FESTA = 1200
 
-/** Soma as estrelas ao total e às peças da mascote; devolve o que deram. */
-function contarEstrelas(jogoId, quantas) {
+/**
+ * Soma as estrelas ao total e às peças da mascote; devolve o que deram.
+ * Com `semPecas` (ex.: a Matemática na Ilha do Sapo), só soma ao total.
+ */
+function contarEstrelas(jogoId, quantas, semPecas) {
   somarEstrelas(quantas)
-  return ganharEstrelas(jogoId, quantas)
+  return semPecas ? null : ganharEstrelas(jogoId, quantas)
 }
 
 /**
@@ -45,8 +48,10 @@ function contarEstrelas(jogoId, quantas) {
  * Opções (o 3.º argumento, opcional):
  * - aoGanharEstrelas(quantas): chamada sempre que as estrelas contam
  *   (ex.: o mapa do mundo junta-as às do nível que se está a jogar)
+ * - semPecas: true = as estrelas não dão peças à mascote (o prémio fica null);
+ *   ex.: na Ilha do Sapo as estrelas servem para passar de nível
  */
-export function useJogo(perguntas, jogoId, { aoGanharEstrelas } = {}) {
+export function useJogo(perguntas, jogoId, { aoGanharEstrelas, semPecas = false } = {}) {
   const [placar, setPlacar] = useState(() => novoPlacar(perguntas))
   const [ganho, setGanho] = useState(null)
   const [fim, setFim] = useState(false)
@@ -56,14 +61,16 @@ export function useJogo(perguntas, jogoId, { aoGanharEstrelas } = {}) {
   const idDoJogo = useRef(jogoId)
   // O aviso das estrelas também numa caixa, sempre o mais recente
   const avisarEstrelas = useRef(aoGanharEstrelas)
+  const semPecasNaCaixa = useRef(semPecas)
   useEffect(() => {
     avisarEstrelas.current = aoGanharEstrelas
+    semPecasNaCaixa.current = semPecas
   })
 
   /** Conta as estrelas (total e peças) e avisa quem quiser saber. */
   function contar(quantas) {
     avisarEstrelas.current?.(quantas)
-    return contarEstrelas(idDoJogo.current, quantas)
+    return contarEstrelas(idDoJogo.current, quantas, semPecasNaCaixa.current)
   }
 
   // Cópia do placar sempre atualizada: os jogos chamam aoAcertar/aoErrar

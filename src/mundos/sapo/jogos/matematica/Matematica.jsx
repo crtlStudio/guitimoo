@@ -58,9 +58,11 @@ function Perguntas({ escalao, jogo, tipos }) {
  *   Ilha do Sapo; o 'cartao' e a 'casinha' só existem na Ilha)
  * - voltar: para onde vão o botão voltar e o "Outro jogo" (ex.: o mapa da Ilha)
  * - aoGanharEstrelas(quantas): avisa das estrelas ganhas (ex.: para as juntar
- *   às do nível da Ilha que se está a jogar)
+ *   às do nível da Ilha que se está a jogar). Se com elas um nível ficou
+ *   completo, devolve { numero, ultimo } e o fim mostra "Passaste de nível!"
+ * - semPecas: as estrelas não dão peças (legos) à mascote (na Ilha do Sapo)
  */
-function Matematica({ tipos = TIPOS, voltar = '/jogos', aoGanharEstrelas }) {
+function Matematica({ tipos = TIPOS, voltar = '/jogos', aoGanharEstrelas, semPecas = false }) {
   useMusicaPagina(musica)
 
   // Ao abrir a página: ainda não saiu nenhuma conta (ver contasDoJogo.js).
@@ -76,7 +78,18 @@ function Matematica({ tipos = TIPOS, voltar = '/jogos', aoGanharEstrelas }) {
   const tiposDaIdade = daIdade.length > 0 ? daIdade : TIPOS
   const [aJogar, setAJogar] = useState(false) // false = a mostrar as instruções
   // O jogo atual: perguntas, estrelas e fim (igual em todos os jogos)
-  const jogo = useJogo(PERGUNTAS, 'matematica', { aoGanharEstrelas })
+  // Se as estrelas deste jogo completarem um nível do mundo, o aviso devolve
+  // { numero, ultimo }: guarda-se para o ecrã do fim ("Passaste de nível!")
+  const [passouDeNivel, setPassouDeNivel] = useState(null)
+  const aoGanhar = (quantas) => {
+    const passou = aoGanharEstrelas?.(quantas)
+    if (passou) setPassouDeNivel(passou)
+  }
+  const jogo = useJogo(PERGUNTAS, 'matematica', { aoGanharEstrelas: aoGanhar, semPecas })
+  const jogarOutraVez = () => {
+    setPassouDeNivel(null)
+    jogo.recomecar()
+  }
 
   return (
     <PaginaJogo titulo="Matemática e Lógica" imagem={fundo} semTitulo voltar={voltar}>
@@ -86,7 +99,14 @@ function Matematica({ tipos = TIPOS, voltar = '/jogos', aoGanharEstrelas }) {
 
       <ContadorEstrelas placar={aJogar ? jogo.placar : null} ganho={jogo.ganho} />
       {jogo.fim && (
-        <FimDeJogo placar={jogo.placar} premio={jogo.premio} aoJogarOutraVez={() => jogo.recomecar()} voltar={voltar} />
+        <FimDeJogo
+          placar={jogo.placar}
+          premio={jogo.premio}
+          aoJogarOutraVez={jogarOutraVez}
+          voltar={voltar}
+          semPecas={semPecas}
+          passouDeNivel={passouDeNivel}
+        />
       )}
 
       {!aJogar && <Instrucoes escalao={escalao} tipos={tiposDaIdade} aoComecar={() => setAJogar(true)} />}
