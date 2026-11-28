@@ -22,12 +22,16 @@
 //   mais, tocam-se no telemóvel. Não podem ir além de x ≈ 66 (a lista).
 // - jogos: os jogos da Matemática deste nível, que se intercalam ao calhas:
 //   'balanca', 'cartao' (o Cartão das contas), 'casinha' (a Casinha dos
-//   números), 'logica' ou 'quantidades'. O cartão e a casinha não saem no Fácil.
+//   números), 'logica', 'sequencias' (a lógica com padrões de grupos, ex.:
+//   2 azuis | 1 verde | 3 amarelos), 'ordenar' (pôr os números por ordem
+//   no tabuleiro de madeira), 'puzzle' (um bocado da imagem da ilha em
+//   3, 4 ou 6 peças) ou 'quantidades'. O cartão e a casinha não saem no Fácil.
 //   Lista vazia enquanto o nível não tem jogo (abre 🚧). Tocar no nível abre
 //   a Matemática com estes jogos; o "Jogar" mistura os jogos de todos os
 //   níveis abertos. Ver JogosDaIlha.jsx.
 // ============================================================
 import fundo from './imagens/fundo_mundo.webp'
+import mascoteFrente from '../../comum/imagens/mascotes/sapo.webp'
 import mascote from './imagens/sapo_costas.webp'
 import musica from './sons/musica-matematica.m4a'
 
@@ -37,6 +41,9 @@ export const MAPA_SAPO = {
   rota: '/mundo/sapo',
   fundo, // 1920×1080
   mascote, // o sapo de costas (fundo transparente)
+  // O sapo de frente (fundo transparente): na pedra do início, a olhar para a
+  // criança; ao partir para os níveis vira-se de costas. Opcional nos outros mundos.
+  mascoteFrente,
   musica, // toca em loop enquanto o mapa está aberto (a mesma do jogo de Matemática)
   nomeMascote: 'Sapo',
 
@@ -57,7 +64,7 @@ export const MAPA_SAPO = {
       marcador: { x: 32.5, y: 64 },
     },
     {
-      numero: 2, nome: 'Sequências', cor: '#f4cf3a', x: 41.5, y: 53.5, fator: 0.5, jogos: [],
+      numero: 2, nome: 'Sequências', cor: '#f4cf3a', x: 41.5, y: 53.5, fator: 0.5, jogos: ['sequencias', 'ordenar', 'puzzle'],
       etiqueta: { lado: 'esquerda', x: 34, y: 53.5 },
       marcador: { x: 33.5, y: 50.5 },
     },

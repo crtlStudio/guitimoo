@@ -208,3 +208,85 @@ export const PASSOS_CASINHA = [
   { ms: 500, toca: 1, escolhido: true },
   { ms: 2200, dedo: null, certo: true },
 ]
+
+// ---------- Ordenar os números (nível 2 da Ilha) ----------
+
+/** Uma fila de 5 casas no tabuleiro e, por baixo, as fichas baralhadas (cqw da cena). */
+export const ORDENAR = {
+  xDasCasas: [26, 38, 50, 62, 74],
+  yDasCasas: 16,
+  fichas: [
+    { numero: 3, x: 26 },
+    { numero: 1, x: 38 },
+    { numero: 5, x: 50 },
+    { numero: 2, x: 62 },
+    { numero: 4, x: 74 },
+  ],
+  yDasFichas: 44,
+}
+
+/** O sítio da ficha com o número `n`. */
+const fichaDoOrdenar = (n) => {
+  const ficha = ORDENAR.fichas.find((f) => f.numero === n)
+  return [ficha.x, ORDENAR.yDasFichas + 2]
+}
+
+/** O dedo toca no 1, no 2 e no 3: cada um voa para a casa seguinte. */
+export const PASSOS_ORDENAR = [
+  { ms: 600, dedo: null, postos: 0, certo: false },
+  { ms: 900, dedo: fichaDoOrdenar(1) },
+  { ms: 500, toca: 1, postos: 1 },
+  { ms: 800, dedo: fichaDoOrdenar(2), toca: 0 },
+  { ms: 500, toca: 1, postos: 2 },
+  { ms: 800, dedo: fichaDoOrdenar(3), toca: 0 },
+  { ms: 500, toca: 1, postos: 3 },
+  { ms: 2000, dedo: null, certo: true },
+]
+
+// ---------- O Puzzle (nível 2 da Ilha) ----------
+
+/**
+ * Um puzzle de 4 peças (a casa da ilha): o tabuleiro à esquerda e as peças
+ * à direita (cqw da cena). `levar` é a peça que o dedo leva (a de cima à esquerda).
+ */
+export const PUZZLE = {
+  puzzle: {
+    zona: { nome: 'casa', x: 42, y: 4, largura: 34 },
+    colunas: 2,
+    linhas: 2,
+    pecas: [
+      { id: 0, coluna: 0, linha: 0 },
+      { id: 1, coluna: 1, linha: 0 },
+      { id: 2, coluna: 0, linha: 1 },
+      { id: 3, coluna: 1, linha: 1 },
+    ],
+    // As orelhas entre as peças (ver criarPuzzle em regras/puzzle.js)
+    encaixes: { lado: [[1], [-1]], baixo: [[-1, 1]] },
+  },
+  tabuleiro: { x: 6, y: 14, largura: 44 },
+  // As peças soltas: o id e o centro (pela ordem em que aparecem)
+  soltas: [
+    { id: 3, x: 64, y: 22 },
+    { id: 0, x: 84, y: 22 },
+    { id: 2, x: 64, y: 42 },
+    { id: 1, x: 84, y: 42 },
+  ],
+  escalaSolta: 0.75,
+}
+
+/** O centro do lugar da peça 0 (em cima à esquerda) no tabuleiro. */
+const lugarDaPeca0 = [
+  PUZZLE.tabuleiro.x + PUZZLE.tabuleiro.largura / 4,
+  PUZZLE.tabuleiro.y + (PUZZLE.tabuleiro.largura * 9) / 16 / 4,
+]
+
+/** O dedo passa pelo tabuleiro, agarra a peça de cima à esquerda e põe-na no lugar dela. */
+export const PASSOS_PUZZLE = [
+  { ms: 600, dedo: null, apanhado: false, posta: false, certo: false },
+  { ms: 900, dedo: lugarDaPeca0 },
+  { ms: 900, dedo: [PUZZLE.soltas[1].x, PUZZLE.soltas[1].y + 2] },
+  { ms: 400, toca: 1, leva: 'peca', apanhado: true },
+  { ms: 1100, dedo: [lugarDaPeca0[0], lugarDaPeca0[1] + 2], toca: 0 },
+  { ms: 450, leva: null, posta: true },
+  { ms: 2000, dedo: null, certo: true },
+]

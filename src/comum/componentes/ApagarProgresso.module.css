@@ -119,3 +119,82 @@
   outline: 3px solid #5a3912;
   outline-offset: 3px;
 }
+
+/* ---------- Apagar só um nível do mundo da mascote ---------- */
+.niveis {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5em;
+  margin: 0.2em 0 0.6em;
+}
+
+/* Um nível: a bolinha com o número e as estrelas que tem */
+.nivel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15em;
+  min-width: 3.6em;
+  min-height: 44px;
+  padding: 0.35em 0.5em;
+  font: inherit;
+  font-size: clamp(0.85rem, 3.8vh, 1rem);
+  color: #5a3912;
+  cursor: pointer;
+  background: #fffdf6;
+  border: 2px solid #f5c96a;
+  border-radius: 0.8em;
+  box-shadow: 0 0.15em 0 #e0a100;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nivel:disabled {
+  cursor: default;
+  opacity: 0.4;
+  box-shadow: none;
+}
+
+.nivelNumero {
+  display: grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  border-radius: 50%;
+  background: #f5c96a;
+  font-size: 1.1em;
+  line-height: 1;
+}
+
+.nivelEstrelas {
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+/* A escolha da mascote (o mundo de onde se apaga um nível) */
+.mascotes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4em;
+  margin: 0.2em 0 0.4em;
+}
+
+.mascote {
+  min-height: 40px;
+  padding: 0.25em 0.8em;
+  font: inherit;
+  font-size: clamp(0.85rem, 3.6vh, 1rem);
+  color: #5a3912;
+  cursor: pointer;
+  background: #fffdf6;
+  border: 2px solid #e8d9b5;
+  border-radius: 999px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mascoteEscolhida {
+  background: #fff1c9;
+  border-color: #e0a100;
+  box-shadow: 0 0.12em 0 #e0a100;
+}

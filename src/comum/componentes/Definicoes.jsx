@@ -155,7 +155,8 @@ function Definicoes() {
                   aoCancelar={() => setNumeroApagar(null)}
                   aoApagar={() => {
                     fechar()
-                    navegar('/jogos')
+                    // Depois de apagar (tudo ou um nível): volta à escolha da mascote
+                    navegar('/mascotes')
                   }}
                 />
               )}

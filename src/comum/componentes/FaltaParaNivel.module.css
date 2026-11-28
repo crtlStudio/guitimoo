@@ -1,0 +1,81 @@
+/* "Faltam X ⭐ para o nível N": caixa no cartão do fim, com o recorte do mapa */
+.caixa {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3cqw;
+  padding: 0.4cqw 1cqw 0.8cqw;
+  border-radius: 2cqw;
+  background: #eef8e6;
+  border: max(2px, 0.3cqw) solid #b6dea0;
+}
+
+.texto {
+  margin: 0;
+  text-align: center;
+  line-height: 1.2;
+  font-size: max(0.8rem, 1.7cqw);
+}
+
+.texto strong {
+  color: #c98a00;
+  white-space: nowrap;
+}
+
+/* A janela para o mapa do mundo */
+/* A altura manda (a largura vem do aspect-ratio, no componente): no máximo a
+   que cabe na largura do cartão, e nunca mais de 20% da altura do ecrã (no
+   telemóvel deitado o ecrã é baixo: a janela encolhe e fica centrada) */
+.janela {
+  position: relative;
+  height: min(16.5cqw, 20vh);
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 1.4cqw;
+  border: max(2px, 0.25cqw) solid #fff;
+  box-shadow: 0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.2);
+}
+
+/* O mapa inteiro (maior que a janela; o tamanho e o sítio vêm do componente) */
+.mapa {
+  position: absolute;
+}
+
+.fundo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* O sapo: os pés no ponto (left, top) da pedra */
+.mascote {
+  position: absolute;
+  width: auto;
+  translate: -50% -100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* As bolinhas com o número do nível */
+.bolinha {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: max(15px, 2cqw);
+  height: max(15px, 2cqw);
+  border-radius: 50%;
+  background: #8e8676;
+  border: max(1.5px, 0.18cqw) solid #fff;
+  font-size: max(0.55rem, 1.15cqw);
+  line-height: 1;
+  color: #fff;
+  z-index: 1;
+}
+
+.seguinte {
+  background: radial-gradient(circle at 50% 35%, #fff6d6, #f5c96a 70%);
+  color: #5a3912;
+}

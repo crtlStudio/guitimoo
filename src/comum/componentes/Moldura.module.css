@@ -4,7 +4,7 @@
   --topo: var(--lado);
 
   /* Botões redondos da faixa de cima (voltar, som) */
-  --botao-tam: max(44px, calc(var(--topo) * 0.78));
+  --botao-tam: clamp(35px, 7vh, 49px);
   --botao-top: calc((var(--topo) - var(--botao-tam)) / 2);
 
   --dourado: #f5c96a;

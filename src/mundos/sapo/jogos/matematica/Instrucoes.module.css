@@ -259,3 +259,99 @@
   line-height: 1;
   color: #5a3912;
 }
+
+/* Os desenhos da demonstração das Sequências (bola, foguetão...): quadrados, sem se deformarem */
+.iconeDaCena {
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+/* ---------- Ordenar os números: o tabuleiro de madeira e as fichas ---------- */
+.tabuleiroDaDemo,
+.casaDaDemo,
+.lugarDaFicha {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+/* A moldura de madeira escura, por trás das 5 casas */
+.tabuleiroDaDemo {
+  width: 64cqw;
+  height: 15cqw;
+  border-radius: 2cqw;
+  background: linear-gradient(to bottom, #8a5427, #5e3714);
+  box-shadow:
+    inset 0 0 0 0.5cqw #3e230b,
+    0 1.2cqw 0 #3e230b;
+}
+
+.casaDaDemo {
+  display: grid;
+  place-items: center;
+  width: 12cqw;
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, #f4d9a8, #e2b97c);
+}
+
+.casaEscura {
+  background: linear-gradient(135deg, #b9834a, #8f5c2c);
+}
+
+.lugarDaFicha {
+  display: grid;
+  place-items: center;
+  width: 11cqw;
+  aspect-ratio: 1;
+}
+
+/* Uma ficha redonda, creme, com um aro de cor (--aro) */
+.fichaDaDemo {
+  display: grid;
+  place-items: center;
+  width: 10cqw;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  font-size: 5.5cqw;
+  line-height: 1;
+  color: #5a3912;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #ffffff, #fff1d6 70%);
+  border: 0.9cqw solid var(--aro, #e86fb0);
+  box-shadow: 0 0.5cqw 0 rgba(62, 35, 11, 0.45);
+}
+
+/* ---------- O Puzzle: o tabuleiro e as peças ---------- */
+.puzzleDaDemo {
+  position: absolute;
+  box-sizing: content-box;
+  padding: 0.8cqw;
+  translate: -0.8cqw -0.8cqw;
+  border-radius: 1.4cqw;
+  background: linear-gradient(to bottom, #8a5427, #5e3714);
+  box-shadow: 0 1cqw 0 #3e230b;
+}
+
+/* As 4 peças por baixo, clarinhas (a imagem que ajuda) */
+.guiaDaDemo {
+  position: absolute;
+  inset: 0.8cqw;
+  background-repeat: no-repeat;
+  opacity: 0.3;
+}
+
+.pecaDaDemo {
+  display: block;
+  background-repeat: no-repeat;
+}
+
+/* A peça que o dedo pôs no lugar (em cima à esquerda) */
+.pecaPosta {
+  position: absolute;
+  left: 0.8cqw;
+  top: 0.8cqw;
+}
+
+.pecaSoltaDaDemo {
+  position: absolute;
+  translate: -50% -50%;
+}

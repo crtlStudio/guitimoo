@@ -2,12 +2,15 @@ import { motion } from 'motion/react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ESTRELAS_POR_CERTA, ESTRELAS_POR_JOGO } from '../estrelas'
+import { estrelasDosNiveis, nivelEstaCompleto } from '../progresso/mundos'
+import { useProgresso } from './useProgresso'
 import BotaoConstrucao from './BotaoConstrucao'
 import Festa from './Festa'
 import PremioPecas from './PremioPecas'
 import ProjetoAcabado from './ProjetoAcabado'
 import CabecaMascote from './CabecaMascote'
 import FogoDeArtificio from './mapaMundo/FogoDeArtificio'
+import FaltaParaNivel from './FaltaParaNivel'
 import PassouDeNivel, { DURACAO_DA_FESTA_DE_NIVEL } from './PassouDeNivel'
 import styles from './FimDeJogo.module.css'
 
@@ -26,11 +29,27 @@ import styles from './FimDeJogo.module.css'
  *   onde as estrelas servem para passar de nível)
  * - passouDeNivel: null, ou { numero, ultimo }: este jogo completou o nível
  *   `numero` do mundo → "Passaste de nível!" com fogo de artifício e o seu som
+ * - nivelDoMundo: null, ou { mapa, numero }: o nível do mundo que se está a
+ *   jogar → se ainda não passou, "Faltam X ⭐ para o nível N", com a mascote
+ *   a saltar no mapa para a pedra do nível seguinte
  * O 🏠 leva à construção da mascote (com uma seta a apontar, se este jogo
  * deu peças novas).
  */
-function FimDeJogo({ placar, premio, aoJogarOutraVez, voltar = '/jogos', semPecas = false, passouDeNivel = null }) {
+function FimDeJogo({ placar, premio, aoJogarOutraVez, voltar = '/jogos', semPecas = false, passouDeNivel = null, nivelDoMundo = null }) {
   const navegar = useNavigate()
+  const progresso = useProgresso()
+  // O nível seguinte do mundo, se já está aberto: o que este jogo acabou de
+  // abrir, ou o seguinte ao nível que se jogou, se esse já estava completo.
+  // Aparece um botão para ir direto para ele (na cor da sua pedra), a pulsar.
+  const mapa = nivelDoMundo?.mapa
+  const numeroSeguinte = passouDeNivel
+    ? passouDeNivel.ultimo
+      ? null
+      : passouDeNivel.numero + 1
+    : mapa && progresso && nivelEstaCompleto(estrelasDosNiveis(progresso, mapa.id), nivelDoMundo.numero)
+      ? nivelDoMundo.numero + 1
+      : null
+  const seguinte = mapa?.niveis.find((n) => n.numero === numeroSeguinte) ?? null
   // Quantos projetos acabados já foram festejados (a festa grande aparece uma vez por cada)
   const [projetosVistos, setProjetosVistos] = useState(0)
   const projetosAcabados = premio?.projetosAcabados ?? 0
@@ -100,6 +119,9 @@ function FimDeJogo({ placar, premio, aoJogarOutraVez, voltar = '/jogos', semPeca
         {/* Passou de nível no mundo (ex.: as 100 estrelas do nível da Ilha) */}
         {passouDeNivel && <PassouDeNivel numero={passouDeNivel.numero} ultimo={passouDeNivel.ultimo} />}
 
+        {/* Ainda não passou: quanto falta para o nível seguinte, com a mascote a saltar */}
+        {!passouDeNivel && nivelDoMundo && <FaltaParaNivel mapa={nivelDoMundo.mapa} numero={nivelDoMundo.numero} />}
+
         {/* As peças que este jogo deu à mascote */}
         {premio && !semPecas && <PremioPecas premio={premio} jogoId={premio.jogoId} />}
 
@@ -120,12 +142,13 @@ function FimDeJogo({ placar, premio, aoJogarOutraVez, voltar = '/jogos', semPeca
             Outro jogo
           </motion.button>
 
+          {/* "Jogar outra vez": pulsa, a não ser que haja o botão do nível seguinte */}
           <motion.button
             type="button"
             className={styles.outraVez}
             onClick={aoJogarOutraVez}
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1, scale: [1, 1.05, 1] }}
+            animate={seguinte ? { opacity: 1 } : { opacity: 1, scale: [1, 1.05, 1] }}
             transition={{
               opacity: { delay: 1.3 },
               scale: { delay: 1.3, duration: 1.4, repeat: Infinity, ease: 'easeInOut' },
@@ -134,6 +157,25 @@ function FimDeJogo({ placar, premio, aoJogarOutraVez, voltar = '/jogos', semPeca
           >
             Jogar outra vez
           </motion.button>
+
+          {/* Direto para o nível seguinte (já aberto), na cor da sua pedra; é este que pulsa */}
+          {seguinte && (
+            <motion.button
+              type="button"
+              className={styles.seguinte}
+              style={{ '--cor': seguinte.cor }}
+              onClick={() => navegar(seguinte.rota ?? `${mapa.rota}/nivel/${seguinte.numero}`)}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, scale: [1, 1.08, 1] }}
+              transition={{
+                opacity: { delay: 1.3 },
+                scale: { delay: 1.3, duration: 1.2, repeat: Infinity, ease: 'easeInOut' },
+              }}
+              whileTap={{ scale: 0.93 }}
+            >
+              Nível {seguinte.numero} ▶
+            </motion.button>
+          )}
         </div>
       </motion.div>
 

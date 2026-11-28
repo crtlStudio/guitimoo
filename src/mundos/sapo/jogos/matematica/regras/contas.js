@@ -141,6 +141,7 @@ export function opcoesDeResposta(resposta, quantas, aleatorio = Math.random) {
  * acertar) a dourado. Os sinais (+, −, =) não têm cor.
  *   5 + 2 = ?   →  5 azul, +, 2 verde, =, ? resposta
  *   4 + ? = 9   →  4 azul, +, ? resposta, =, 9 verde
+ *   9 − 4 = ?   →  9 azul, −, 4 azul, =, ? resposta (subtração: tudo azul, como os cubinhos)
  * Devolve [{ texto, cor }] (cor: 'azul', 'verde', 'resposta' ou null).
  */
 export function partesDaConta(conta, mostrarResposta = false) {
@@ -149,8 +150,9 @@ export function partesDaConta(conta, mostrarResposta = false) {
   const n = (valor, cor) => ({ texto: String(valor), cor })
   const sinal = (texto) => ({ texto, cor: null })
   if (conta.tipo === 'falta') return [n(conta.a, 'azul'), sinal('+'), resposta, sinal('='), n(conta.b, 'verde')]
-  const operacao = conta.tipo === 'soma' ? '+' : '−'
-  return [n(conta.a, 'azul'), sinal(operacao), n(conta.b, 'verde'), sinal('='), resposta]
+  // Na subtração os dois números são azuis, como os cubinhos (todos da mesma cor)
+  if (conta.tipo === 'subtracao') return [n(conta.a, 'azul'), sinal('−'), n(conta.b, 'azul'), sinal('='), resposta]
+  return [n(conta.a, 'azul'), sinal('+'), n(conta.b, 'verde'), sinal('='), resposta]
 }
 
 /**

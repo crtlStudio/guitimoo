@@ -3,13 +3,34 @@ import { useEffect, useRef, useState } from 'react'
 import BalaoMascote from '../../../../comum/componentes/BalaoMascote'
 import DedoFantasma from '../../../../comum/componentes/DedoFantasma'
 import Festa from '../../../../comum/componentes/Festa'
-import { criarPergunta, respostaCertaLogica } from './regras/logica'
+import { imagemDaPalavra } from '../../../../comum/componentes/imagensDasPalavras'
+import { criarMemoria } from '../../../../comum/sorteio/semRepetir'
+import { criarPergunta, criarSequencia } from './regras/logica'
 import { entreOsDoMeio } from './ajuda'
 import { DesenhoCubinho } from './Cubinho'
 import styles from './JogoLogica.module.css'
 
 /** Tempo a festejar antes da pergunta seguinte (milissegundos). */
 const ESPERA_DEPOIS_DE_ACERTAR = 2600
+
+/**
+ * A última pergunta de cada jogo (a seguinte é sempre outra, também no
+ * "Jogar outra vez"): nas Sequências, outro tema ou outro padrão; na
+ * Lógica, outro padrão ou outras cores.
+ */
+const memoriaDasSequencias = criarMemoria()
+const memoriaDaLogica = criarMemoria()
+
+/**
+ * Uma peça da fila ou das opções: um cubinho da cor `item` ou, nas
+ * Sequências com um tema (brinquedos, frutas...), o desenho `item`.
+ */
+function Peca({ item, tema }) {
+  if (tema && tema !== 'cubos') {
+    return <img className={`${styles.cubo} ${styles.icone}`} src={imagemDaPalavra(item)} alt="" draggable="false" />
+  }
+  return <DesenhoCubinho cor={item} className={styles.cubo} />
+}
 
 /** Diz se o ponto (onde o dedo largou) está por cima do elemento. */
 function estaPorCima(ponto, elemento) {
@@ -30,61 +51,80 @@ function estaPorCima(ponto, elemento) {
  * - aoAcertar(), aoErrar(): avisam a página (sons e estrelas)
  * - aoProxima(): passar à pergunta seguinte (a página sorteia o jogo)
  */
-function JogoLogica({ escalao, aoAcertar, aoErrar, aoProxima }) {
-  const [pergunta] = useState(() => criarPergunta(escalao))
-  const [erradas, setErradas] = useState([]) // cores já tentadas e erradas
-  const [certa, setCerta] = useState(false)
+function JogoLogica({ escalao, sequencias = false, aoAcertar, aoErrar, aoProxima }) {
+  const [pergunta] = useState(() =>
+    sequencias
+      ? memoriaDasSequencias.sortear(() => criarSequencia(escalao), (p) => `${p.tema}-${p.padrao}`)
+      : memoriaDaLogica.sortear(() => criarPergunta(escalao), (p) => `${p.padrao}-${p.fila.join()}`),
+  )
+  const [erradas, setErradas] = useState([]) // cores já tentadas que não servem em nenhum "?"
+  const [cheios, setCheios] = useState([]) // os "?" já preenchidos (posições na fila)
   const [mensagem, setMensagem] = useState(null) // { tipo: 'erro' | 'fim', vez }
   const [abana, setAbana] = useState(null) // { cor, vez }: a opção errada que abana
 
-  const buraco = useRef(null)
+  // O que vai em cada "?" (no Difícil das Sequências há 2): { posição: cor }
+  const respostaDe = Object.fromEntries(pergunta.buracos.map((b, i) => [b, pergunta.respostas[i]]))
+  const vazios = pergunta.buracos.filter((b) => !cheios.includes(b))
+  const certa = vazios.length === 0 // todos preenchidos
+
+  const buracos = useRef({}) // os elementos dos "?", pela posição
   const temporizador = useRef(null)
 
   // Ao sair, cancela a passagem para a pergunta seguinte
   useEffect(() => () => clearTimeout(temporizador.current), [])
 
-  /** A criança pôs (ou tocou) um cubinho no "?". */
-  function tentar(cor) {
+  /**
+   * A criança pôs um cubinho (ou desenho) num "?" (`sitio`, ao arrastar) ou
+   * tocou nele (sem sitio: vai para o primeiro "?" onde serve).
+   */
+  function tentar(cor, sitio = null) {
     if (certa || erradas.includes(cor)) return
     const vez = (m) => (m?.vez ?? 0) + 1
-    if (respostaCertaLogica(pergunta, cor)) {
-      setCerta(true)
-      setMensagem((m) => ({ tipo: 'fim', vez: vez(m) }))
-      const acabou = aoAcertar?.() // true = era a última: vem aí o ecrã de fim
-      if (!acabou) temporizador.current = setTimeout(() => aoProxima?.(), ESPERA_DEPOIS_DE_ACERTAR)
+    const alvo = sitio !== null ? (respostaDe[sitio] === cor ? sitio : null) : vazios.find((b) => respostaDe[b] === cor)
+    if (alvo !== null && alvo !== undefined) {
+      const agora = [...cheios, alvo]
+      setCheios(agora)
+      if (agora.length === pergunta.buracos.length) {
+        setMensagem((m) => ({ tipo: 'fim', vez: vez(m) }))
+        const acabou = aoAcertar?.() // true = era a última: vem aí o ecrã de fim
+        if (!acabou) temporizador.current = setTimeout(() => aoProxima?.(), ESPERA_DEPOIS_DE_ACERTAR)
+      }
     } else {
       aoErrar?.()
-      setErradas((e) => [...e, cor])
+      // Só fica cinzenta se não servir em nenhum "?" que falta (pode servir noutro)
+      if (!vazios.some((b) => respostaDe[b] === cor)) setErradas((e) => [...e, cor])
       setAbana((a) => ({ cor, vez: vez(a) }))
       setMensagem((m) => ({ tipo: 'erro', vez: vez(m) }))
     }
   }
 
-  /** Largou o cubinho: só conta se for por cima do "?" (senão volta, sem erro). */
+  /** Largou o cubinho: só conta se for por cima de um "?" vazio (senão volta, sem erro). */
   function largar(cor, ponto) {
-    if (estaPorCima(ponto, buraco.current)) tentar(cor)
+    const sitio = vazios.find((b) => estaPorCima(ponto, buracos.current[b]))
+    if (sitio !== undefined) tentar(cor, sitio)
   }
 
-  // A ajuda (3 s parada): o dedo vai da fila de baixo até ao "?". Mostra o
+  // A ajuda (3 s parada): o dedo vai da fila de baixo até ao primeiro "?". Mostra o
   // gesto, não qual é o certo: parte do ESPAÇO entre dois cubinhos do meio
   // (nunca de cima de um cubinho, que pareceria uma dica).
   const gesto = certa
     ? null
     : {
-        chave: 'logica',
+        chave: `logica-${vazios[0]}`,
         tipo: 'arrastar',
         de: () => entreOsDoMeio('[data-opcoes-logica]'),
-        para: () => buraco.current,
+        para: () => buracos.current[vazios[0]],
       }
 
-  const grandes = pergunta.fila.length <= 6 // com menos cubinhos, ficam maiores
+  // Com menos cubinhos, ficam maiores; nas filas compridas (Sequências), mais pequenos
+  const tamanho = pergunta.fila.length <= 6 ? styles.grandes : pergunta.fila.length > 8 ? styles.compridas : ''
 
   return (
     <>
       <DedoFantasma gesto={gesto} />
 
       {/* A fila com o padrão, numa prateleira */}
-      <div className={`${styles.fila} ${grandes ? styles.grandes : ''}`} aria-label="Que cubinho falta?">
+      <div className={`${styles.fila} ${tamanho}`} aria-label={vazios.length > 1 ? 'Que cubinhos faltam?' : 'Que cubinho falta?'}>
         {pergunta.fila.map((cor, i) =>
           cor ? (
             <motion.span
@@ -94,13 +134,19 @@ function JogoLogica({ escalao, aoAcertar, aoErrar, aoProxima }) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.08 }}
             >
-              <DesenhoCubinho cor={cor} className={styles.cubo} />
+              <Peca item={cor} tema={pergunta.tema} />
             </motion.span>
           ) : (
-            <span key={i} ref={buraco} className={`${styles.lugar} ${styles.buraco} ${certa ? styles.buracoCheio : ''}`}>
-              {certa ? (
+            <span
+              key={i}
+              ref={(elemento) => {
+                buracos.current[i] = elemento
+              }}
+              className={`${styles.lugar} ${styles.buraco} ${cheios.includes(i) ? styles.buracoCheio : ''}`}
+            >
+              {cheios.includes(i) ? (
                 <motion.span initial={{ scale: 0.3 }} animate={{ scale: [0.3, 1.25, 1] }} transition={{ duration: 0.45 }}>
-                  <DesenhoCubinho cor={pergunta.resposta} className={styles.cubo} />
+                  <Peca item={respostaDe[i]} tema={pergunta.tema} />
                 </motion.span>
               ) : (
                 <motion.span
@@ -125,14 +171,15 @@ function JogoLogica({ escalao, aoAcertar, aoErrar, aoProxima }) {
       <div className={styles.opcoes} data-opcoes-logica role="group" aria-label="Escolhe o cubinho">
         {pergunta.opcoes.map((cor) => {
           const errada = erradas.includes(cor)
-          const usada = certa && cor === pergunta.resposta // já está no "?"
+          // Já foi para os "?" todos onde servia (e não falta em mais nenhum)
+          const usada = pergunta.respostas.includes(cor) && !vazios.some((b) => respostaDe[b] === cor)
           if (usada) return <span key={cor} className={styles.opcaoVazia} />
           return (
             <motion.button
               key={abana?.cor === cor ? `${cor}-${abana.vez}` : cor}
               type="button"
               className={`${styles.opcao} ${errada ? styles.opcaoErrada : ''}`}
-              aria-label={`Cubinho ${cor}`}
+              aria-label={pergunta.tema && pergunta.tema !== 'cubos' ? cor : `Cubinho ${cor}`}
               disabled={errada || certa}
               drag={!errada && !certa}
               dragSnapToOrigin
@@ -145,7 +192,7 @@ function JogoLogica({ escalao, aoAcertar, aoErrar, aoProxima }) {
               animate={abana?.cor === cor ? { x: [0, -10, 10, -6, 6, 0] } : { opacity: 1, y: 0 }}
               transition={abana?.cor === cor ? { duration: 0.45 } : { delay: 0.5 }}
             >
-              <DesenhoCubinho cor={cor} className={styles.cubo} />
+              <Peca item={cor} tema={pergunta.tema} />
             </motion.button>
           )
         })}

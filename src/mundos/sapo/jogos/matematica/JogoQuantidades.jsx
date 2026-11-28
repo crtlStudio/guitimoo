@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import BalaoMascote from '../../../../comum/componentes/BalaoMascote'
 import DedoFantasma from '../../../../comum/componentes/DedoFantasma'
 import Festa from '../../../../comum/componentes/Festa'
+import { criarMemoria } from '../../../../comum/sorteio/semRepetir'
 import { NIVEIS, criarPergunta, filasDeCubos } from './regras/quantidades'
 import { entreOsDoMeio } from './ajuda'
 import { DesenhoCubinho } from './Cubinho'
@@ -52,6 +53,9 @@ function Cubos({ n, cor, aoTocar }) {
   )
 }
 
+/** O último quadro (o seguinte é sempre outro, também no "Jogar outra vez"). */
+const memoria = criarMemoria()
+
 /**
  * Jogo das Quantidades (dentro da Matemática): um quadro com duas linhas.
  * 1.ª linha: N cubinhos → a criança arrasta (ou toca) o cartão do número N.
@@ -65,7 +69,7 @@ function Cubos({ n, cor, aoTocar }) {
  */
 function JogoQuantidades({ escalao, aoAcertar, aoErrar, aoProxima }) {
   const nivel = NIVEIS[escalao] ?? NIVEIS['3-4']
-  const [pergunta] = useState(() => criarPergunta(escalao))
+  const [pergunta] = useState(() => memoria.sortear(() => criarPergunta(escalao), (p) => `${p.cubos}-${p.numero}`))
   const [linha1, setLinha1] = useState(false) // a 1.ª linha está certa
   const [erradas, setErradas] = useState([]) // cartões já tentados e errados
   const [abana, setAbana] = useState(null) // { numero, vez }: o cartão errado que abana

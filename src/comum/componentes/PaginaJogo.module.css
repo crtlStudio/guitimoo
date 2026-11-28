@@ -2,7 +2,7 @@
 .cantos {
   --lado: clamp(8px, 2vh, 16px);
   --botao-top: var(--lado);
-  --botao-tam: clamp(44px, 12vh, 64px);
+  --botao-tam: clamp(37px, 9vh, 61px);
 }
 
 /* Título ao centro em cima, com o estilo dourado dos botões */
@@ -12,7 +12,7 @@
   top: 0;
   left: 50%;
   transform: translateX(-50%);
-  height: calc(clamp(44px, 12vh, 64px) + 2 * clamp(8px, 2vh, 16px));
+  height: calc(clamp(37px, 9vh, 61px) + 2 * clamp(8px, 2vh, 16px));
   display: flex;
   align-items: center;
   margin: 0;

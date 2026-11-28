@@ -31,6 +31,12 @@
   --tam: 10.5cqw;
 }
 
+/* Filas compridas (as Sequências, até 11 cubinhos): mais pequenos e mais juntos, para caberem */
+.compridas {
+  --tam: 6.4cqw;
+  gap: 0.9cqw;
+}
+
 .lugar {
   width: var(--tam);
   aspect-ratio: 1;
@@ -122,4 +128,10 @@
 .opcaoVazia {
   border: max(2px, 0.3cqw) dashed rgba(255, 255, 255, 0.7);
   border-radius: 2.4cqw;
+}
+
+/* Os desenhos das Sequências (brinquedos, frutas...): quadrados, sem se deformarem */
+.icone {
+  aspect-ratio: 1;
+  object-fit: contain;
 }

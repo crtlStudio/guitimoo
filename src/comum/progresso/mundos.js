@@ -67,6 +67,24 @@ export function nivelAtual(estrelas) {
 }
 
 /**
+ * Apaga as estrelas do nível `numero` (1 a 5) do mundo de uma mascote, e as
+ * dos níveis a seguir: esses só abriram por causa deste (se ficassem, havia
+ * níveis completos depois de um fechado). Os níveis de antes ficam como
+ * estão. Ex.: apagar o 2 em [100, 100, 40, 0, 0] → [100, 0, 0, 0, 0].
+ * Um número estranho não muda nada (devolve o mesmo progresso).
+ * (O total ⭐ de todos os jogos não muda.)
+ */
+export function apagarNivel(progresso, mascoteId, numero) {
+  if (!Number.isInteger(numero) || numero < 1 || numero > NIVEIS_POR_MUNDO) return progresso
+  const atuais = estrelasDosNiveis(progresso, mascoteId)
+  const copia = structuredClone(progresso)
+  const mascote = copia.perfis[copia.perfilAtivo].mascotes[mascoteId]
+  if (!mascote) return progresso
+  mascote.estrelasDosNiveis = atuais.map((e, i) => (i < numero - 1 ? e : 0))
+  return copia
+}
+
+/**
  * A criança ganhou `quantas` estrelas a jogar o nível `numero`: juntam-se às
  * desse nível (e, ao chegar às 100, o nível seguinte abre). Um nível fechado
  * ou números estranhos não mudam nada (devolve o mesmo progresso).

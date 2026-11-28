@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 import EmConstrucao from '../../comum/componentes/mapaMundo/EmConstrucao'
 import { usePerfil, useProgresso } from '../../comum/componentes/useProgresso'
@@ -11,8 +12,8 @@ import { MAPA_SAPO } from './mapa'
 //
 // - Nível da Ilha (/mundo/sapo/nivel/1): a Matemática só com os jogos desse
 //   nível (ex.: a balança e o cartão no nível 1). As estrelas juntam-se às do nível.
-// - Botão "Jogar" (/matematica): a Matemática com os jogos de todos os níveis
-//   abertos. As estrelas juntam-se às do primeiro desses níveis por completar.
+// - Botão "Jogar" (/matematica): a Matemática só com os jogos do nível atual
+//   (o primeiro aberto por completar). As estrelas juntam-se às desse nível.
 //   As outras mascotes continuam a ver a Matemática de sempre, com os 3 jogos.
 // Na Ilha as estrelas não dão legos à casa do Sapo: servem para passar de
 // nível. Quando chegam às 100, o fim do jogo diz "Passaste de nível!", com
@@ -54,6 +55,7 @@ export function NivelDaIlha() {
       tipos={nivel.jogos}
       voltar={mapaNaPedra(numero)}
       aoGanharEstrelas={juntarAoNivel(numero)}
+      nivelDoMundo={{ mapa: MAPA_SAPO, numero }}
       semPecas
     />
   )
@@ -67,17 +69,31 @@ export function MatematicaDaIlha() {
 
   // As outras mascotes: a Matemática de sempre
   if (perfil.mascoteAtiva !== MAPA_SAPO.id) return <Matematica />
+  return <JogarNoNivelAtual estrelas={estrelasDosNiveis(progresso, MAPA_SAPO.id)} />
+}
 
-  const estrelas = estrelasDosNiveis(progresso, MAPA_SAPO.id)
-  // Os níveis abertos que já têm jogos: os seus jogos misturam-se no "Jogar"
+/** O nível atual: o primeiro aberto, com jogos, ainda por completar (ou o último com jogos). */
+function nivelAtualComJogos(estrelas) {
+  // Um nível sem jogo (🚧) nunca é o atual: assim nenhum nível abre sem se ter jogado o anterior
   const abertos = MAPA_SAPO.niveis.filter((n) => n.jogos.length > 0 && nivelEstaAberto(estrelas, n.numero))
-  const tipos = [...new Set(abertos.flatMap((n) => n.jogos))]
-  // As estrelas vão para o primeiro desses níveis ainda por completar (ou o
-  // último, se já estão todos). Um nível sem jogo (🚧) nunca as recebe aqui:
-  // assim nenhum nível abre sem se ter jogado o anterior.
-  const atual = abertos.find((n) => !nivelEstaCompleto(estrelas, n.numero)) ?? abertos.at(-1)
+  return abertos.find((n) => !nivelEstaCompleto(estrelas, n.numero)) ?? abertos.at(-1)
+}
 
+/**
+ * O "Jogar" da Ilha: só os jogos do nível atual, e as estrelas vão para ele.
+ * O nível fica escolhido ao entrar (useState): se ficar completo a meio do
+ * jogo, continua-se nele até ao fim (com o "Passaste de nível!"); o seguinte
+ * entra no próximo "Jogar" ou no botão "Nível N ▶".
+ */
+function JogarNoNivelAtual({ estrelas }) {
+  const [atual] = useState(() => nivelAtualComJogos(estrelas))
   return (
-    <Matematica tipos={tipos} voltar={mapaNaPedra(0)} aoGanharEstrelas={juntarAoNivel(atual.numero)} semPecas />
+    <Matematica
+      tipos={atual.jogos}
+      voltar={mapaNaPedra(atual.numero)}
+      aoGanharEstrelas={juntarAoNivel(atual.numero)}
+      nivelDoMundo={{ mapa: MAPA_SAPO, numero: atual.numero }}
+      semPecas
+    />
   )
 }

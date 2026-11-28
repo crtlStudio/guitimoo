@@ -5,7 +5,7 @@ import { duracaoDoEfeito, pararEfeito, prepararEfeitos, tocarEfeito } from '../.
 import { prepararMusica, useMusicaPagina } from '../../audio/musica'
 import { NIVEIS } from '../../progresso/config'
 import { mudarProgresso } from '../../progresso/estado'
-import { estrelasDosNiveis, nivelEstaAberto } from '../../progresso/mundos'
+import { ESTRELAS_PARA_PASSAR, estrelasDosNiveis, nivelEstaAberto } from '../../progresso/mundos'
 import { escolherNivel as escolherDificuldade, perfilAtivo } from '../../progresso/progresso'
 import EcraEscolha from '../EcraEscolha'
 import IconeNivel from '../IconeNivel'
@@ -27,6 +27,15 @@ const ENTRE_VOOS = 0.08 // as etiquetas voam para a lista uma a seguir à outra
 const DURACAO_DO_FOGO = 4 // o fogo de artifício (o som tem 5,7 s: é cortado aqui)
 const FADE_DO_FOGO = 0.6 // o som do fogo vai baixando nestes últimos segundos, para não acabar de repente
 const MUSICA_DEPOIS_DO_FOGO = 0 // a música do mundo começa isto depois de o fogo começar (0 = ao mesmo tempo)
+// O "filme" do Jogar, a partir da pedra do início (cerca de 3 s no total):
+const PULINHO = 0.4 // o sapo (de frente) dá um pulinho de alegria
+const VIRAR = 0.4 // vira-se de costas (encolhe de lado, troca a imagem, volta a abrir)
+const OLHAR = 0.4 // fica a olhar para a pedra do nível 1, que brilha
+const SALTO_GRANDE = 0.8 // o salto da pedra do início para a pedra do nível 1
+const ANTES_DE_ENTRAR = 0.7 // na pedra, antes de entrar no jogo
+
+/** O último nível (1 a 5) que já tem estrelas, ou 0 se ainda nenhum começou. */
+const ultimoComecado = (estrelas) => estrelas.findLastIndex((e) => e > 0) + 1
 
 const esperar = (segundos) => new Promise((fim) => setTimeout(fim, segundos * 1000))
 
@@ -58,7 +67,14 @@ function MapaMundo({ mundo }) {
   const voltouDe = pedraDoEndereco(parametros.get('pedra'), pedras.length)
   // Só se decide uma vez, quando o ecrã abre (useState guarda o 1.º valor)
   const [comEntrada] = useState(voltouDe === null && !reduzirMovimento)
-  const pedraInicial = voltouDe ?? 0
+  // Onde está o sapo: na pedra do último nível começado (com estrelas); antes
+  // de começar o nível 1, na pedra do início (de frente). Um nível aberto onde
+  // ainda não ganhou estrelas não conta: o sapo só fica lá depois de a criança
+  // lá jogar. A voltar de um nível (?pedra=1), fica nessa pedra, se já começou.
+  const [pedraInicial] = useState(() => {
+    const comecado = progresso ? ultimoComecado(estrelasDosNiveis(progresso, mundo.id)) : 0
+    return voltouDe !== null && voltouDe > 0 && voltouDe <= comecado ? voltouDe : comecado
+  })
   const lugarInicial = lugarDoSapo(pedras[pedraInicial], mundo.alturaDaMascote)
 
   // 'entrada' (câmara e sapo a chegar) → 'pronto' (cartões e ▶ à vista)
@@ -105,6 +121,10 @@ function MapaMundo({ mundo }) {
   const achatarY = useMotionValue(1)
 
   const pedraAtual = useRef(pedraInicial)
+  // Na pedra do início, o sapo está de frente para a criança (se o mundo tiver
+  // essa imagem); ao partir para os níveis, vira-se de costas
+  const [deFrente, setDeFrente] = useState(pedraInicial === 0 && Boolean(mundo.mascoteFrente))
+  const estaDeFrente = useRef(deFrente)
   const animacoes = useRef([]) // as que estão a correr (para as parar)
   const vez = useRef(0) // muda quando se salta a entrada ou se sai do ecrã: as sequências antigas param
 
@@ -204,20 +224,37 @@ function MapaMundo({ mundo }) {
     }
   }, [fogo])
 
-  /** O sapo salta de pedra em pedra até à pedra `destino`. */
-  async function saltarAte(destino, continua) {
+  /** O sapo, de frente, vira-se de costas: encolhe de lado, troca a imagem e volta a abrir. */
+  async function virarDeCostas(continua) {
+    if (!estaDeFrente.current) return
+    await correr(achatarX, 0, { duration: VIRAR / 2, ease: 'easeIn' })
+    if (!continua()) return
+    estaDeFrente.current = false
+    setDeFrente(false)
+    await correr(achatarX, 1, { duration: VIRAR / 2, ease: 'easeOut' })
+  }
+
+  /**
+   * O sapo salta de pedra em pedra até à pedra `destino`. Se estiver de
+   * frente (na pedra do início), primeiro vira-se de costas.
+   * `grande`: um salto mais lento e mais alto (o do "Jogar").
+   */
+  async function saltarAte(destino, continua, grande = false) {
+    await virarDeCostas(continua)
+    if (!continua()) return
     for (const i of caminhoEntre(pedraAtual.current, destino)) {
       const lugar = lugarDoSapo(pedras[i], mundo.alturaDaMascote)
-      const opcoes = { duration: SALTO, ease: 'easeInOut' }
+      const duracao = grande ? SALTO_GRANDE : SALTO
+      const opcoes = { duration: duracao, ease: 'easeInOut' }
       await Promise.all([
         correr(sapoX, lugar.left, opcoes),
         correr(sapoY, lugar.top, opcoes),
         correr(sapoAltura, lugar.height, opcoes),
-        correr(pulo, ['0%', '-45%', '0%'], { duration: SALTO, times: [0, 0.45, 1], ease: ['easeOut', 'easeIn'] }),
+        correr(pulo, ['0%', grande ? '-70%' : '-45%', '0%'], { duration: duracao, times: [0, 0.45, 1], ease: ['easeOut', 'easeIn'] }),
       ])
       if (!continua()) return
       pedraAtual.current = i
-      await achatar(0.18)
+      await achatar(grande ? SQUASH : 0.18)
       if (!continua()) return
     }
   }
@@ -246,9 +283,30 @@ function MapaMundo({ mundo }) {
     navegar(nivel.rota ?? `${mundo.rota}/nivel/${nivel.numero}`)
   }
 
-  function jogar() {
+  /**
+   * O "Jogar". Com o sapo na pedra do início, primeiro um pequeno "filme"
+   * (cerca de 3 s): pulinho de alegria, vira-se de costas, a pedra do nível 1
+   * brilha, salta para lá e entra no jogo. Noutra pedra, entra logo.
+   */
+  async function jogar() {
     if (fase !== 'pronto' || aSaltar) return
     prepararEfeitos()
+    if (pedraAtual.current === 0 && !reduzirMovimento) {
+      const minhaVez = vez.current
+      const continua = () => minhaVez === vez.current
+      setASaltar(true)
+      await correr(pulo, ['0%', '-20%', '0%'], { duration: PULINHO, times: [0, 0.45, 1], ease: ['easeOut', 'easeIn'] })
+      if (!continua()) return
+      await virarDeCostas(continua)
+      if (!continua()) return
+      setPedraQueBrilha(1)
+      await esperar(OLHAR)
+      if (!continua()) return
+      await saltarAte(1, continua, true)
+      if (!continua()) return
+      await esperar(ANTES_DE_ENTRAR)
+      if (!continua()) return
+    }
     navegar(mundo.jogar.rota)
   }
 
@@ -315,7 +373,7 @@ function MapaMundo({ mundo }) {
           <motion.div className={styles.sapo} style={{ left: sapoX, top: sapoY, height: sapoAltura }}>
             <motion.img
               className={styles.sapoImagem}
-              src={mundo.mascote}
+              src={deFrente ? mundo.mascoteFrente : mundo.mascote}
               alt={mundo.nomeMascote}
               draggable="false"
               style={{ y: pulo, scaleX: achatarX, scaleY: achatarY, opacity: sapoVisivel }}
@@ -390,10 +448,12 @@ function MapaMundo({ mundo }) {
           })}
         </nav>
 
-        {/* A lista das etiquetas, alinhada à direita: o nível 5 em cima e o 1 em baixo */}
-        {!etiquetasCompletas && (
-          <div className={styles.lista} role="group" aria-label="Níveis">
-            {[...mundo.niveis].reverse().map((nivel, k) => {
+        {/* A lista das etiquetas, alinhada à direita: o nível 5 em cima e o 1 em
+            baixo; por baixo delas, as estrelas do nível (na mesma coluna, para
+            nunca ficarem por cima das etiquetas, seja qual for o ecrã) */}
+        <div className={styles.lista}>
+          {!etiquetasCompletas &&
+            [...mundo.niveis].reverse().map((nivel, k) => {
               const i = mundo.niveis.length - 1 - k
               const aberto = estaAberto(nivel)
               return (
@@ -412,8 +472,23 @@ function MapaMundo({ mundo }) {
                 />
               )
             })}
-          </div>
-        )}
+
+          {/* As estrelas do nível em que a criança está (ex.: ⭐ 30 / 100). Com
+              `layout`, desce com suavidade quando as etiquetas chegam à lista */}
+          {/* Só depois de começar (na 1.ª vez, ou com o progresso apagado, não aparece) */}
+          {estrelas?.some((e) => e > 0) && (
+            <motion.div className={styles.pontos} layout="position" {...aparecer(mundo.niveis.length)}>
+            <span className={styles.pontosEstrela} aria-hidden="true">
+              ⭐
+            </span>
+            <span className={styles.pontosNumero}>
+              {Math.min(estrelas[ultimoComecado(estrelas) - 1], ESTRELAS_PARA_PASSAR)}
+              <small> / {ESTRELAS_PARA_PASSAR}</small>
+            </span>
+            <span className={styles.pontosNivel}>Nível {ultimoComecado(estrelas)}</span>
+            </motion.div>
+          )}
+        </div>
 
         {/* A dificuldade (Fácil, Médio, Difícil), em cima à esquerda, por cima
             das nuvens: os mesmos cartões do resto do jogo. A escolhida fica dourada. */}

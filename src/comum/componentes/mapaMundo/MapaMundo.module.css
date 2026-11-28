@@ -364,3 +364,46 @@
     animation: none;
   }
 }
+
+/* As estrelas do nível em que a criança está: a última da coluna da lista
+   (com a largura das etiquetas e a altura delas, também no telemóvel) */
+.pontos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6cqw;
+  height: 3.7cqw;
+  min-height: 28px;
+  box-sizing: border-box;
+  padding: 0 1cqw;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  color: #5a3912;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: rgba(255, 253, 246, 0.92);
+  border: max(2px, 0.3cqw) solid #f5c96a;
+  box-shadow: 0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.pontosEstrela {
+  font-size: clamp(13px, 2.2cqw, 30px);
+  line-height: 1;
+}
+
+.pontosNumero {
+  font-size: clamp(12px, 2cqw, 28px);
+  line-height: 1;
+  color: #c98a00;
+}
+
+.pontosNumero small {
+  font-size: 0.6em;
+  color: #8a6a3a;
+}
+
+.pontosNivel {
+  font-size: clamp(10px, 1.3cqw, 17px);
+  color: #3f6b2a;
+}

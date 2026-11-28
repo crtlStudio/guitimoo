@@ -32,7 +32,8 @@ const ESPERA_NUMERO_ERRADO = 1400
 function cubinhosDaConta(conta) {
   if (conta.tipo === 'soma') return { cores: { azul: conta.a + 1, verde: conta.b + 1, laranja: 2 }, inicial: null }
   const inicial = { quantos: conta.a, cor: 'azul' }
-  if (conta.tipo === 'subtracao') return { cores: { verde: 2, laranja: 2 }, inicial }
+  // Na subtração, todos da mesma cor (os do chão também azuis, como os do prato)
+  if (conta.tipo === 'subtracao') return { cores: { azul: 2 }, inicial }
   return { cores: { laranja: conta.resposta + 2, verde: 2 }, inicial } // falta
 }
 

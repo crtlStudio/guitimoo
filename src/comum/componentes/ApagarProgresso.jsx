@@ -1,19 +1,26 @@
 import { motion } from 'motion/react'
 import { useState, useSyncExternalStore } from 'react'
 import { inscrever as inscreverEstrelas, totalAtual } from '../estrelas'
-import { apagarProgresso } from '../progresso/estado'
-import { resumoDoProgresso } from '../progresso/progresso'
+import { apagarProgresso, mudarProgresso } from '../progresso/estado'
+import { NIVEIS_POR_MUNDO, apagarNivel, estrelasDosNiveis } from '../progresso/mundos'
+import { perfilAtivo, resumoDoProgresso } from '../progresso/progresso'
 import { porExtenso } from '../progresso/textos'
+import { MASCOTES } from '../progresso/config'
 import { useProgresso } from './useProgresso'
 import styles from './ApagarProgresso.module.css'
 
 /**
  * Apagar o progresso, só para adultos (dentro da janela das Definições).
- * Dois passos:
+ * Passos:
  * 1. 'adulto': escrever um número que aparece por extenso ("setenta e três").
  *    Quem ainda não lê não passa daqui.
- * 2. 'confirmar': mostra o que se vai perder; "Cancelar" é o botão grande.
- * Apaga as estrelas, as peças, os projetos e o total ⭐. O nível e a mascote ficam.
+ * 2. 'escolher': apagar tudo, ou só um nível do mundo da mascote escolhida
+ *    (escolhe-se a mascote e o nível, ex.: o nível 2 da Ilha do Sapo; os
+ *    níveis a seguir também se apagam).
+ * 3. 'confirmar' (tudo) ou 'confirmarNivel': mostra o que se vai perder;
+ *    "Cancelar" é o botão grande.
+ * Tudo: apaga as estrelas, as peças, os projetos e o total ⭐ (o nível de
+ * dificuldade e a mascote ficam). Um nível: só as estrelas desse nível e dos seguintes.
  *
  * Props:
  * - numero: o número a escrever (20 a 99; escolhido por quem abre)
@@ -21,16 +28,20 @@ import styles from './ApagarProgresso.module.css'
  * - aoApagar: depois de apagar (fecha e volta aos jogos)
  */
 function ApagarProgresso({ numero, aoCancelar, aoApagar }) {
+  const progresso = useProgresso()
   const [passo, setPasso] = useState('adulto')
+  const [nivelEscolhido, setNivelEscolhido] = useState(null) // o nível a apagar (1 a 5)
+  // A mascote de quem se apaga um nível (começa na que está escolhida no jogo)
+  const [mascoteId, setMascoteId] = useState(() => (progresso ? perfilAtivo(progresso).mascoteAtiva : null) ?? MASCOTES[0].id)
+  const mascote = MASCOTES.find((m) => m.id === mascoteId) ?? MASCOTES[0]
   const [escrito, setEscrito] = useState('')
   const [errou, setErrou] = useState(0) // conta os erros (para o abanão repetir)
-  const progresso = useProgresso()
   const estrelas = useSyncExternalStore(inscreverEstrelas, totalAtual)
 
   function verificar(evento) {
     evento.preventDefault() // o formulário não recarrega a página
     if (Number(escrito.trim()) === numero) {
-      setPasso('confirmar')
+      setPasso('escolher')
     } else {
       setErrou((n) => n + 1)
       setEscrito('')
@@ -40,6 +51,111 @@ function ApagarProgresso({ numero, aoCancelar, aoApagar }) {
   function apagar() {
     apagarProgresso()
     aoApagar()
+  }
+
+  function apagarSoONivel() {
+    mudarProgresso((p) => apagarNivel(p, mascoteId, nivelEscolhido))
+    aoApagar()
+  }
+
+  // As estrelas de cada nível do mundo da mascote escolhida (ex.: [100, 35, 0, 0, 0])
+  const doMundo = progresso ? estrelasDosNiveis(progresso, mascoteId) : Array(NIVEIS_POR_MUNDO).fill(0)
+  // Apagar o nível N apaga também os seguintes: as estrelas que se perdem
+  const aPerder = (n) => doMundo.slice(n - 1).reduce((soma, e) => soma + e, 0)
+
+  if (passo === 'escolher') {
+    return (
+      <div className={styles.caixa}>
+        <h2 className={styles.titulo}>O que queres apagar?</h2>
+
+        {/* 1. A mascote (o mundo) */}
+        <p className={styles.frase}>Só um nível. Escolhe a mascote:</p>
+        <div className={styles.mascotes} role="radiogroup" aria-label="Escolhe a mascote">
+          {MASCOTES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              role="radio"
+              aria-checked={m.id === mascoteId}
+              className={`${styles.mascote} ${m.id === mascoteId ? styles.mascoteEscolhida : ''}`}
+              onClick={() => setMascoteId(m.id)}
+            >
+              <span aria-hidden="true">{m.emoji}</span> {m.nome}
+            </button>
+          ))}
+        </div>
+
+        {/* 2. O nível do mundo dessa mascote */}
+        {mascote && (
+          <>
+            <p className={styles.frase}>E o nível do mundo d{mascote.chamada}:</p>
+            <div className={styles.niveis} role="group" aria-label="Escolhe o nível">
+              {doMundo.map((estrelasDoNivel, i) => {
+                const numero = i + 1
+                const vazio = aPerder(numero) === 0 // nada para apagar daqui para a frente
+                return (
+                  <button
+                    key={numero}
+                    type="button"
+                    className={styles.nivel}
+                    disabled={vazio}
+                    onClick={() => {
+                      setNivelEscolhido(numero)
+                      setPasso('confirmarNivel')
+                    }}
+                  >
+                    <span className={styles.nivelNumero}>{numero}</span>
+                    <span className={styles.nivelEstrelas}>⭐ {estrelasDoNivel}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </>
+        )}
+
+        <div className={styles.botoes}>
+          <button type="button" className={styles.cancelar} onClick={aoCancelar} autoFocus>
+            Cancelar
+          </button>
+          <button type="button" className={styles.apagar} onClick={() => setPasso('confirmar')}>
+            Apagar tudo
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (passo === 'confirmarNivel') {
+    const perdidas = aPerder(nivelEscolhido)
+    const ultimo = nivelEscolhido === NIVEIS_POR_MUNDO
+    return (
+      <div className={styles.caixa}>
+        <h2 className={styles.titulo}>
+          Apagar o nível {nivelEscolhido} d{mascote.chamada}?
+        </h2>
+        <p className={styles.frase}>
+          Vão ser apagadas as estrelas do nível <strong>{nivelEscolhido}</strong>
+          {ultimo ? '' : ` e dos níveis a seguir (${nivelEscolhido + 1} a ${NIVEIS_POR_MUNDO})`}:
+        </p>
+        <ul className={styles.lista}>
+          <li>
+            ⭐ {perdidas} {perdidas === 1 ? 'estrela' : 'estrelas'}
+          </li>
+        </ul>
+        <p className={styles.nota}>
+          Os níveis de antes, as peças e o total de estrelas ficam. A criança volta a jogar o nível{' '}
+          {nivelEscolhido} desde o início. Não dá para desfazer.
+        </p>
+        <div className={styles.botoes}>
+          <button type="button" className={styles.cancelar} onClick={() => setPasso('escolher')} autoFocus>
+            Cancelar
+          </button>
+          <button type="button" className={styles.apagar} onClick={apagarSoONivel}>
+            Apagar o nível {nivelEscolhido}
+          </button>
+        </div>
+      </div>
+    )
   }
 
   if (passo === 'adulto') {
@@ -96,7 +212,7 @@ function ApagarProgresso({ numero, aoCancelar, aoApagar }) {
       </ul>
       <p className={styles.nota}>O nível e a mascote escolhida ficam. Não dá para desfazer.</p>
       <div className={styles.botoes}>
-        <button type="button" className={styles.cancelar} onClick={aoCancelar} autoFocus>
+        <button type="button" className={styles.cancelar} onClick={() => setPasso('escolher')} autoFocus>
           Cancelar
         </button>
         <button type="button" className={styles.apagar} onClick={apagar}>

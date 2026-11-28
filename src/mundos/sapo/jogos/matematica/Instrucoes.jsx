@@ -5,7 +5,10 @@ import { usePassos } from '../../../../comum/componentes/demonstracao/usePassos'
 import { TIPOS } from '../../../../comum/sorteio/rodizio'
 import { DESCIDA_POR_CUBINHO } from './regras/balanca'
 import Balanca from './Balanca'
+import { imagemDaPalavra } from '../../../../comum/componentes/imagensDasPalavras'
+import fundoDaIlha from '../../imagens/fundo_mundo.webp'
 import { DesenhoCubinho } from './Cubinho'
+import { estiloDaPeca, margemDaPeca } from './regras/puzzle'
 import {
   CARTAO,
   CASINHA,
@@ -13,11 +16,15 @@ import {
   CHAO_CONTAS,
   CONTAS,
   LOGICA,
+  ORDENAR,
+  PUZZLE,
   PASSOS_34,
   PASSOS_CARTAO,
   PASSOS_CASINHA,
   PASSOS_CONTAS,
   PASSOS_LOGICA,
+  PASSOS_ORDENAR,
+  PASSOS_PUZZLE,
   PASSOS_QUANTIDADES,
   QUANTIDADES,
 } from './passosDasInstrucoes'
@@ -114,9 +121,29 @@ function LinhaDaConta({ estado }) {
 
 // ---------- 2. Lógica ----------
 
-function DemoLogica({ aCorrer, aoAcabar }) {
+/**
+ * Nas Sequências, a mesma demonstração com desenhos em vez de cubinhos:
+ * cada cor da demonstração passa a ser um ícone (azul → bola, verde → foguetão).
+ */
+const ICONE_DA_COR = { azul: 'bola_futebol', verde: 'foguetao', laranja: 'dado' }
+
+/** Uma peça da demonstração: o cubinho da cor, ou (com `icones`) o desenho dessa cor. */
+function PecaDaDemo({ cor, icones, className }) {
+  if (!icones) return <DesenhoCubinho cor={cor} className={className} />
+  return <img className={`${className} ${styles.iconeDaCena}`} src={imagemDaPalavra(ICONE_DA_COR[cor])} alt="" draggable="false" />
+}
+
+/** As Sequências: a demonstração da lógica, com desenhos (bola, foguetão, dado). */
+function DemoSequencias(props) {
+  return <DemoLogica {...props} icones />
+}
+
+function DemoLogica({ aCorrer, aoAcabar, icones = false }) {
   const estado = usePassos(PASSOS_LOGICA, aCorrer, aoAcabar)
   const ultimo = LOGICA.fila.length - 1
+  // O que o dedo leva: o cubinho ou, com ícones, o desenho
+  const levado = (leva) =>
+    icones && typeof leva === 'string' ? <PecaDaDemo cor={leva} icones className={styles.levado} /> : desenharLevado(leva)
 
   return (
     <Cena>
@@ -127,11 +154,11 @@ function DemoLogica({ aCorrer, aoAcabar }) {
           className={`${styles.lugar} ${i === ultimo && !estado.cheio ? styles.buraco : ''}`}
           style={{ left: `${LOGICA.xDaFila[i]}cqw`, top: `${LOGICA.yDaFila}cqw` }}
         >
-          {cor && <DesenhoCubinho cor={cor} className={styles.cuboDaCena} />}
+          {cor && <PecaDaDemo cor={cor} icones={icones} className={styles.cuboDaCena} />}
           {i === ultimo &&
             (estado.cheio ? (
               <motion.span initial={{ scale: 0.3 }} animate={{ scale: [0.3, 1.25, 1] }}>
-                <DesenhoCubinho cor="azul" className={styles.cuboDaCena} />
+                <PecaDaDemo cor="azul" icones={icones} className={styles.cuboDaCena} />
               </motion.span>
             ) : (
               <span className={styles.interrogacao}>?</span>
@@ -146,12 +173,116 @@ function DemoLogica({ aCorrer, aoAcabar }) {
           style={{ left: `${x}cqw`, top: `${LOGICA.yDasOpcoes}cqw` }}
           animate={{ opacity: cor === 'azul' && estado.apanhado ? 0 : 1 }}
         >
-          <DesenhoCubinho cor={cor} className={styles.cuboDaCena} />
+          <PecaDaDemo cor={cor} icones={icones} className={styles.cuboDaCena} />
         </motion.span>
       ))}
 
       {estado.certo && <Visto x={90} y={8} />}
-      <Dedo estado={estado} tamanho={13} desenharLevado={desenharLevado} />
+      <Dedo estado={estado} tamanho={13} desenharLevado={levado} />
+    </Cena>
+  )
+}
+
+// ---------- Ordenar os números (nível 2 da Ilha) ----------
+
+/** As cores do aro das fichas (como no jogo). */
+const CORES_DAS_FICHAS = ['#e86fb0', '#4a90e2', '#3fa34d', '#f08b3e', '#9b6ad6']
+
+/** Uma fila do tabuleiro de madeira; o dedo toca no 1, no 2 e no 3, e cada um voa para a sua casa. */
+function DemoOrdenar({ aCorrer, aoAcabar }) {
+  const estado = usePassos(PASSOS_ORDENAR, aCorrer, aoAcabar)
+  const postos = estado.postos ?? 0
+  const sitio = (x, y) => ({ left: `${x}cqw`, top: `${y}cqw` })
+  const ficha = (numero) => (
+    <motion.span
+      layoutId={`demo-ordenar-${numero}`}
+      className={styles.fichaDaDemo}
+      style={{ '--aro': CORES_DAS_FICHAS[numero - 1] }}
+    >
+      {numero}
+    </motion.span>
+  )
+
+  return (
+    <Cena>
+      {/* O tabuleiro: 5 casas, claras e escuras */}
+      <span className={styles.tabuleiroDaDemo} style={sitio(50, ORDENAR.yDasCasas)} />
+      {ORDENAR.xDasCasas.map((x, i) => (
+        <span
+          key={i}
+          className={`${styles.casaDaDemo} ${i % 2 ? styles.casaEscura : ''}`}
+          style={sitio(x, ORDENAR.yDasCasas)}
+        >
+          {i < postos && ficha(i + 1)}
+        </span>
+      ))}
+
+      {/* As fichas baralhadas */}
+      {ORDENAR.fichas.map(({ numero, x }) => (
+        <span key={numero} className={styles.lugarDaFicha} style={sitio(x, ORDENAR.yDasFichas)}>
+          {numero > postos && ficha(numero)}
+        </span>
+      ))}
+
+      {estado.certo && <Visto x={90} y={8} />}
+      <Dedo estado={estado} tamanho={13} />
+    </Cena>
+  )
+}
+
+// ---------- O Puzzle (nível 2 da Ilha) ----------
+
+/** O tabuleiro de 4 peças (a casa da ilha); o dedo põe a peça de cima à esquerda no seu lugar. */
+function DemoPuzzle({ aCorrer, aoAcabar }) {
+  const estado = usePassos(PASSOS_PUZZLE, aCorrer, aoAcabar)
+  const { puzzle, tabuleiro, soltas, escalaSolta } = PUZZLE
+  const altura = (tabuleiro.largura * 9) / 16
+  const peca = (id, escala = 1) => estiloDaPeca(puzzle, puzzle.pecas[id], tabuleiro.largura, fundoDaIlha, escala)
+  // O que o dedo leva: a peça de cima à esquerda
+  const levado = (leva) =>
+    leva === 'peca' ? <span className={`${styles.levado} ${styles.pecaDaDemo}`} style={peca(0, escalaSolta)} /> : desenharLevado(leva)
+
+  return (
+    <Cena>
+      {/* O tabuleiro: a imagem clarinha e a peça já posta */}
+      <span
+        className={styles.puzzleDaDemo}
+        style={{ left: `${tabuleiro.x}cqw`, top: `${tabuleiro.y}cqw`, width: `${tabuleiro.largura}cqw`, height: `${altura}cqw` }}
+      >
+        <span
+          className={styles.guiaDaDemo}
+          style={{
+            backgroundImage: `url(${fundoDaIlha})`,
+            backgroundSize: `${(100 * 100) / puzzle.zona.largura}% auto`,
+            backgroundPosition: `${(puzzle.zona.x / (100 - puzzle.zona.largura)) * 100}% ${(puzzle.zona.y / (100 - puzzle.zona.largura)) * 100}%`,
+          }}
+        />
+        {estado.posta && (
+          <motion.span
+            className={`${styles.pecaDaDemo} ${styles.pecaPosta}`}
+            style={{
+              ...peca(0),
+              left: `${0.8 - margemDaPeca(puzzle, puzzle.pecas[0], tabuleiro.largura)}cqw`,
+              top: `${0.8 - margemDaPeca(puzzle, puzzle.pecas[0], tabuleiro.largura)}cqw`,
+            }}
+            initial={{ scale: 1.15 }}
+            animate={{ scale: 1 }}
+          />
+        )}
+      </span>
+
+      {/* As peças soltas, à direita */}
+      {soltas.map(({ id, x, y }) => (
+        <motion.span
+          key={id}
+          className={`${styles.pecaDaDemo} ${styles.pecaSoltaDaDemo}`}
+          style={{ ...peca(id, escalaSolta), left: `${x}cqw`, top: `${y}cqw` }}
+          animate={{ opacity: id === 0 && estado.apanhado ? 0 : 1 }}
+        />
+      ))}
+
+      {estado.certo && <Visto x={90} y={8} />}
+      <Dedo estado={estado} tamanho={13} desenharLevado={levado} />
     </Cena>
   )
 }
@@ -335,7 +466,10 @@ function DemoCasinha({ aCorrer, aoAcabar }) {
 const DEMOS = {
   balanca: DemoBalanca,
   logica: DemoLogica,
+  sequencias: DemoSequencias, // como a lógica, mas com desenhos (bola, foguetão...)
   quantidades: DemoQuantidades,
+  ordenar: DemoOrdenar,
+  puzzle: DemoPuzzle,
   cartao: DemoCartao,
   casinha: DemoCasinha,
 }

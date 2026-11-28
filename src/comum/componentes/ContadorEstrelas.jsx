@@ -1,6 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useSyncExternalStore } from 'react'
 import { inscrever, totalAtual } from '../estrelas'
+import { ESTRELAS_PARA_PASSAR, estrelasDosNiveis } from '../progresso/mundos'
+import { useProgresso } from './useProgresso'
 import styles from './ContadorEstrelas.module.css'
 
 /**
@@ -12,11 +14,18 @@ import styles from './ContadorEstrelas.module.css'
  * - ganho: { quantas, vez } — quando muda, aparece um "+5" a subir
  * - naColuna: true = em vez de ficar em cima ao centro, ocupa a largura do
  *   sítio onde está (ex.: por baixo das palavras do Português, para não tapar a grelha)
+ * - nivelDoMundo: { mapa, numero } num nível de um mundo (ex.: a Ilha do
+ *   Sapo) → mostra também as estrelas desse nível (ex.: ① 30/100)
  */
-function ContadorEstrelas({ placar, ganho, naColuna = false }) {
+function ContadorEstrelas({ placar, ganho, naColuna = false, nivelDoMundo = null }) {
   // useSyncExternalStore: o componente "inscreve-se" no total de estrelas
   // e volta a desenhar-se sozinho sempre que o total muda
   const total = useSyncExternalStore(inscrever, totalAtual)
+  // Num nível de um mundo (ex.: a Ilha do Sapo): também as estrelas desse nível
+  const progresso = useProgresso()
+  const mapa = nivelDoMundo?.mapa
+  const doNivel = mapa && progresso ? (estrelasDosNiveis(progresso, mapa.id)[nivelDoMundo.numero - 1] ?? 0) : null
+  const corDoNivel = mapa?.niveis.find((n) => n.numero === nivelDoMundo.numero)?.cor
 
   return (
     <div className={`${styles.contador} ${naColuna ? styles.naColuna : ''}`} aria-live="polite">
@@ -33,6 +42,19 @@ function ContadorEstrelas({ placar, ganho, naColuna = false }) {
       <span className={styles.total} aria-label={`${total} estrelas`}>
         {total}
       </span>
+
+      {/* As estrelas do nível do mundo (ex.: Nível 1 · 30/100), na cor da pedra do nível */}
+      {doNivel !== null && (
+        <span
+          className={styles.nivel}
+          style={{ '--cor': corDoNivel }}
+          aria-label={`Nível ${nivelDoMundo.numero}: ${doNivel} de ${ESTRELAS_PARA_PASSAR} estrelas`}
+        >
+          <span className={styles.nivelNumero}>{nivelDoMundo.numero}</span>
+          {Math.min(doNivel, ESTRELAS_PARA_PASSAR)}
+          <small>/{ESTRELAS_PARA_PASSAR}</small>
+        </span>
+      )}
 
       {/* As perguntas deste jogo: cheia = já respondida */}
       {placar && (

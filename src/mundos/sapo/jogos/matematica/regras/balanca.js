@@ -32,10 +32,10 @@ export function calcularAngulo(esquerda, direita) {
  * em cada faixa etária. Com menos cubinhos (3–4 contam até 5), cada um
  * mexe mais o braço, para se ver bem que a balança se mexe mesmo.
  */
-export const DESCIDA_POR_CUBINHO = { '3-4': 1.2, '5-6': 0.6, '7-8': 0.3 }
+export const DESCIDA_POR_CUBINHO = { '3-4': 1.8, '5-6': 0.9, '7-8': 0.45 }
 
 /** Quanto pode descer um braço, no máximo (cqw). */
-export const DESCIDA_MAXIMA = 6
+export const DESCIDA_MAXIMA = 9
 
 /** O braço mais leve sobe só esta parte da descida (para o tubo não aparecer por cima da balança). */
 export const PARTE_QUE_SOBE = 0.5

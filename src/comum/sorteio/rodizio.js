@@ -6,17 +6,27 @@
 /** Os jogos que podem sair, por esta ordem (o primeiro é o da balança). */
 export const TIPOS = ['balanca', 'logica', 'quantidades']
 
-/** Nunca sai o mesmo jogo mais do que estas vezes seguidas. */
-export const MAXIMO_SEGUIDAS = 2
+/** Nunca sai o mesmo jogo mais do que estas vezes seguidas (1 = nunca repete). */
+export const MAXIMO_SEGUIDAS = 1
+
+/**
+ * O último jogo sorteado, de qualquer jogo anterior: assim a 1.ª pergunta
+ * de um jogo novo ("Jogar outra vez") também não repete a última do anterior.
+ */
+let ultimoSorteado = null
 
 /**
  * Sorteia o jogo da pergunta seguinte. `anteriores` são os que já saíram,
- * do mais antigo para o mais recente (ex.: ['balanca', 'logica', 'logica']).
+ * do mais antigo para o mais recente (ex.: ['balanca', 'logica']).
  * Ao calhas, mas sem repetir o mesmo mais de MAXIMO_SEGUIDAS vezes seguidas.
+ * Sem anteriores (jogo novo), conta o último sorteado no jogo de antes.
  */
 export function sortearTipo(anteriores = [], aleatorio = Math.random, tipos = TIPOS) {
-  const ultimos = anteriores.slice(-MAXIMO_SEGUIDAS)
+  const historico = anteriores.length > 0 || !ultimoSorteado ? anteriores : [ultimoSorteado]
+  const ultimos = historico.slice(-MAXIMO_SEGUIDAS)
   const cheio = ultimos.length === MAXIMO_SEGUIDAS && ultimos.every((t) => t === ultimos[0])
-  const possiveis = cheio && tipos.length > 1 ? tipos.filter((t) => t !== ultimos[0]) : tipos
-  return possiveis[Math.floor(aleatorio() * possiveis.length)]
+  const sem = cheio ? tipos.filter((t) => t !== ultimos[0]) : tipos
+  const possiveis = sem.length > 0 ? sem : tipos
+  ultimoSorteado = possiveis[Math.floor(aleatorio() * possiveis.length)]
+  return ultimoSorteado
 }

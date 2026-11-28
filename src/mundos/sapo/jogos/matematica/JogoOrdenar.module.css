@@ -1,0 +1,139 @@
+/*
+ * Ordenar os números. Medidas em cqw (1% da largura da imagem; a altura é 56.25cqw).
+ * Em cima, o tabuleiro de madeira (casas claras e escuras, como um tabuleiro
+ * de xadrez); em baixo, as fichas baralhadas, na relva.
+ */
+
+/* ---------- O tabuleiro ---------- */
+.tabuleiro {
+  --casa: 8.6cqw;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9.5cqw;
+  width: fit-content;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(var(--colunas), var(--casa));
+  padding: 1.1cqw;
+  border-radius: 1.6cqw;
+  /* a moldura: madeira escura, com veios */
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 0.3cqw, transparent 0.3cqw 1.4cqw),
+    linear-gradient(to bottom, #8a5427, #5e3714);
+  box-shadow:
+    inset 0 0 0 0.35cqw #3e230b,
+    inset 0 0.3cqw 0.4cqw rgba(255, 220, 170, 0.35),
+    0 1cqw 0 #3e230b,
+    0 1.6cqw 2.4cqw rgba(0, 0, 0, 0.35);
+}
+
+/* Com uma linha só (3–4 anos), as casas ficam maiores */
+.tabuleiro.umaLinha {
+  --casa: 10.5cqw;
+  top: 12cqw;
+}
+
+/* Uma casa: madeira clara, com veios (as escuras alternam, como no xadrez) */
+.casa {
+  position: relative;
+  width: var(--casa);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(100deg, rgba(120, 70, 20, 0.08) 0 0.25cqw, transparent 0.25cqw 1.1cqw),
+    linear-gradient(135deg, #f4d9a8, #e2b97c);
+  box-shadow: inset 0 0 0 0.12cqw rgba(62, 35, 11, 0.35);
+}
+
+.escura {
+  background:
+    repeating-linear-gradient(100deg, rgba(0, 0, 0, 0.1) 0 0.25cqw, transparent 0.25cqw 1.1cqw),
+    linear-gradient(135deg, #b9834a, #8f5c2c);
+}
+
+/* A casa seguinte (onde vai o próximo número): um aro tracejado a piscar */
+.seguinte {
+  position: absolute;
+  inset: 12%;
+  border: max(2px, 0.35cqw) dashed #fff6d6;
+  border-radius: 50%;
+  box-shadow: 0 0 1cqw rgba(255, 230, 150, 0.9);
+}
+
+/* ---------- As fichas ---------- */
+.fichas {
+  --ficha: 7.4cqw;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3.5cqw;
+  width: fit-content;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(var(--colunas), var(--ficha));
+  gap: 1.2cqw 1.6cqw;
+}
+
+.fichas.umaLinha {
+  --ficha: 9cqw;
+  bottom: 8cqw;
+}
+
+/* Uma ficha redonda, como uma peça de jogo: creme com um aro de cor (--aro) */
+.ficha {
+  width: 82%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: calc(var(--casa, 8.6cqw) * 0.4);
+  line-height: 1;
+  color: #5a3912;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #ffffff, #fff1d6 70%);
+  border: max(3px, 0.6cqw) solid var(--aro, #e86fb0);
+  box-shadow:
+    0 0.35cqw 0 rgba(62, 35, 11, 0.45),
+    0 0.6cqw 0.9cqw rgba(0, 0, 0, 0.25);
+}
+
+/* Em baixo, as fichas ocupam o lugar todo (e o número é do tamanho da ficha) */
+.fichaBotao {
+  width: var(--ficha);
+  padding: 0;
+  cursor: pointer;
+  font-size: calc(var(--ficha) * 0.45);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* O lugar de onde saiu uma ficha (para as outras não mudarem de sítio) */
+.fichaVazia {
+  width: var(--ficha);
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: max(2px, 0.3cqw) dashed rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+}
+
+.mensagem {
+  position: absolute;
+  right: 3%;
+  bottom: 4%;
+  max-width: 24cqw;
+  white-space: normal;
+}
+
+/* As fichas passam POR CIMA do tabuleiro: ao voarem para a casa, nem a
+   moldura nem as outras casas (que vêm depois no ecrã) as tapam */
+.tabuleiro {
+  z-index: 2;
+}
+
+.casa .ficha {
+  position: relative;
+  z-index: 3;
+}

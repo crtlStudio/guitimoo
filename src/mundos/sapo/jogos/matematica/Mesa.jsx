@@ -9,6 +9,7 @@ import {
   useSensors,
 } from '@dnd-kit/core'
 import { useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { prepararEfeitos, tocarEfeito } from '../../../../comum/audio/efeitos'
 import { baralhar, espalharNoMonte } from './regras/monte'
 import Balanca from './Balanca'
@@ -159,8 +160,16 @@ function Mesa({ cores, inicial = null, numeroDireita = null, pintas = false, blo
         />
       ))}
 
-      {/* A cópia que segue o dedo enquanto se arrasta (fica por cima de tudo) */}
-      <DragOverlay dropAnimation={null}>{aArrastar && <CubinhoNoAr cor={aArrastar.cor} />}</DragOverlay>
+      {/* A cópia que segue o dedo enquanto se arrasta (fica por cima de tudo).
+          Vai para o <body>: dentro do jogo há "pais" com transform, e aí o
+          position: fixed do DragOverlay conta a partir deles, não do ecrã
+          (o cubinho aparecia longe do sítio onde estava). */}
+      {createPortal(
+        <DragOverlay dropAnimation={null} zIndex={1000}>
+          {aArrastar && <CubinhoNoAr cor={aArrastar.cor} />}
+        </DragOverlay>,
+        document.body,
+      )}
     </DndContext>
   )
 }

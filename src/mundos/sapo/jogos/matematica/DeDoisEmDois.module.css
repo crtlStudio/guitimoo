@@ -1,0 +1,105 @@
+/*
+ * A ajuda do Ordenar de 2 em 2 (pares / ímpares): à direita do tabuleiro.
+ * Medidas em cqw (1% da largura da imagem; a altura é 56.25cqw).
+ */
+.caixa {
+  position: absolute;
+  right: 1.6cqw;
+  top: 9.5cqw;
+  width: 22cqw;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.8cqw 1.4cqw 1.2cqw;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  color: #5a3912;
+  background: rgba(255, 253, 246, 0.94);
+  border: max(2px, 0.35cqw) solid #f5c96a;
+  border-radius: 2cqw;
+  box-shadow: 0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.25);
+  z-index: 3;
+}
+
+/* "Números pares" */
+.etiqueta {
+  font-size: max(0.8rem, 2cqw);
+  line-height: 1.1;
+  color: #2f7d32;
+  white-space: nowrap;
+}
+
+/* "de 2 em 2" */
+.subtitulo {
+  font-size: max(0.65rem, 1.4cqw);
+  color: #c98a00;
+}
+
+/* A reta: os números em baixo, a mascote a saltar por cima */
+.reta {
+  position: relative;
+  width: 88%;
+  height: 9cqw;
+  margin-top: 0.4cqw;
+}
+
+.linha {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.3cqw;
+  height: max(2px, 0.25cqw);
+  background: #d8c9a8;
+  border-radius: 999px;
+}
+
+/* Um número da reta: pequenino e clarinho (os que se saltam) */
+.numero {
+  position: absolute;
+  bottom: 0;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 2.3cqw;
+  aspect-ratio: 1;
+  font-size: max(0.55rem, 1.2cqw);
+  line-height: 1;
+  color: #b9a888;
+  background: #fffdf6;
+  border: max(1px, 0.15cqw) solid #e8d9b5;
+  border-radius: 50%;
+}
+
+/* Onde a mascote aterra: maior e dourado */
+.paragem {
+  width: 2.8cqw;
+  color: #5a3912;
+  background: radial-gradient(circle at 50% 35%, #fff6d6, #f5c96a 75%);
+  border-color: #e0a100;
+}
+
+/* O "+2" por cima de cada salto */
+.mais {
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+  font-size: max(0.55rem, 1.2cqw);
+  color: #f08b3e;
+}
+
+/* A mascote (a cabeça), de pé em cima do número */
+.mascote {
+  position: absolute;
+  bottom: 2.6cqw;
+  width: 3.6cqw;
+  margin-left: -1.8cqw;
+  font-size: 3.6cqw;
+  line-height: 1;
+}
+
+.mascote img {
+  display: block;
+  width: 100%;
+  height: auto;
+}

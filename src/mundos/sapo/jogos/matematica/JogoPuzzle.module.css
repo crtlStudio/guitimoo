@@ -1,0 +1,177 @@
+/*
+ * O Puzzle. Medidas em cqw (1% da largura da imagem; a altura é 56.25cqw).
+ * À esquerda, uma tela de pintura (16:9) num cavalete de madeira: a imagem
+ * aparece na tela como um esboço, e as peças vão "pintando" o quadro.
+ * À direita, as peças baralhadas.
+ */
+
+/* ---------- O cavalete (por trás da tela) ---------- */
+/* O mastro em cima, a prateleira onde a tela assenta e as duas pernas abertas */
+.cavalete {
+  --madeira: linear-gradient(to right, #a8692a, #c98b4a 45%, #8a5427);
+  position: absolute;
+  left: 5cqw;
+  top: 9.5cqw;
+  width: 47.8cqw;
+  height: 45cqw;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    /* a prateleira, logo abaixo da tela */
+    linear-gradient(to bottom, #b77a3c, #7a4a1f) 0 31.6cqw / 100% 1.8cqw no-repeat,
+    /* o mastro, ao centro, por cima da tela */
+    linear-gradient(to right, transparent calc(50% - 0.8cqw), #a8692a calc(50% - 0.8cqw), #c98b4a 50%, #8a5427 calc(50% + 0.8cqw), transparent calc(50% + 0.8cqw)) 0 0 / 100% 6cqw no-repeat;
+  filter: drop-shadow(0 0.6cqw 0.8cqw rgba(0, 0, 0, 0.3));
+}
+
+/* As pernas: abertas para os lados, do topo da tela até ao chão */
+.cavalete::before,
+.cavalete::after {
+  content: '';
+  position: absolute;
+  top: 3cqw;
+  width: 1.7cqw;
+  height: 41cqw;
+  border-radius: 0.4cqw;
+  background: var(--madeira);
+  transform-origin: top center;
+}
+
+.cavalete::before {
+  left: 22%;
+  transform: rotate(9deg);
+}
+
+.cavalete::after {
+  right: 22%;
+  transform: rotate(-9deg);
+}
+
+/* ---------- A tela ---------- */
+/* Tela de pintura: tecido cor de creme (com a trama do linho), esticada,
+   com a espessura da grade de madeira a ver-se de lado */
+.tabuleiro {
+  position: absolute;
+  left: 5cqw;
+  top: 13cqw;
+  aspect-ratio: 16 / 9;
+  box-sizing: content-box;
+  display: grid;
+  grid-template-columns: repeat(var(--colunas), 1fr);
+  grid-template-rows: repeat(var(--linhas), 1fr);
+  padding: 0.9cqw;
+  border-radius: 0.3cqw;
+  background:
+    repeating-linear-gradient(0deg, rgba(120, 100, 70, 0.07) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(120, 100, 70, 0.07) 0 1px, transparent 1px 3px),
+    linear-gradient(135deg, #fdf9ef, #efe4cc);
+  box-shadow:
+    inset 0 0 0.6cqw rgba(120, 100, 70, 0.25),
+    0.35cqw 0.45cqw 0 #dccfb2,
+    0.6cqw 0.8cqw 0 #c9b893,
+    0 1.4cqw 2cqw rgba(0, 0, 0, 0.3);
+  z-index: 2; /* a tela fica à frente do cavalete; as peças que encaixam, por cima de tudo à volta */
+}
+
+/* A imagem do puzzle na tela, como um esboço a lápis (para ajudar) */
+.guia {
+  position: absolute;
+  inset: 0.9cqw;
+  background-repeat: no-repeat;
+  filter: grayscale(1) sepia(0.35) contrast(1.15);
+  mix-blend-mode: multiply;
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+
+/* Um lugar para uma peça: contorno tracejado a lápis */
+.lugar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  outline: max(1px, 0.15cqw) dashed rgba(90, 75, 50, 0.45);
+  outline-offset: -0.15cqw;
+}
+
+/* Com o puzzle feito, os tracejados saem: fica a imagem inteira */
+.lugarAcabado {
+  outline-color: transparent;
+}
+
+/* ---------- As peças (recortadas como um puzzle: a máscara vem do componente) ---------- */
+.peca {
+  display: block;
+  background-repeat: no-repeat;
+}
+
+/* A peça posta na casa: sai um bocadinho da casa (as orelhas), por cima das vizinhas */
+.pecaPosta {
+  position: absolute;
+  z-index: 3;
+  filter: drop-shadow(0 0 max(0.5px, 0.08cqw) rgba(62, 35, 11, 0.7));
+}
+
+/* Ao lado, soltas: um contorno branco e sombra, como peças de cartão em cima da relva
+   (o filtro está no botão, que não é recortado: assim segue o recorte da peça) */
+.pecaSolta {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 0 max(1px, 0.18cqw) #fff) drop-shadow(0 0 max(1px, 0.12cqw) #fff)
+    drop-shadow(0 0.5cqw 0.6cqw rgba(0, 0, 0, 0.35));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pecaSolta:active {
+  cursor: grabbing;
+}
+
+/* O espaço das peças soltas: 42 × 42 cqw à direita do tabuleiro
+   (o mesmo que ESPACO_AO_LADO no JogoPuzzle.jsx) */
+.pecas {
+  position: absolute;
+  left: 55cqw;
+  width: 42cqw;
+  top: 9cqw;
+  height: 42cqw;
+  display: grid;
+  grid-template-columns: repeat(var(--colunas), auto);
+  place-content: center;
+  place-items: center;
+  gap: 1.6cqw;
+}
+
+.mensagem {
+  position: absolute;
+  left: 5cqw;
+  bottom: 3%;
+  max-width: 34cqw;
+  white-space: normal;
+}
+
+/* Enquanto está no dedo, a peça do lado fica escondida (vê-se a cópia) */
+.pecaSolta[data-no-dedo] {
+  visibility: hidden; /* (não opacity: essa é do motion, nas animações) */
+}
+
+/* O invólucro da peça no dedo (no <body>): é um contentor com a largura do
+   jogo, para os cqw da peça medirem o mesmo que no jogo */
+.noDedo {
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 0;
+  z-index: 1000;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+/* A peça no dedo: livre, segue o dedo exatamente, com sombra de "levantada" */
+.pecaNoDedo {
+  position: fixed;
+  scale: 1.04;
+  filter: drop-shadow(0 0 max(1px, 0.18cqw) #fff) drop-shadow(0 1.2cqw 1.2cqw rgba(0, 0, 0, 0.4));
+}

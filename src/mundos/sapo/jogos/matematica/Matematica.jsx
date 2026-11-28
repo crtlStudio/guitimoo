@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import { pararEfeito, tocarEfeito } from '../../../../comum/audio/efeitos'
 import { useMusicaPagina } from '../../../../comum/audio/musica'
+import FogoDeArtificio from '../../../../comum/componentes/mapaMundo/FogoDeArtificio'
 import ContadorEstrelas from '../../../../comum/componentes/ContadorEstrelas'
 import FimDeJogo from '../../../../comum/componentes/FimDeJogo'
 import PaginaJogo from '../../../../comum/componentes/PaginaJogo'
@@ -17,10 +19,15 @@ import { IDADES_DA_CASINHA } from './regras/casinha'
 import { comecarJogo } from './regras/contasDoJogo'
 import JogoContas from './JogoContas'
 import JogoLogica from './JogoLogica'
+import JogoOrdenar from './JogoOrdenar'
+import JogoPuzzle from './JogoPuzzle'
 import JogoQuantidades from './JogoQuantidades'
 
 // Um jogo são 5 perguntas
 const PERGUNTAS = 5
+
+/** Quanto dura a festa (fogo e som) de passar de nível a meio do jogo, em segundos. */
+const FOGO_A_MEIO = 2
 
 /** Os mini-jogos que só existem em algumas idades (os outros existem em todas). */
 const IDADES_DE = { cartao: IDADES_DO_CARTAO, casinha: IDADES_DA_CASINHA }
@@ -42,6 +49,12 @@ function Perguntas({ escalao, jogo, tipos }) {
   if (tipo === 'cartao') return <JogoCartao key={chave} escalao={escalao} {...props} />
   if (tipo === 'casinha') return <JogoCasinha key={chave} escalao={escalao} {...props} />
   if (tipo === 'logica') return <JogoLogica key={chave} escalao={escalao} {...props} />
+  // As Sequências (nível 2 da Ilha): o jogo da lógica com padrões de grupos (ex.: 2 azuis, 1 verde, 3 amarelos)
+  if (tipo === 'sequencias') return <JogoLogica key={chave} escalao={escalao} sequencias {...props} />
+  // Ordenar os números no tabuleiro de madeira (nível 2 da Ilha)
+  if (tipo === 'ordenar') return <JogoOrdenar key={chave} escalao={escalao} {...props} />
+  // O puzzle com bocados da imagem da ilha (nível 2 da Ilha)
+  if (tipo === 'puzzle') return <JogoPuzzle key={chave} escalao={escalao} {...props} />
   if (tipo === 'quantidades') return <JogoQuantidades key={chave} escalao={escalao} {...props} />
   if (escalao === '3-4') return <Jogo34 key={chave} {...props} />
   // 5–6 e 7–8: o mesmo jogo de contas (as regras de cada idade estão em contas.js)
@@ -61,8 +74,10 @@ function Perguntas({ escalao, jogo, tipos }) {
  *   às do nível da Ilha que se está a jogar). Se com elas um nível ficou
  *   completo, devolve { numero, ultimo } e o fim mostra "Passaste de nível!"
  * - semPecas: as estrelas não dão peças (legos) à mascote (na Ilha do Sapo)
+ * - nivelDoMundo: { mapa, numero } do nível que recebe as estrelas → o fim
+ *   mostra quantas faltam para o nível seguinte
  */
-function Matematica({ tipos = TIPOS, voltar = '/jogos', aoGanharEstrelas, semPecas = false }) {
+function Matematica({ tipos = TIPOS, voltar = '/jogos', aoGanharEstrelas, semPecas = false, nivelDoMundo = null }) {
   useMusicaPagina(musica)
 
   // Ao abrir a página: ainda não saiu nenhuma conta (ver contasDoJogo.js).
@@ -81,10 +96,21 @@ function Matematica({ tipos = TIPOS, voltar = '/jogos', aoGanharEstrelas, semPec
   // Se as estrelas deste jogo completarem um nível do mundo, o aviso devolve
   // { numero, ultimo }: guarda-se para o ecrã do fim ("Passaste de nível!")
   const [passouDeNivel, setPassouDeNivel] = useState(null)
+  // Chegou às 100 a meio do jogo: fogo de artifício e o seu som durante 2 s
+  // (no fim do jogo, o "Passaste de nível!" tem a sua festa)
+  const [fogo, setFogo] = useState(0)
   const aoGanhar = (quantas) => {
     const passou = aoGanharEstrelas?.(quantas)
-    if (passou) setPassouDeNivel(passou)
+    if (!passou) return
+    setPassouDeNivel(passou)
+    if (!jogo.fim) setFogo((f) => f + 1)
   }
+  useEffect(() => {
+    if (!fogo) return
+    tocarEfeito('fogo')
+    const baixar = setTimeout(() => pararEfeito('fogo', 400), (FOGO_A_MEIO - 0.4) * 1000)
+    return () => clearTimeout(baixar)
+  }, [fogo])
   const jogo = useJogo(PERGUNTAS, 'matematica', { aoGanharEstrelas: aoGanhar, semPecas })
   const jogarOutraVez = () => {
     setPassouDeNivel(null)
@@ -97,7 +123,14 @@ function Matematica({ tipos = TIPOS, voltar = '/jogos', aoGanharEstrelas, semPec
           baixo do cartão das instruções). O key muda a cada jogo novo. */}
       {aJogar && !jogo.fim && <Perguntas key={`jogo-${jogo.numero}`} escalao={escalao} jogo={jogo} tipos={tiposDaIdade} />}
 
-      <ContadorEstrelas placar={aJogar ? jogo.placar : null} ganho={jogo.ganho} />
+      <ContadorEstrelas placar={aJogar ? jogo.placar : null} ganho={jogo.ganho} nivelDoMundo={nivelDoMundo} />
+
+      {/* Passou de nível a meio do jogo: 2 s de fogo de artifício, sem apanhar toques */}
+      {fogo > 0 && !jogo.fim && (
+        <div style={{ position: 'absolute', inset: 0, zIndex: 4, overflow: 'hidden', pointerEvents: 'none' }}>
+          <FogoDeArtificio key={fogo} duracao={FOGO_A_MEIO} />
+        </div>
+      )}
       {jogo.fim && (
         <FimDeJogo
           placar={jogo.placar}
@@ -106,6 +139,7 @@ function Matematica({ tipos = TIPOS, voltar = '/jogos', aoGanharEstrelas, semPec
           voltar={voltar}
           semPecas={semPecas}
           passouDeNivel={passouDeNivel}
+          nivelDoMundo={nivelDoMundo}
         />
       )}
 

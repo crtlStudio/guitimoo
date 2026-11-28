@@ -4,7 +4,7 @@
   z-index: 1;
   top: var(--botao-top, max(12px, env(safe-area-inset-top)));
   right: var(--lado, max(12px, env(safe-area-inset-right)));
-  width: var(--botao-tam, clamp(44px, 12vh, 72px));
+  width: var(--botao-tam, clamp(37px, 9vh, 69px));
   aspect-ratio: 1;
   padding: 0;
   display: grid;
