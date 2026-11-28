@@ -26,7 +26,7 @@ import JogoLigar from './JogoLigar'
 import JogoJuntar from './JogoJuntar'
 import JogoQuantidades from './JogoQuantidades'
 
-// Um jogo são 5 perguntas
+// Um jogo são 5 perguntas (se não disserem outro número: ver a prop `perguntas`)
 const PERGUNTAS = 5
 
 /** Quanto dura a festa (fogo e som) de passar de nível a meio do jogo, em segundos. */
@@ -85,8 +85,9 @@ function Perguntas({ escalao, jogo, tipos }) {
  * - semPecas: as estrelas não dão peças (legos) à mascote (na Ilha do Sapo)
  * - nivelDoMundo: { mapa, numero } do nível que recebe as estrelas → o fim
  *   mostra quantas faltam para o nível seguinte
+ * - perguntas: quantas perguntas tem o jogo (ex.: 8 no desafio final da Ilha; por omissão 5)
  */
-function Matematica({ tipos = TIPOS, voltar = '/jogos', aoGanharEstrelas, semPecas = false, nivelDoMundo = null }) {
+function Matematica({ tipos = TIPOS, voltar = '/jogos', aoGanharEstrelas, semPecas = false, nivelDoMundo = null, perguntas = PERGUNTAS }) {
   useMusicaPagina(musica)
 
   // Ao abrir a página: ainda não saiu nenhuma conta (ver contasDoJogo.js).
@@ -120,7 +121,7 @@ function Matematica({ tipos = TIPOS, voltar = '/jogos', aoGanharEstrelas, semPec
     const baixar = setTimeout(() => pararEfeito('fogo', 400), (FOGO_A_MEIO - 0.4) * 1000)
     return () => clearTimeout(baixar)
   }, [fogo])
-  const jogo = useJogo(PERGUNTAS, 'matematica', { aoGanharEstrelas: aoGanhar, semPecas })
+  const jogo = useJogo(perguntas ?? PERGUNTAS, 'matematica', { aoGanharEstrelas: aoGanhar, semPecas })
   const jogarOutraVez = () => {
     setPassouDeNivel(null)
     jogo.recomecar()

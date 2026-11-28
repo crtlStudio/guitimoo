@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import { useEffect } from 'react'
 import { pararEfeito, tocarEfeito } from '../audio/efeitos'
+import trofeu from '../imagens/icones_gerais/trofeu.png'
 import styles from './PassouDeNivel.module.css'
 
 /** Quanto dura a festa de passar de nível (o fogo de artifício e o seu som), em segundos. */
@@ -16,7 +17,7 @@ const FADE = 0.6
  * desenha-o o FimDeJogo, por cima de tudo).
  *
  * Props: numero (o nível que ficou completo); ultimo: se era o último nível
- * (aí não há nível novo para mostrar).
+ * (aí não há nível novo: ganha o TROFÉU, grande, a saltar e a brilhar).
  */
 function PassouDeNivel({ numero, ultimo = false }) {
   // O som do fogo de artifício: começa já e vai baixando no fim
@@ -37,7 +38,33 @@ function PassouDeNivel({ numero, ultimo = false }) {
       transition={{ duration: 0.6, delay: 0.2 }}
       role="status"
     >
-      <span className={styles.titulo}>Passaste de nível!</span>
+      {ultimo ? (
+        <>
+          {/* O último nível: o troféu! */}
+          <span className={styles.brilho} aria-hidden="true">
+            <motion.img
+              className={styles.trofeu}
+              src={trofeu}
+              alt=""
+              draggable="false"
+              initial={{ scale: 0, rotate: -20 }}
+              animate={{ scale: [0, 1.3, 1], rotate: [-20, 10, 0] }}
+              transition={{ duration: 0.9, delay: 0.5 }}
+            />
+          </span>
+          <span className={styles.titulo}>Ganhaste o troféu!</span>
+          <motion.span
+            className={styles.trofeuPequeno}
+            aria-hidden="true"
+            animate={{ y: [0, -6, 0] }}
+            transition={{ duration: 0.8, repeat: Infinity, repeatDelay: 0.4 }}
+          >
+            🏆
+          </motion.span>
+        </>
+      ) : (
+        <span className={styles.titulo}>Passaste de nível!</span>
+      )}
       {!ultimo && (
         <span className={styles.novo}>
           <motion.span

@@ -29,7 +29,9 @@
 //   imagem), 'ligar' (ligar cada número à sua quantidade, de uma coluna
 //   para a outra), 'juntar' (encaixar a peça de cada número na da sua
 //   quantidade) ou 'quantidades'. O cartão e a casinha não saem no Fácil.
-//   Lista vazia enquanto o nível não tem jogo (abre 🚧). Tocar no nível abre
+//   Lista vazia enquanto o nível não tem jogo (abre 🚧).
+// - rondas (opcional): quantas perguntas tem um jogo deste nível (sem
+//   isto, 5). O nível 5 é o desafio final: todos os jogos, em 8 rondas. Tocar no nível abre
 //   a Matemática com estes jogos; o "Jogar" mistura os jogos de todos os
 //   níveis abertos. Ver JogosDaIlha.jsx.
 // ============================================================
@@ -37,6 +39,14 @@ import fundo from './imagens/fundo_mundo.webp'
 import mascoteFrente from '../../comum/imagens/mascotes/sapo.webp'
 import mascote from './imagens/sapo_costas.webp'
 import musica from './sons/musica-matematica.m4a'
+
+/** Os jogos de cada nível (o 5, o desafio final, junta-os todos). */
+const JOGOS_DO_NIVEL = {
+  1: ['sequencias', 'ordenar', 'puzzle'],
+  2: ['balanca', 'cartao', 'casinha'],
+  3: ['encontrar'],
+  4: ['ligar', 'juntar'],
+}
 
 export const MAPA_SAPO = {
   id: 'sapo', // o id da mascote no config.js (é onde ficam guardadas as estrelas)
@@ -62,27 +72,27 @@ export const MAPA_SAPO = {
   /** Do nível 1 (em baixo) ao 5 (perto da casa), pela ordem do caminho. */
   niveis: [
     {
-      numero: 1, nome: 'Balança das contas', cor: '#8fd8a0', x: 43, y: 63.5, fator: 0.82, jogos: ['balanca', 'cartao', 'casinha'],
+      numero: 1, nome: 'Sequências', cor: '#8fd8a0', x: 43, y: 63.5, fator: 0.82, jogos: JOGOS_DO_NIVEL[1],
       etiqueta: { lado: 'esquerda', x: 33, y: 64 },
       marcador: { x: 32.5, y: 64 },
     },
     {
-      numero: 2, nome: 'Sequências', cor: '#f4cf3a', x: 41.5, y: 53.5, fator: 0.66, jogos: ['sequencias', 'ordenar', 'puzzle'],
+      numero: 2, nome: 'Balança das contas', cor: '#f4cf3a', x: 41.5, y: 53.5, fator: 0.66, jogos: JOGOS_DO_NIVEL[2],
       etiqueta: { lado: 'esquerda', x: 34, y: 53.5 },
       marcador: { x: 33.5, y: 50.5 },
     },
     {
-      numero: 3, nome: 'Encontra os números', cor: '#f08b3e', x: 52.5, y: 44.5, fator: 0.53, jogos: ['encontrar'],
+      numero: 3, nome: 'Encontra os números', cor: '#f08b3e', x: 52.5, y: 44.5, fator: 0.53, jogos: JOGOS_DO_NIVEL[3],
       etiqueta: { x: 60, y: 45 },
       marcador: { x: 59.5, y: 45 },
     },
     {
-      numero: 4, nome: 'Liga as colunas', cor: '#f2877a', x: 56.5, y: 38, fator: 0.44, jogos: ['ligar', 'juntar'],
+      numero: 4, nome: 'Liga as colunas', cor: '#f2877a', x: 56.5, y: 38, fator: 0.44, jogos: JOGOS_DO_NIVEL[4],
       etiqueta: { x: 62, y: 34.5 },
       marcador: { x: 63.5, y: 37.5 },
     },
     {
-      numero: 5, nome: 'Desafio final', cor: '#e0473f', x: 48.5, y: 32.5, fator: 0.37, jogos: [],
+      numero: 5, nome: 'Desafio final', cor: '#e0473f', x: 48.5, y: 32.5, fator: 0.37, jogos: Object.values(JOGOS_DO_NIVEL).flat(), rondas: 8,
       etiqueta: { lado: 'esquerda', x: 42, y: 31 },
       marcador: { x: 42.5, y: 31 },
     },

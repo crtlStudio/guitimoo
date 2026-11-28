@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { ESTRELAS_PARA_PASSAR, estrelasDosNiveis } from '../progresso/mundos'
+import trofeu from '../imagens/icones_gerais/trofeu.png'
 import { useProgresso } from './useProgresso'
 import styles from './FaltaParaNivel.module.css'
 
@@ -50,7 +51,8 @@ function janela(mapa, de, para) {
  * Lê as estrelas do nível do progresso, ao vivo (os +15 do fim chegam depois
  * de o ecrã aparecer). Se o nível já estava completo (as estrelas continuam
  * a vir para ele enquanto o seguinte não tem jogos): "O nível N já está
- * aberto!", com o mesmo salto. No último nível não mostra nada.
+ * aberto!", com o mesmo salto. No último nível não há pedra seguinte: mostra
+ * o TROFÉU que se ganha no fim (cinzento enquanto faltam estrelas).
  */
 function FaltaParaNivel({ mapa, numero }) {
   const progresso = useProgresso()
@@ -66,7 +68,39 @@ function FaltaParaNivel({ mapa, numero }) {
   // pedra do nível seguinte: é para lá que vai quando passar este nível
   const de = pedra(numero)
   const para = pedra(numero + 1)
-  if (!de || !para) return null // o último nível: não há seguinte
+  if (!de) return null
+  // O último nível: não há pedra seguinte, há o troféu
+  if (!para) {
+    return (
+      <motion.div
+        className={`${styles.caixa} ${styles.caixaDoTrofeu}`}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 1.6 }}
+        role="status"
+      >
+        <motion.img
+          className={`${styles.trofeu} ${completo ? '' : styles.trofeuPorGanhar}`}
+          src={trofeu}
+          alt=""
+          draggable="false"
+          animate={{ y: [0, -5, 0], rotate: [0, -6, 6, 0] }}
+          transition={{ duration: 1.4, repeat: Infinity, repeatDelay: 0.6 }}
+        />
+        <p className={styles.texto}>
+          {completo ? (
+            <>
+              🏆 Já ganhaste o <strong>troféu</strong> da {mapa.titulo}!
+            </>
+          ) : (
+            <>
+              {faltam === 1 ? 'Falta' : 'Faltam'} <strong>{faltam} ⭐</strong> para ganhares o troféu!
+            </>
+          )}
+        </p>
+      </motion.div>
+    )
+  }
 
   // O mapa inteiro, maior que a caixa, puxado para mostrar só a janela
   const j = janela(mapa, de, para)

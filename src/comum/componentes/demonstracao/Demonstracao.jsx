@@ -89,7 +89,8 @@ export function InstrucoesEmPaineis({ titulo, demos, escalao, aoComecar, largura
     >
       <h2 className={styles.titulo}>{titulo}</h2>
 
-      <div className={styles.paineis} style={{ gridTemplateColumns: `repeat(${demos.length}, 1fr)` }}>
+      {/* Até 4 jogos, numa fila; mais (ex.: o desafio final, com todos), em 2 filas */}
+      <div className={styles.paineis} style={{ gridTemplateColumns: `repeat(${demos.length > 4 ? Math.ceil(demos.length / 2) : demos.length}, 1fr)` }}>
         {demos.map((Demo, n) => {
           const aMostrar = n === ativo
           return (

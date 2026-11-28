@@ -49,9 +49,17 @@ export function nivelEstaCompleto(estrelas, numero) {
   return (estrelas[numero - 1] ?? 0) >= ESTRELAS_PARA_PASSAR
 }
 
+/**
+ * ⚠️ SÓ PARA TESTAR: com true, todos os níveis de todos os mundos estão
+ * abertos (para experimentar os jogos sem ganhar as estrelas). Pôr false
+ * antes de publicar a app! (Nos testes automáticos fica sempre desligado.)
+ */
+const TESTAR_TUDO_ABERTO = true
+
 /** Se o nível (1 a 5) está aberto: é o 1.º, ou o anterior está completo. */
 export function nivelEstaAberto(estrelas, numero) {
   if (numero < 1 || numero > NIVEIS_POR_MUNDO) return false
+  if (TESTAR_TUDO_ABERTO && import.meta.env?.MODE !== 'test') return true
   return numero === 1 || nivelEstaCompleto(estrelas, numero - 1)
 }
 

@@ -53,6 +53,7 @@ export function NivelDaIlha() {
     <Matematica
       key={numero}
       tipos={nivel.jogos}
+      perguntas={nivel.rondas}
       voltar={mapaNaPedra(numero)}
       aoGanharEstrelas={juntarAoNivel(numero)}
       nivelDoMundo={{ mapa: MAPA_SAPO, numero }}
@@ -90,6 +91,7 @@ function JogarNoNivelAtual({ estrelas }) {
   return (
     <Matematica
       tipos={atual.jogos}
+      perguntas={atual.rondas}
       voltar={mapaNaPedra(atual.numero)}
       aoGanharEstrelas={juntarAoNivel(atual.numero)}
       nivelDoMundo={{ mapa: MAPA_SAPO, numero: atual.numero }}

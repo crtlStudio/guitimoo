@@ -46,3 +46,44 @@
   font-size: max(1.2rem, 3.2cqw);
   line-height: 1;
 }
+
+/* ---------- O último nível: o troféu ---------- */
+/* Um brilho dourado a rodar por trás do troféu */
+.brilho {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 11cqw;
+  height: 11cqw;
+  min-width: 64px;
+  min-height: 64px;
+}
+
+.brilho::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255, 236, 150, 0.85) 0 12deg, rgba(255, 236, 150, 0) 12deg 30deg);
+  mask-image: radial-gradient(circle, #000 35%, transparent 70%);
+  animation: rodar 6s linear infinite;
+}
+
+@keyframes rodar {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.trofeu {
+  position: relative;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0.4cqw 0.6cqw rgba(0, 0, 0, 0.35));
+  -webkit-user-drag: none;
+}
+
+.trofeuPequeno {
+  font-size: max(1.2rem, 3.2cqw);
+  line-height: 1;
+}
