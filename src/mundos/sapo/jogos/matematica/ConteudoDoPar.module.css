@@ -1,0 +1,33 @@
+/* O conteúdo de um quadrado / de uma peça (ver ConteudoDoPar.jsx). Medidas em cqw. */
+
+/* O número */
+.numero {
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Uma conta (ex.: 3 + 2 =): numa linha só */
+.conta {
+  white-space: nowrap;
+  word-spacing: 0.1em;
+}
+
+/* A quantidade: os desenhos (ou cubinhos) arrumados em filas */
+.desenhos {
+  display: grid;
+  justify-content: center;
+  align-content: center;
+  justify-items: center;
+  gap: 0.2cqw;
+  pointer-events: none;
+}
+
+.desenho {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  -webkit-user-drag: none;
+}

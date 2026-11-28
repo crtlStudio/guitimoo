@@ -1,0 +1,121 @@
+/*
+ * Liga as colunas. Medidas em cqw (1% da largura do palco; a altura é 56.25cqw).
+ * Duas colunas de quadrados (à esquerda e à direita da área) e, por cima, as
+ * linhas entre elas (SVG, com o viewBox nas mesmas medidas da área).
+ */
+
+/* A área das duas colunas (a largura e a altura vêm do JogoLigar.jsx) */
+.area {
+  position: absolute;
+  left: 10cqw;
+  top: 10cqw;
+  touch-action: none; /* o dedo desenha a linha: o ecrã não se mexe */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Um quadrado: um cartão claro, com o número ou a quantidade lá dentro */
+.quadrado {
+  position: absolute;
+  width: 21cqw;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  background: rgba(255, 253, 246, 0.96);
+  border: max(2px, 0.3cqw) solid #5a3912;
+  margin-top: calc(max(2px, 0.3cqw) * -0.5); /* as bordas dos quadrados juntam-se, como numa tabela */
+  box-shadow: 0 0.4cqw 0.8cqw rgba(0, 0, 0, 0.18);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+
+/* O quadrado de onde sai a linha (ou o tocado, à espera do par) */
+.ativo {
+  z-index: 1;
+  background: #fff6d6;
+  border-color: #f5a623;
+  box-shadow: 0 0 1.4cqw rgba(255, 190, 60, 0.9);
+}
+
+/* Já ligado: fica com a cor da sua linha e não se pode tocar */
+.ligado {
+  cursor: default;
+  background: color-mix(in srgb, var(--cor-do-par, #3fa34d) 16%, #fffdf6);
+}
+
+/* Ligado ao par errado: fica vermelho a abanar */
+.enganado {
+  z-index: 1;
+  border-color: #e5483f;
+  background: #ffe3e0;
+}
+
+/* A bolinha onde a linha se prende, no lado virado para a outra coluna */
+.ponta {
+  position: absolute;
+  top: 50%;
+  width: 1.6cqw;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: #5a3912;
+  border: max(2px, 0.25cqw) solid #fffdf6;
+  pointer-events: none;
+}
+
+.pontaDireita {
+  right: -0.8cqw;
+}
+
+.pontaEsquerda {
+  left: -0.8cqw;
+}
+
+.ligado .ponta {
+  background: var(--cor-do-par, #3fa34d);
+}
+
+/* As linhas, por cima de tudo (mas os toques passam para os quadrados) */
+.linhas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.linha {
+  stroke-width: 0.7;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0.15px 0.25px rgba(0, 0, 0, 0.35));
+}
+
+/* A linha que segue o dedo */
+.linhaNoDedo {
+  stroke: #f5a623;
+  stroke-dasharray: 1.4 1;
+}
+
+.pontaNoDedo {
+  fill: #f5a623;
+  stroke: #fffdf6;
+  stroke-width: 0.3;
+}
+
+.linhaErrada {
+  stroke: #e5483f;
+}
+
+.mensagem {
+  position: absolute;
+  right: 3%;
+  bottom: 4%;
+  max-width: 22cqw;
+  white-space: normal;
+}
+

@@ -175,3 +175,12 @@
   scale: 1.04;
   filter: drop-shadow(0 0 max(1px, 0.18cqw) #fff) drop-shadow(0 1.2cqw 1.2cqw rgba(0, 0, 0, 0.4));
 }
+
+/* No telemóvel (ecrã baixo): mais altura para as peças soltas, que ficam
+   maiores (ver ESPACO_NO_TELEMOVEL no JogoPuzzle.jsx) */
+@media (max-height: 500px) {
+  .pecas {
+    top: 8cqw;
+    height: 47.5cqw;
+  }
+}

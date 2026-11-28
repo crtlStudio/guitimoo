@@ -8,6 +8,7 @@ import Balanca from './Balanca'
 import { imagemDaPalavra } from '../../../../comum/componentes/imagensDasPalavras'
 import fundoDaIlha from '../../imagens/fundo_mundo.webp'
 import { DesenhoCubinho } from './Cubinho'
+import { imagemDaZona } from './imagensDosQuadros'
 import { estiloDaPeca, margemDaPeca } from './regras/puzzle'
 import {
   CARTAO,
@@ -16,6 +17,9 @@ import {
   CHAO_CONTAS,
   CONTAS,
   LOGICA,
+  ENCONTRAR,
+  JUNTAR,
+  LIGAR,
   ORDENAR,
   PUZZLE,
   PASSOS_34,
@@ -23,12 +27,16 @@ import {
   PASSOS_CASINHA,
   PASSOS_CONTAS,
   PASSOS_LOGICA,
+  PASSOS_ENCONTRAR,
+  PASSOS_JUNTAR,
+  PASSOS_LIGAR,
   PASSOS_ORDENAR,
   PASSOS_PUZZLE,
   PASSOS_QUANTIDADES,
   QUANTIDADES,
 } from './passosDasInstrucoes'
 import styles from './Instrucoes.module.css'
+import legos from './JogoJuntar.module.css'
 
 /** O que o dedo leva na Matemática: um cubinho (cor) ou um cartão (número). */
 function desenharLevado(leva) {
@@ -287,6 +295,171 @@ function DemoPuzzle({ aCorrer, aoAcabar }) {
   )
 }
 
+// ---------- Encontra os números (nível 3 da Ilha) ----------
+
+/** Um quadro de 6 pedaços, com o 3 escondido por trás, a espreitar nos cortes; o dedo toca no 3. */
+function DemoEncontrar({ aCorrer, aoAcabar }) {
+  const estado = usePassos(PASSOS_ENCONTRAR, aCorrer, aoAcabar)
+  const { zona, quadro, pedaco: tamanho, colunas, linhas, escondido, ficha } = ENCONTRAR
+  const imagemLargura = (quadro.largura * 100) / zona.largura
+  const imagemAltura = (imagemLargura * 9) / 16
+
+  return (
+    <Cena>
+      {/* O 3, por trás dos pedaços (quando é encontrado, salta para a frente) */}
+      <motion.span
+        className={`${styles.numeroEscondido} ${estado.achado ? styles.numeroAchado : ''}`}
+        style={{ left: `${escondido.x}cqw`, top: `${escondido.y}cqw`, fontSize: `${escondido.tamanho}cqw` }}
+        animate={{ rotate: estado.achado ? 0 : -12, scale: estado.achado ? [1, 1.5, 1.25] : 1 }}
+      >
+        {escondido.numero}
+      </motion.span>
+
+      {Array.from({ length: colunas * linhas }, (_, i) => {
+        const x = (i % colunas) * (tamanho.largura + quadro.corte)
+        const y = Math.floor(i / colunas) * (tamanho.altura + quadro.corte)
+        return (
+          <span
+            key={i}
+            className={styles.pedacoDaDemo}
+            style={{
+              left: `${quadro.x + x}cqw`,
+              top: `${quadro.y + y}cqw`,
+              width: `${tamanho.largura}cqw`,
+              height: `${tamanho.altura}cqw`,
+              backgroundImage: `url("${imagemDaZona(zona)}")`,
+              backgroundSize: `${imagemLargura}cqw ${imagemAltura}cqw`,
+              backgroundPosition: `${-((zona.x / 100) * imagemLargura + x)}cqw ${-((zona.y / 100) * imagemAltura + y)}cqw`,
+            }}
+          />
+        )
+      })}
+
+      {/* O número a encontrar, à direita */}
+      <span className={`${styles.fichaEncontrar} ${estado.achado ? styles.fichaEncontrada : ''}`} style={{ left: `${ficha.x}cqw`, top: `${ficha.y}cqw` }}>
+        {escondido.numero}
+      </span>
+
+      {estado.certo && <Visto x={90} y={8} />}
+      <Dedo estado={estado} tamanho={13} />
+    </Cena>
+  )
+}
+
+// ---------- Liga as colunas (nível 4 da Ilha) ----------
+
+/** Um quadrado da demonstração: o número, ou os desenhos. */
+function QuadradoDeLigar({ quadrado }) {
+  if (quadrado.numero) return <span className={styles.numeroDeLigar}>{quadrado.numero}</span>
+  return (
+    <span className={styles.desenhosDeLigar}>
+      {Array.from({ length: quadrado.quantos }, (_, i) => (
+        <img key={i} src={imagemDaPalavra(quadrado.desenho)} alt="" draggable="false" />
+      ))}
+    </span>
+  )
+}
+
+/** Duas colunas: o dedo liga o 3 às 3 flores e as 2 maçãs ao 2 (a linha vai atrás do dedo). */
+function DemoLigar({ aCorrer, aoAcabar }) {
+  const estado = usePassos(PASSOS_LIGAR, aCorrer, aoAcabar)
+  const { coluna, quadrado, linhas } = LIGAR
+  const ponta = estado.dedo ?? estado.ultimoDedo
+  const CORES = ['#3fa34d', '#4a90e2']
+
+  return (
+    <Cena>
+      {['esquerda', 'direita'].map((lado) =>
+        LIGAR[lado].map((q, i) => (
+          <span
+            key={`${lado}-${i}`}
+            className={styles.quadradoDeLigar}
+            style={{ left: `${coluna[lado]}cqw`, top: `${quadrado.y[i]}cqw`, width: `${coluna.largura}cqw`, height: `${quadrado.altura}cqw` }}
+          >
+            <QuadradoDeLigar quadrado={q} />
+          </span>
+        )),
+      )}
+
+      <svg className={styles.linhasDaCasinha} viewBox="0 0 100 63" aria-hidden="true">
+        {linhas.slice(0, estado.ligadas).map(({ de, para }, i) => (
+          <line key={i} x1={de[0]} y1={de[1]} x2={para[0]} y2={para[1]} stroke={CORES[i]} strokeWidth="1.1" strokeLinecap="round" />
+        ))}
+        {estado.puxa != null && ponta && (
+          <motion.line
+            key={`puxa-${estado.puxa}`}
+            x1={linhas[estado.puxa].de[0]}
+            y1={linhas[estado.puxa].de[1]}
+            initial={{ x2: linhas[estado.puxa].de[0], y2: linhas[estado.puxa].de[1] }}
+            animate={{ x2: ponta[0], y2: ponta[1] - 2 }}
+            transition={{ duration: 0.6, ease: 'easeInOut' }}
+            stroke="#f5a623"
+            strokeWidth="1.1"
+            strokeLinecap="round"
+            strokeDasharray="2 1.4"
+          />
+        )}
+      </svg>
+
+      {estado.certo && <Visto x={90} y={8} />}
+      <Dedo estado={estado} tamanho={13} />
+    </Cena>
+  )
+}
+
+// ---------- Junta as peças (nível 4 da Ilha) ----------
+
+/** Uma peça de lego do Junta as peças (o mesmo tijolo do jogo, em ponto pequeno). */
+function PecaDeJuntar({ cor, junta, style, animate, children }) {
+  const { largura, altura, pinos } = JUNTAR.peca
+  return (
+    <motion.span
+      className={`${legos.peca} ${junta ? legos.junta : ''}`}
+      style={{ width: `${largura}cqw`, height: `${altura}cqw`, '--cor': cor, ...style }}
+      animate={animate}
+      transition={{ duration: 0.6, ease: 'easeInOut' }}
+    >
+      <span className={legos.pinos} style={{ height: `${pinos}cqw`, top: `${-pinos}cqw` }}>
+        {[0, 1, 2, 3].map((p) => (
+          <span key={p} className={legos.pino} />
+        ))}
+      </span>
+      <span className={legos.etiqueta}>{children}</span>
+    </motion.span>
+  )
+}
+
+/** Peças de lego soltas: o dedo agarra o 3 e leva-o para cima das 3 flores, onde encaixa. */
+function DemoJuntar({ aCorrer, aoAcabar }) {
+  const estado = usePassos(PASSOS_JUNTAR, aCorrer, aoAcabar)
+  const { peca, flores, tres, cinco, encaixe } = JUNTAR
+  const dedo = estado.dedo ?? estado.ultimoDedo
+  // Onde está o 3: no sítio dele, no dedo (a ser levado) ou encaixado nas flores
+  const sitioDoTres = estado.junto ? encaixe : estado.leva && dedo ? { x: dedo[0] - peca.largura / 2, y: dedo[1] - 2 - peca.altura / 2 } : tres
+  const sitio = ({ x, y }) => ({ left: `${x}cqw`, top: `${y}cqw` })
+
+  return (
+    <Cena>
+      <PecaDeJuntar cor={flores.cor} junta={estado.junto} style={sitio(flores)}>
+        <span className={styles.desenhosDeJuntar}>
+          {Array.from({ length: flores.quantos }, (_, i) => (
+            <img key={i} src={imagemDaPalavra(flores.desenho)} alt="" draggable="false" />
+          ))}
+        </span>
+      </PecaDeJuntar>
+      <PecaDeJuntar cor={cinco.cor} style={sitio(cinco)}>
+        <span className={styles.numeroDeLigar}>{cinco.numero}</span>
+      </PecaDeJuntar>
+      <PecaDeJuntar cor={tres.cor} junta={estado.junto} style={{ ...sitio(tres), zIndex: 1 }} animate={sitio(sitioDoTres)}>
+        <span className={styles.numeroDeLigar}>{tres.numero}</span>
+      </PecaDeJuntar>
+
+      {estado.certo && <Visto x={90} y={8} />}
+      <Dedo estado={estado} tamanho={13} />
+    </Cena>
+  )
+}
+
 // ---------- 3. Quantidades ----------
 
 function DemoQuantidades({ aCorrer, aoAcabar }) {
@@ -470,6 +643,9 @@ const DEMOS = {
   quantidades: DemoQuantidades,
   ordenar: DemoOrdenar,
   puzzle: DemoPuzzle,
+  encontrar: DemoEncontrar,
+  ligar: DemoLigar,
+  juntar: DemoJuntar,
   cartao: DemoCartao,
   casinha: DemoCasinha,
 }

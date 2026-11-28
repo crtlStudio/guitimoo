@@ -290,3 +290,108 @@ export const PASSOS_PUZZLE = [
   { ms: 450, leva: null, posta: true },
   { ms: 2000, dedo: null, certo: true },
 ]
+
+// ---------- Encontra os números (nível 3 da Ilha) ----------
+
+/**
+ * Um quadro de 3 × 2 pedaços (a casa da ilha), com cortes largos; o 3 está
+ * escondido POR TRÁS dos pedaços, no cruzamento dos cortes (só espreita);
+ * à direita, o número a encontrar (cqw da cena).
+ */
+const QUADRO_ENCONTRAR = { x: 5, y: 9, largura: 64, corte: 3.4 }
+const PEDACO_ENCONTRAR = {
+  largura: (QUADRO_ENCONTRAR.largura - 2 * QUADRO_ENCONTRAR.corte) / 3,
+  altura: ((QUADRO_ENCONTRAR.largura * 9) / 16 - QUADRO_ENCONTRAR.corte) / 2,
+}
+export const ENCONTRAR = {
+  zona: { nome: 'casa', imagem: 'ilha', x: 42, y: 4, largura: 34 },
+  quadro: QUADRO_ENCONTRAR,
+  pedaco: PEDACO_ENCONTRAR,
+  colunas: 3,
+  linhas: 2,
+  // O 3: no cruzamento do 2.º corte vertical com o corte horizontal
+  escondido: {
+    numero: 3,
+    x: QUADRO_ENCONTRAR.x + 2 * PEDACO_ENCONTRAR.largura + 1.5 * QUADRO_ENCONTRAR.corte,
+    y: QUADRO_ENCONTRAR.y + PEDACO_ENCONTRAR.altura + QUADRO_ENCONTRAR.corte / 2,
+    tamanho: 8,
+  },
+  ficha: { x: 85, y: 26 },
+}
+
+/** O centro de um pedaço do quadro da demonstração. */
+const centroDoPedaco = (pedaco) => {
+  const { quadro, pedaco: p, colunas } = ENCONTRAR
+  return [
+    quadro.x + (pedaco % colunas) * (p.largura + quadro.corte) + p.largura / 2,
+    quadro.y + Math.floor(pedaco / colunas) * (p.altura + quadro.corte) + p.altura / 2,
+  ]
+}
+
+/** O dedo olha para o número a encontrar, procura entre os pedaços e toca no 3 que espreita. */
+export const PASSOS_ENCONTRAR = [
+  { ms: 600, dedo: null, achado: false, certo: false },
+  { ms: 900, dedo: [ENCONTRAR.ficha.x, ENCONTRAR.ficha.y + 4] },
+  { ms: 800, dedo: centroDoPedaco(0) },
+  { ms: 800, dedo: centroDoPedaco(4) },
+  { ms: 900, dedo: [ENCONTRAR.escondido.x, ENCONTRAR.escondido.y + 2] },
+  { ms: 500, toca: 1, achado: true },
+  { ms: 2000, dedo: null, certo: true },
+]
+
+// ---------- Liga as colunas (nível 4 da Ilha) ----------
+
+/**
+ * Duas colunas de 2 quadrados (cqw da cena): à esquerda o 3 e 2 maçãs, à
+ * direita o 2 e 3 flores. `pontas`: onde as linhas se prendem (o lado de
+ * dentro de cada quadrado).
+ */
+export const LIGAR = {
+  coluna: { esquerda: 20, direita: 58, largura: 22 },
+  quadrado: { y: [12, 30], altura: 18 },
+  esquerda: [{ numero: 3 }, { desenho: 'maca', quantos: 2 }],
+  direita: [{ numero: 2 }, { desenho: 'flor', quantos: 3 }],
+  linhas: [
+    { de: [42, 21], para: [58, 39] }, // o 3 → as 3 flores
+    { de: [42, 39], para: [58, 21] }, // as 2 maçãs → o 2
+  ],
+}
+
+/** O dedo arrasta do 3 até às 3 flores (a linha vai atrás dele), e depois das 2 maçãs até ao 2. */
+export const PASSOS_LIGAR = [
+  { ms: 600, dedo: null, puxa: null, ligadas: 0, certo: false },
+  { ms: 900, dedo: [42, 23] },
+  { ms: 350, toca: 1, puxa: 0 },
+  { ms: 1000, dedo: [58, 41] },
+  { ms: 450, puxa: null, ligadas: 1 },
+  { ms: 900, dedo: [42, 41] },
+  { ms: 350, toca: 1, puxa: 1 },
+  { ms: 1000, dedo: [58, 23] },
+  { ms: 450, puxa: null, ligadas: 2 },
+  { ms: 1800, dedo: null, certo: true },
+]
+
+// ---------- Junta as peças (nível 4 da Ilha) ----------
+
+/**
+ * Três peças de lego soltas (cqw da cena; x, y = o canto de cima à esquerda
+ * do tijolo, sem os pinos): a das 3 flores, o 3 e o 5. O 3 encaixa por cima
+ * das flores.
+ */
+export const JUNTAR = {
+  peca: { largura: 18, altura: 14, pinos: 2 },
+  flores: { x: 14, y: 36, quantos: 3, desenho: 'flor', cor: '#2f6fd6' },
+  tres: { x: 62, y: 12, numero: 3, cor: '#f5c32c' },
+  cinco: { x: 64, y: 40, numero: 5, cor: '#e5483f' },
+  encaixe: { x: 14, y: 22 }, // onde o 3 fica, encaixado por cima das flores
+}
+
+/** O dedo agarra o 3 e leva-o para cima das 3 flores: encaixa. */
+export const PASSOS_JUNTAR = [
+  { ms: 600, dedo: null, leva: false, junto: false, certo: false },
+  { ms: 900, dedo: [71, 21] },
+  { ms: 350, toca: 1, leva: true },
+  { ms: 1100, dedo: [23, 31] },
+  { ms: 400, leva: false, junto: true },
+  { ms: 1800, dedo: null, certo: true },
+]

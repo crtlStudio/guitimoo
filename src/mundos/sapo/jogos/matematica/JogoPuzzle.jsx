@@ -4,9 +4,7 @@ import { createPortal } from 'react-dom'
 import BalaoMascote from '../../../../comum/componentes/BalaoMascote'
 import DedoFantasma from '../../../../comum/componentes/DedoFantasma'
 import Festa from '../../../../comum/componentes/Festa'
-import fundoDaIlha from '../../imagens/fundo_mundo.webp'
-import imagemDoCharco from '../../imagens/puzzle 1.jpg'
-import imagemDoSalto from '../../imagens/puzzle2.jpg'
+import { imagemDaZona } from './imagensDosQuadros'
 import { criarPuzzle, estiloDaPeca as estiloDaPecaNaImagem, margemDaPeca, medidasDaPeca } from './regras/puzzle'
 import { entreOsDoMeio } from './ajuda'
 import styles from './JogoPuzzle.module.css'
@@ -17,18 +15,20 @@ const ESPERA_DEPOIS_DE_ACERTAR = 2800
 /** O tabuleiro (cqw do palco, que tem 100 × 56,25): largura; a altura é 16:9. */
 const TABULEIRO = 46
 /** O espaço das peças soltas, à direita do tabuleiro (cqw): largura e altura (ver .pecas no CSS). */
-const ESPACO_AO_LADO = { largura: 42, altura: 42 }
-/** O espaço entre as peças soltas (cqw). */
-const ENTRE_PECAS = 1.4
-/** Ao lado, as peças nunca ficam maiores do que isto (em partes do tamanho no tabuleiro). */
-const ESCALA_MAXIMA = 0.8
+const ESPACO_AO_LADO = { largura: 42, altura: 42, entre: 1.4, escalaMaxima: 0.8 }
+/**
+ * No telemóvel (ecrã baixo, ver o @media de .pecas no CSS): as peças soltas
+ * têm mais altura e ficam maiores, para serem fáceis de agarrar.
+ */
+const ESPACO_NO_TELEMOVEL = { largura: 42, altura: 47.5, entre: 1, escalaMaxima: 0.95 }
+const TELEMOVEL = '(max-height: 500px)'
 
 /**
  * Como arrumar as peças soltas à direita: em 2 ou 3 colunas, a que as deixa
  * maiores sem sair do espaço. Devolve { colunas, escala }. As caixas das
  * peças contam com as orelhas (a margem à volta).
  */
-function arrumacaoAoLado(puzzle) {
+function arrumacaoAoLado(puzzle, espaco) {
   const caixa = medidasDaPeca(puzzle, puzzle.pecas[0], TABULEIRO)
   const largura = caixa.largura + 2 * caixa.margem
   const altura = caixa.altura + 2 * caixa.margem
@@ -37,9 +37,9 @@ function arrumacaoAoLado(puzzle) {
   for (const colunas of [2, 3]) {
     const linhas = Math.ceil(quantas / colunas)
     const escala = Math.min(
-      ESCALA_MAXIMA,
-      (ESPACO_AO_LADO.largura - (colunas - 1) * ENTRE_PECAS) / (colunas * largura),
-      (ESPACO_AO_LADO.altura - (linhas - 1) * ENTRE_PECAS) / (linhas * altura),
+      espaco.escalaMaxima,
+      (espaco.largura - (colunas - 1) * espaco.entre) / (colunas * largura),
+      (espaco.altura - (linhas - 1) * espaco.entre) / (linhas * altura),
     )
     if (escala > melhor.escala) melhor = { colunas, escala }
   }
@@ -62,11 +62,8 @@ function estaPorCima(ponto, elemento) {
   return ponto.x >= caixa.left && ponto.x <= caixa.right && ponto.y >= caixa.top && ponto.y <= caixa.bottom
 }
 
-/** As imagens do puzzle, pelo nome que as zonas usam (ver ZONAS em regras/puzzle.js). */
-const IMAGENS = { ilha: fundoDaIlha, charco: imagemDoCharco, salto: imagemDoSalto }
-
-/** A imagem de um puzzle (a da sua zona). */
-const imagemDe = (puzzle) => IMAGENS[puzzle.zona.imagem] ?? fundoDaIlha
+/** A imagem de um puzzle (a da sua zona: ver imagensDosQuadros.js). */
+const imagemDe = (puzzle) => imagemDaZona(puzzle.zona)
 
 /** O estilo de uma peça (o seu bocado da imagem do puzzle); ao lado, `escala` < 1. */
 const estiloDaPeca = (puzzle, peca, escala = 1) => estiloDaPecaNaImagem(puzzle, peca, TABULEIRO, imagemDe(puzzle), escala)
@@ -98,7 +95,9 @@ function JogoPuzzle({ escalao, aoAcertar, aoErrar, aoProxima }) {
   useEffect(() => () => clearTimeout(temporizador.current), [])
 
   const { colunas, linhas, pecas, baralhadas } = puzzle
-  const aoLado = arrumacaoAoLado(puzzle) // { colunas, escala } das peças soltas
+  const [telemovel] = useState(() => window.matchMedia?.(TELEMOVEL).matches ?? false)
+  const espaco = telemovel ? ESPACO_NO_TELEMOVEL : ESPACO_AO_LADO
+  const aoLado = arrumacaoAoLado(puzzle, espaco) // { colunas, escala } das peças soltas
   const acabou = postas.length === pecas.length
   const falar = (tipo) => setMensagem((m) => ({ tipo, vez: (m?.vez ?? 0) + 1 }))
 
@@ -246,7 +245,7 @@ function JogoPuzzle({ escalao, aoAcertar, aoErrar, aoProxima }) {
       {/* As peças baralhadas, à direita: arrastar cada uma para o seu lugar */}
       <div
         className={styles.pecas}
-        style={{ '--colunas': aoLado.colunas, gap: `${ENTRE_PECAS}cqw` }}
+        style={{ '--colunas': aoLado.colunas, gap: `${espaco.entre}cqw` }}
         data-pecas-puzzle
         role="group"
         aria-label="As peças do puzzle"

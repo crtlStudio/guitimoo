@@ -25,7 +25,10 @@
 //   números), 'logica', 'sequencias' (a lógica com padrões de grupos, ex.:
 //   2 azuis | 1 verde | 3 amarelos), 'ordenar' (pôr os números por ordem
 //   no tabuleiro de madeira), 'puzzle' (um bocado da imagem da ilha em
-//   3, 4 ou 6 peças) ou 'quantidades'. O cartão e a casinha não saem no Fácil.
+//   3, 4 ou 6 peças), 'encontrar' (os números escondidos nos pedaços de uma
+//   imagem), 'ligar' (ligar cada número à sua quantidade, de uma coluna
+//   para a outra), 'juntar' (encaixar a peça de cada número na da sua
+//   quantidade) ou 'quantidades'. O cartão e a casinha não saem no Fácil.
 //   Lista vazia enquanto o nível não tem jogo (abre 🚧). Tocar no nível abre
 //   a Matemática com estes jogos; o "Jogar" mistura os jogos de todos os
 //   níveis abertos. Ver JogosDaIlha.jsx.
@@ -59,29 +62,29 @@ export const MAPA_SAPO = {
   /** Do nível 1 (em baixo) ao 5 (perto da casa), pela ordem do caminho. */
   niveis: [
     {
-      numero: 1, nome: 'Balança das contas', cor: '#8fd8a0', x: 43, y: 63.5, fator: 0.62, jogos: ['balanca', 'cartao', 'casinha'],
+      numero: 1, nome: 'Balança das contas', cor: '#8fd8a0', x: 43, y: 63.5, fator: 0.82, jogos: ['balanca', 'cartao', 'casinha'],
       etiqueta: { lado: 'esquerda', x: 33, y: 64 },
       marcador: { x: 32.5, y: 64 },
     },
     {
-      numero: 2, nome: 'Sequências', cor: '#f4cf3a', x: 41.5, y: 53.5, fator: 0.5, jogos: ['sequencias', 'ordenar', 'puzzle'],
+      numero: 2, nome: 'Sequências', cor: '#f4cf3a', x: 41.5, y: 53.5, fator: 0.66, jogos: ['sequencias', 'ordenar', 'puzzle'],
       etiqueta: { lado: 'esquerda', x: 34, y: 53.5 },
       marcador: { x: 33.5, y: 50.5 },
     },
     {
-      numero: 3, nome: 'Encontra os números', cor: '#f08b3e', x: 52.5, y: 44.5, fator: 0.4, jogos: [],
+      numero: 3, nome: 'Encontra os números', cor: '#f08b3e', x: 52.5, y: 44.5, fator: 0.53, jogos: ['encontrar'],
       etiqueta: { x: 60, y: 45 },
       marcador: { x: 59.5, y: 45 },
     },
     {
-      numero: 4, nome: 'Liga as colunas', cor: '#f2877a', x: 56.5, y: 38, fator: 0.33, jogos: [],
+      numero: 4, nome: 'Liga as colunas', cor: '#f2877a', x: 56.5, y: 38, fator: 0.44, jogos: ['ligar', 'juntar'],
       etiqueta: { x: 62, y: 34.5 },
       marcador: { x: 63.5, y: 37.5 },
     },
     {
-      numero: 5, nome: 'Desafio final', cor: '#e0473f', x: 48.5, y: 32.5, fator: 0.28, jogos: [],
-      etiqueta: { x: 56, y: 24 },
-      marcador: { x: 54, y: 28 },
+      numero: 5, nome: 'Desafio final', cor: '#e0473f', x: 48.5, y: 32.5, fator: 0.37, jogos: [],
+      etiqueta: { lado: 'esquerda', x: 42, y: 31 },
+      marcador: { x: 42.5, y: 31 },
     },
   ],
 

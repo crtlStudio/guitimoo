@@ -21,6 +21,9 @@ import JogoContas from './JogoContas'
 import JogoLogica from './JogoLogica'
 import JogoOrdenar from './JogoOrdenar'
 import JogoPuzzle from './JogoPuzzle'
+import JogoEncontrar from './JogoEncontrar'
+import JogoLigar from './JogoLigar'
+import JogoJuntar from './JogoJuntar'
 import JogoQuantidades from './JogoQuantidades'
 
 // Um jogo são 5 perguntas
@@ -55,6 +58,12 @@ function Perguntas({ escalao, jogo, tipos }) {
   if (tipo === 'ordenar') return <JogoOrdenar key={chave} escalao={escalao} {...props} />
   // O puzzle com bocados da imagem da ilha (nível 2 da Ilha)
   if (tipo === 'puzzle') return <JogoPuzzle key={chave} escalao={escalao} {...props} />
+  // Encontrar os números escondidos nos pedaços de uma imagem (nível 3 da Ilha)
+  if (tipo === 'encontrar') return <JogoEncontrar key={chave} escalao={escalao} {...props} />
+  // Ligar cada número à sua quantidade, na outra coluna (nível 4 da Ilha)
+  if (tipo === 'ligar') return <JogoLigar key={chave} escalao={escalao} {...props} />
+  // Juntar as peças: cada número (ou conta) encaixa na peça da sua quantidade (nível 4 da Ilha)
+  if (tipo === 'juntar') return <JogoJuntar key={chave} escalao={escalao} {...props} />
   if (tipo === 'quantidades') return <JogoQuantidades key={chave} escalao={escalao} {...props} />
   if (escalao === '3-4') return <Jogo34 key={chave} {...props} />
   // 5–6 e 7–8: o mesmo jogo de contas (as regras de cada idade estão em contas.js)

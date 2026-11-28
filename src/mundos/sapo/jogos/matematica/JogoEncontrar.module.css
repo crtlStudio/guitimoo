@@ -1,0 +1,178 @@
+/*
+ * Encontra os números. Medidas em cqw (1% da largura da imagem; a altura é 56.25cqw).
+ * À esquerda, a área: os pedaços da imagem, espalhados, com os números por
+ * trás (só espreitam pelos cortes); à direita, os números a encontrar.
+ */
+
+/* ---------- A área ---------- */
+.area {
+  position: absolute;
+  left: 3cqw;
+  top: 11cqw;
+}
+
+/* Uma peça da imagem (SVG recortado como um puzzle): por cima dos números
+   (tapa-os). Só a parte desenhada apanha os toques (ver .imagemDoPedaco) */
+.pedaco {
+  position: absolute;
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0.5cqw 0.7cqw rgba(0, 0, 0, 0.35));
+}
+
+.imagemDoPedaco {
+  pointer-events: visiblePainted;
+  cursor: pointer;
+}
+
+/* O contorno claro da peça */
+.contorno {
+  fill: none;
+  stroke: rgba(255, 253, 246, 0.9);
+  stroke-width: 0.22;
+  pointer-events: none;
+}
+
+/* Um número (certo ou falso): POR TRÁS das peças, centrado num corte; de
+   várias cores (a cor vem do componente), com um contorno branco; o que
+   espreita vê-se a --visivel */
+.numero {
+  position: absolute;
+  z-index: 1;
+  translate: -50% -50%;
+  padding: 0;
+  cursor: pointer;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  line-height: 1;
+  background: none;
+  border: 0;
+  opacity: var(--visivel, 0.8);
+  -webkit-text-stroke: 0.045em rgba(255, 255, 255, 0.9);
+  paint-order: stroke fill;
+  text-shadow: 0 0.04em 0.08em rgba(0, 0, 0, 0.35);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Um número falso solto: por cima das peças */
+.numeroSolto {
+  z-index: 4;
+}
+
+/* Encontrado: salta para a frente de tudo, bem à vista e a brilhar */
+.achado {
+  z-index: 5;
+  opacity: 1;
+  cursor: default;
+  text-shadow:
+    0 0 0.2em rgba(255, 220, 120, 1),
+    0 0 0.45em rgba(255, 200, 60, 0.9);
+}
+
+/* Um ícone para confundir (fruta, animal...) */
+.engano {
+  position: absolute;
+  translate: -50% -50%;
+  height: auto;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Escondido nos cortes, como os números */
+.enganoEscondido {
+  z-index: 1;
+}
+
+/* Solto por cima das peças */
+.enganoSolto {
+  z-index: 4;
+  filter: drop-shadow(0 0.3cqw 0.4cqw rgba(0, 0, 0, 0.35));
+}
+
+/* ---------- Os números a encontrar (à direita) ---------- */
+.lista {
+  position: absolute;
+  left: 76cqw;
+  right: 2.5cqw;
+  top: 13cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2cqw;
+  padding: 1.4cqw 1cqw 1.6cqw;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  color: #5a3912;
+  background: rgba(255, 253, 246, 0.94);
+  border: max(2px, 0.35cqw) solid #f5c96a;
+  border-radius: 2cqw;
+  box-shadow: 0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.25);
+}
+
+.listaTitulo {
+  font-size: max(0.8rem, 1.9cqw);
+  line-height: 1.15;
+  text-align: center;
+  color: #2f7d32;
+}
+
+.listaNumeros {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1cqw;
+}
+
+/* A dica: onde procurar */
+.dica {
+  font-size: max(0.65rem, 1.3cqw);
+  line-height: 1.2;
+  text-align: center;
+  color: #8a6a3a;
+}
+
+/* Um número a encontrar: uma ficha redonda; encontrado, fica verde com um ✓ */
+.ficha {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 6cqw;
+  aspect-ratio: 1;
+  font-size: 3.2cqw;
+  line-height: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #ffffff, #fff1d6 70%);
+  border: max(2px, 0.45cqw) solid #f5c96a;
+  box-shadow: 0 0.3cqw 0 rgba(62, 35, 11, 0.35);
+}
+
+.fichaAchada {
+  background: radial-gradient(circle at 50% 35%, #eaffe0, #b8e8a5 70%);
+  border-color: #3fa34d;
+}
+
+.visto {
+  position: absolute;
+  right: -0.6cqw;
+  bottom: -0.6cqw;
+  display: grid;
+  place-items: center;
+  width: 2.4cqw;
+  aspect-ratio: 1;
+  font-size: 1.5cqw;
+  color: #fff;
+  background: #3fa34d;
+  border: max(1px, 0.2cqw) solid #fff;
+  border-radius: 50%;
+}
+
+.mensagem {
+  position: absolute;
+  right: 3%;
+  bottom: 4%;
+  max-width: 24cqw;
+  white-space: normal;
+}

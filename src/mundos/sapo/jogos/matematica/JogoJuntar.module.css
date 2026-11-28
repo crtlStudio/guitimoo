@@ -1,0 +1,92 @@
+/*
+ * Junta as peças. Medidas em cqw (1% da largura do palco; a altura é 56.25cqw).
+ * A mesa com as peças de lego soltas: cada uma é um tijolo de cor, com os
+ * pinos em cima e uma etiqueta clara com o número, a conta ou os desenhos.
+ */
+
+/* A mesa (a largura e a altura vêm do JogoJuntar.jsx) */
+.mesa {
+  position: absolute;
+  left: 5cqw;
+  top: 8.5cqw;
+  touch-action: none; /* o dedo arrasta as peças: o ecrã não se mexe */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Uma peça de lego: um tijolo de cor (--cor), com relevo, e os pinos em cima */
+.peca {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: left 0.25s ease-out, top 0.25s ease-out; /* desliza para o lugar livre / para o encaixe */
+  border-radius: 0.6cqw;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 30%, rgba(0, 0, 0, 0.12)), var(--cor, #e5483f);
+  box-shadow:
+    inset 0 0.35cqw 0 rgba(255, 255, 255, 0.35),
+    inset 0 -0.6cqw 0 rgba(0, 0, 0, 0.22),
+    inset 0.35cqw 0 0 rgba(255, 255, 255, 0.12),
+    inset -0.35cqw 0 0 rgba(0, 0, 0, 0.12),
+    0 0.6cqw 0.9cqw rgba(0, 0, 0, 0.3);
+}
+
+.aArrastar {
+  cursor: grabbing;
+  transition: none; /* a seguir o dedo: sem atraso */
+  box-shadow:
+    inset 0 0.35cqw 0 rgba(255, 255, 255, 0.35),
+    inset 0 -0.6cqw 0 rgba(0, 0, 0, 0.22),
+    0 1.4cqw 1.6cqw rgba(0, 0, 0, 0.35);
+}
+
+/* Os pinos: uma fila de cilindros curtos em cima do tijolo */
+.pinos {
+  position: absolute;
+  left: 0.8cqw;
+  right: 0.8cqw;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.pino {
+  width: 2.1cqw;
+  height: 100%;
+  border-radius: 0.5cqw 0.5cqw 0 0;
+  background:
+    linear-gradient(to right, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.18)),
+    var(--cor, #e5483f);
+  box-shadow: inset 0 0.25cqw 0 rgba(255, 255, 255, 0.4);
+}
+
+/* A etiqueta clara colada no tijolo, com o número, a conta ou os desenhos */
+.etiqueta {
+  display: grid;
+  place-items: center;
+  width: 88%;
+  height: 80%;
+  margin-bottom: 0.3cqw;
+  border-radius: 0.5cqw;
+  background: rgba(255, 253, 246, 0.95);
+  box-shadow: inset 0 0.15cqw 0.3cqw rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}
+
+/* Já encaixada no par: um brilho verde, e não sai do sítio */
+.junta {
+  cursor: default;
+  outline: max(2px, 0.35cqw) solid #3fa34d;
+  outline-offset: 0.1cqw;
+}
+
+.mensagem {
+  position: absolute;
+  right: 3%;
+  bottom: 4%;
+  max-width: 22cqw;
+  white-space: normal;
+}

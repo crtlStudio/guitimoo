@@ -355,3 +355,92 @@
   position: absolute;
   translate: -50% -50%;
 }
+
+/* ---------- Encontra os números: os pedaços e o número escondido ---------- */
+.pedacoDaDemo {
+  position: absolute;
+  z-index: 2;
+  border-radius: 0.8cqw;
+  background-repeat: no-repeat;
+  box-shadow:
+    0 0 0 0.3cqw rgba(255, 253, 246, 0.9),
+    0 0.6cqw 1cqw rgba(0, 0, 0, 0.3);
+}
+
+/* O número escondido: por trás dos pedaços, a espreitar pelos cortes */
+.numeroEscondido {
+  position: absolute;
+  z-index: 1;
+  translate: -50% -50%;
+  line-height: 1;
+  color: #fffdf6;
+  -webkit-text-stroke: 0.035em rgba(70, 45, 15, 0.7);
+}
+
+/* Encontrado: salta para a frente, a brilhar */
+.numeroAchado {
+  z-index: 3;
+  -webkit-text-stroke: 0.05em #5a3912;
+  text-shadow: 0 0 0.25em rgba(255, 210, 90, 1);
+}
+
+/* O número a encontrar, à direita (fica verde quando é encontrado) */
+.fichaEncontrar {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 13cqw;
+  aspect-ratio: 1;
+  font-size: 7cqw;
+  line-height: 1;
+  color: #5a3912;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #ffffff, #fff1d6 70%);
+  border: 0.8cqw solid #f5c96a;
+}
+
+.fichaEncontrada {
+  background: radial-gradient(circle at 50% 35%, #eaffe0, #b8e8a5 70%);
+  border-color: #3fa34d;
+}
+
+/* ---------- Liga as colunas ---------- */
+/* Um quadrado das colunas (as bordas juntam-se, como numa tabela) */
+.quadradoDeLigar {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  background: #fffdf6;
+  border: 0.5cqw solid #5a3912;
+}
+
+.numeroDeLigar {
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 11cqw;
+  line-height: 1;
+  color: #4a90e2;
+}
+
+.desenhosDeLigar {
+  display: flex;
+  gap: 0.6cqw;
+}
+
+.desenhosDeLigar img {
+  width: 5.5cqw;
+  height: auto;
+}
+
+/* ---------- Junta as peças (o tijolo vem do JogoJuntar.module.css) ---------- */
+.desenhosDeJuntar {
+  display: flex;
+  gap: 0.5cqw;
+}
+
+.desenhosDeJuntar img {
+  width: 4.2cqw;
+  height: auto;
+}

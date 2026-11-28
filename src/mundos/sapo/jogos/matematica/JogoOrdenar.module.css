@@ -119,6 +119,20 @@
   border-radius: 50%;
 }
 
+/* No telemóvel (ecrã baixo), as fichas de baixo ficam maiores para serem fáceis de tocar */
+@media (max-height: 500px) {
+  .fichas {
+    --ficha: 8.8cqw;
+    bottom: 2.5cqw;
+    gap: 1cqw 1.4cqw;
+  }
+
+  .fichas.umaLinha {
+    --ficha: 10.5cqw;
+    bottom: 7cqw;
+  }
+}
+
 .mensagem {
   position: absolute;
   right: 3%;
