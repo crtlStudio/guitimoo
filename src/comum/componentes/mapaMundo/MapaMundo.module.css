@@ -407,3 +407,46 @@
   font-size: clamp(10px, 1.3cqw, 17px);
   color: #3f6b2a;
 }
+
+/* Muitos níveis (mais de 6): a lista fica mais apertada, para caber no ecrã
+   (também no telemóvel deitado) */
+.listaComprida {
+  top: 1.4cqw;
+  gap: 0.4cqw;
+}
+
+.listaComprida .etiqueta.naLista,
+.listaComprida .pontos {
+  height: 3.1cqw;
+  min-height: 22px;
+}
+
+.listaComprida .naLista .numero {
+  width: 2.4cqw;
+  height: 2.4cqw;
+  min-width: 18px;
+  min-height: 18px;
+  font-size: clamp(11px, 1.4cqw, 19px);
+}
+
+.listaComprida .naLista .nome {
+  font-size: clamp(9px, 1.2cqw, 16px);
+}
+
+/* No telemóvel (ecrã baixo): as bolinhas dos números nas pedras ficam mais
+   pequenas e um pouco mais afastadas das pedras (para o lado onde estão:
+   --afastar-x / --afastar-y, ver ladoDoMarcador no MapaMundo.jsx) */
+@media (max-height: 500px) {
+  .etiqueta.marcador {
+    translate: calc(-50% + var(--afastar-x, 0) * 1.4cqw) calc(-50% + var(--afastar-y, 0) * 1.4cqw);
+  }
+
+  .marcador .numero {
+    width: 2.7cqw;
+    height: 2.7cqw;
+    min-width: 18px;
+    min-height: 18px;
+    border-width: 2px;
+    font-size: clamp(10px, 1.5cqw, 20px);
+  }
+}

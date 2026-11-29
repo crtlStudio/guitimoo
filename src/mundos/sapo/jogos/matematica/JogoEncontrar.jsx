@@ -95,16 +95,18 @@ function Pedaco({ procura, indice, idDaMascara, aAbanar, vez, aoTocar }) {
  * Props: escalao, aoAcertar(), aoErrar(), aoProxima() (como nos outros jogos)
  */
 function JogoEncontrar({ escalao, aoAcertar, aoErrar, aoProxima }) {
-  const [procura] = useState(() => {
-    const nova = criarProcura(escalao, Math.random, antes)
+  const [procura] = useState(() => criarProcura(escalao, Math.random, antes))
+  // Lembra o que APARECEU (num efeito, e não ao criar: em desenvolvimento o
+  // React cria o estado duas vezes, mas só um aparece)
+  useEffect(() => {
+    if (antes.zona === procura.zona.nome) return // já lembrado (o efeito corre 2 vezes em desenvolvimento)
     antes = {
-      imagens: [...antes.imagens, nova.zona.imagem].slice(-5),
-      zona: nova.zona.nome,
-      sitios: nova.escondidos.map((e) => e.sitio),
-      numeros: nova.escondidos.map((e) => e.numero),
+      imagens: [...antes.imagens, procura.zona.imagem].slice(-5),
+      zona: procura.zona.nome,
+      sitios: procura.escondidos.map((e) => e.sitio),
+      numeros: procura.escondidos.map((e) => e.numero),
     }
-    return nova
-  })
+  }, [procura])
   const [achados, setAchados] = useState([]) // os números já encontrados
   const [abana, setAbana] = useState(null) // { coisa: 'p3' | 'e2', vez }: o que foi tocado por engano
   const [mensagem, setMensagem] = useState(null) // { tipo, vez }

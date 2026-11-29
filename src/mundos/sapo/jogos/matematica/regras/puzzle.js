@@ -21,6 +21,7 @@ export const GRELHAS = {
  * - 'ilha': a ilha do sapo (fundo_mundo.webp)
  * - 'charco': o charco com muitos sapos (puzzle 1.jpg)
  * - 'salto': o sapo a saltar por cima do tronco (puzzle2.jpg)
+ * - 'floresta': o sapo de capacete a saltar os troncos na floresta (puzzle3.webp)
  * Em % da imagem: x, y = o canto de cima à esquerda; largura (a altura é a
  * mesma percentagem, para o recorte ficar também 16:9). Para afinar, basta
  * mudar os números aqui. Os nomes não se repetem (servem para não sair a
@@ -41,6 +42,10 @@ export const ZONAS = [
   { nome: 'salto', imagem: 'salto', x: 0, y: 0, largura: 100 },
   { nome: 'sapo-no-ar', imagem: 'salto', x: 18, y: 6, largura: 60 },
   { nome: 'tronco-e-flores', imagem: 'salto', x: 10, y: 46, largura: 54 },
+  { nome: 'floresta', imagem: 'floresta', x: 0, y: 0, largura: 100 },
+  { nome: 'sapo-de-capacete', imagem: 'floresta', x: 30, y: 22, largura: 46 },
+  { nome: 'troncos-e-cogumelos', imagem: 'floresta', x: 2, y: 52, largura: 46 },
+  { nome: 'trilho-da-floresta', imagem: 'floresta', x: 50, y: 40, largura: 50 },
 ]
 
 /** Os nomes das imagens do puzzle (sem repetidos), pela ordem das ZONAS. */

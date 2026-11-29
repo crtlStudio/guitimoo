@@ -24,11 +24,12 @@ const LARGURA_DE_UM_PINO = 3.2
  * juntas: festa!
  * Fácil 3 pares, Médio 4, Difícil 5. Uma pergunta só: no fim chama aoProxima().
  *
- * Props: escalao, aoAcertar(), aoErrar(), aoProxima() (como nos outros jogos)
+ * Props: escalao, aoAcertar(), aoErrar(), aoProxima() (como nos outros jogos);
+ * contas: 'nivel' (por omissão), 'nenhuma' ou 'todas' (cada número é uma conta)
  */
-function JogoJuntar({ escalao, aoAcertar, aoErrar, aoProxima }) {
+function JogoJuntar({ escalao, contas = 'nivel', aoAcertar, aoErrar, aoProxima }) {
   // A regra de ouro: outros números, outras contas e outros desenhos do que na ronda anterior
-  const [ronda] = useState(() => novaRonda((antes) => criarJuntar(escalao, Math.random, antes)))
+  const [ronda] = useState(() => novaRonda((antes) => criarJuntar(escalao, Math.random, antes, { contas })))
   useEffect(() => lembrarRonda(ronda.ligacoes), [ronda.ligacoes])
   const { pecas, pares } = ronda
   // Onde está cada peça agora (pelo id)

@@ -11,28 +11,28 @@ import {
 import { criarProgresso, repararProgresso } from './progresso'
 
 describe('estrelas dos níveis', () => {
-  it('quem nunca jogou tem os 5 níveis a 0', () => {
-    expect(estrelasDosNiveis(criarProgresso(), 'sapo')).toEqual([0, 0, 0, 0, 0])
-    expect(estrelasVazias()).toEqual([0, 0, 0, 0, 0])
+  it('quem nunca jogou tem os 10 níveis a 0', () => {
+    expect(estrelasDosNiveis(criarProgresso(), 'sapo')).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    expect(estrelasVazias()).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
   })
 
   it('repara listas estragadas ou de antes dos mundos', () => {
-    expect(repararEstrelasDosNiveis(undefined)).toEqual([0, 0, 0, 0, 0])
-    expect(repararEstrelasDosNiveis('3')).toEqual([0, 0, 0, 0, 0])
-    expect(repararEstrelasDosNiveis([130, -1, 'x', 1.5, 20, 99])).toEqual([130, 0, 0, 0, 20])
-    expect(repararEstrelasDosNiveis([25])).toEqual([25, 0, 0, 0, 0])
+    expect(repararEstrelasDosNiveis(undefined)).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    expect(repararEstrelasDosNiveis('3')).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    expect(repararEstrelasDosNiveis([130, -1, 'x', 1.5, 20, 99])).toEqual([130, 0, 0, 0, 20, 99, 0, 0, 0, 0])
+    expect(repararEstrelasDosNiveis([25])).toEqual([25, 0, 0, 0, 0, 0, 0, 0, 0, 0])
   })
 
   it('o progresso lido do telemóvel guarda as estrelas dos níveis', () => {
     const p = somarEstrelasAoNivel(criarProgresso(), 'sapo', 1, 45)
     const lido = repararProgresso(JSON.parse(JSON.stringify(p)))
-    expect(estrelasDosNiveis(lido, 'sapo')).toEqual([45, 0, 0, 0, 0])
+    expect(estrelasDosNiveis(lido, 'sapo')).toEqual([45, 0, 0, 0, 0, 0, 0, 0, 0, 0])
   })
 
   it('progresso guardado antes dos mundos começa com os níveis a 0', () => {
     const antigo = JSON.parse(JSON.stringify(criarProgresso()))
     delete antigo.perfis.principal.mascotes.sapo.estrelasDosNiveis
-    expect(estrelasDosNiveis(repararProgresso(antigo), 'sapo')).toEqual([0, 0, 0, 0, 0])
+    expect(estrelasDosNiveis(repararProgresso(antigo), 'sapo')).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
   })
 })
 
@@ -50,17 +50,18 @@ describe('níveis abertos e completos', () => {
     expect(nivelEstaAberto([100, 0, 0, 0, 0], 3)).toBe(false)
   })
 
-  it('números fora de 1 a 5 nunca estão abertos', () => {
-    const tudo = [100, 100, 100, 100, 100]
+  it('números fora de 1 a 10 nunca estão abertos', () => {
+    const tudo = Array(10).fill(100)
     expect(nivelEstaAberto(tudo, 0)).toBe(false)
-    expect(nivelEstaAberto(tudo, 6)).toBe(false)
+    expect(nivelEstaAberto(tudo, 11)).toBe(false)
   })
 
   it('o nível atual é o primeiro por completar (ou o último, no fim)', () => {
     expect(nivelAtual([0, 0, 0, 0, 0])).toBe(1)
     expect(nivelAtual([60, 0, 0, 0, 0])).toBe(1)
     expect(nivelAtual([100, 35, 0, 0, 0])).toBe(2)
-    expect(nivelAtual([100, 100, 100, 100, 100])).toBe(5)
+    expect(nivelAtual([100, 100, 100, 100, 100])).toBe(6)
+    expect(nivelAtual(Array(10).fill(100))).toBe(10)
   })
 })
 
@@ -78,19 +79,19 @@ describe('somarEstrelasAoNivel', () => {
   it('não muda o progresso que recebeu', () => {
     const antes = criarProgresso()
     somarEstrelasAoNivel(antes, 'sapo', 1, 5)
-    expect(estrelasDosNiveis(antes, 'sapo')).toEqual([0, 0, 0, 0, 0])
+    expect(estrelasDosNiveis(antes, 'sapo')).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
   })
 
   it('só muda a mascote indicada', () => {
     const p = somarEstrelasAoNivel(criarProgresso(), 'sapo', 1, 5)
-    expect(estrelasDosNiveis(p, 'panda')).toEqual([0, 0, 0, 0, 0])
+    expect(estrelasDosNiveis(p, 'panda')).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
   })
 
   it('nível fechado, 0 estrelas ou números estranhos não mudam nada', () => {
     const p = criarProgresso()
     expect(somarEstrelasAoNivel(p, 'sapo', 2, 5)).toBe(p)
     expect(somarEstrelasAoNivel(p, 'sapo', 1, 0)).toBe(p)
-    expect(somarEstrelasAoNivel(p, 'sapo', 9, 5)).toBe(p)
+    expect(somarEstrelasAoNivel(p, 'sapo', 11, 5)).toBe(p)
     expect(somarEstrelasAoNivel(p, 'sapo', 1, 2.5)).toBe(p)
   })
 })

@@ -28,7 +28,7 @@ const CORES = { todo: 'laranja', esquerda: 'azul', direita: 'verde' }
  * está vazio e, por baixo, há 4 números. A criança toca no número certo: ele
  * voa para o círculo vazio, as linhas ficam verdes e há festa. Se errar, o
  * número abana e pode tentar outra vez. A dificuldade sobe e desce sozinha
- * (ver regras/casinha.js). No Fácil (3–4) não há este jogo. No Difícil, 2 em
+ * (ver regras/casinha.js). No Fácil (3–4), muito fáceis (de 2 a 5). No Difícil, 2 em
  * cada 3 são casinhas duplas (ver CasinhaDupla.jsx).
  * Uma conta só: no fim chama aoProxima().
  *

@@ -13,6 +13,15 @@
 // A lista começa vazia quando a página da Matemática abre (comecarJogo).
 // ============================================================
 
+/**
+ * A diferença máxima entre os dois números de uma conta (em todos os jogos
+ * de contas da Ilha): nunca contas como 2 + 15 ou 45 − 3.
+ */
+export const DIFERENCA_MAXIMA = 10
+
+/** Se os dois números de uma conta não estão longe demais um do outro (ver DIFERENCA_MAXIMA). */
+export const diferencaBoa = (a, b) => Math.abs(a - b) <= DIFERENCA_MAXIMA
+
 /** A assinatura de uma conta `a sinal b` (ver em cima). */
 export function assinatura(a, sinal, b) {
   if (sinal === '+') return `${Math.min(a, b)}+${Math.max(a, b)}`
@@ -36,6 +45,29 @@ export function assinaturaDaBalanca(conta) {
 /** A assinatura de uma conta do Cartão das contas (cartao.js). */
 export function assinaturaDoCartao(conta) {
   return assinatura(conta.a, conta.sinal, conta.b)
+}
+
+// ---------------- A regra de ouro: o resultado nunca se repete seguido ----------------
+
+/**
+ * A resposta da última conta que saiu (em qualquer jogo de contas: balança,
+ * cartão ou casinha), enquanto a app está aberta. A conta seguinte nunca tem
+ * a mesma resposta (ex.: depois de 2 + 3 não sai 4 + 1).
+ */
+let ultimaResposta = null
+
+/** A resposta de uma conta (na casinha dupla, a última das duas). */
+export const respostaDe = (conta) => conta.resposta ?? conta.respostas?.at(-1) ?? null
+
+/**
+ * Sorteia com `sortear()` (que devolve { conta, ... }) até a resposta ser
+ * diferente da da conta anterior (no máximo 20 vezes), e lembra-se dela.
+ */
+export function sortearSemRepetirResposta(sortear) {
+  let sorteio = sortear()
+  for (let i = 1; i < 20 && respostaDe(sorteio.conta) === ultimaResposta; i++) sorteio = sortear()
+  ultimaResposta = respostaDe(sorteio.conta)
+  return sorteio
 }
 
 // ---------------- As que já saíram neste jogo ----------------

@@ -57,11 +57,12 @@ function pontoNaArea(elemento, evento) {
  * depois no do outro lado. Com todos ligados: festa!
  * Uma pergunta só: no fim chama aoProxima().
  *
- * Props: escalao, aoAcertar(), aoErrar(), aoProxima() (como nos outros jogos)
+ * Props: escalao, aoAcertar(), aoErrar(), aoProxima() (como nos outros jogos);
+ * contas: 'nivel' (por omissão), 'nenhuma' (só quantidades) ou 'todas'
  */
-function JogoLigar({ escalao, aoAcertar, aoErrar, aoProxima }) {
+function JogoLigar({ escalao, contas = 'nivel', aoAcertar, aoErrar, aoProxima }) {
   // A regra de ouro: outros números, outras contas e outros desenhos do que na ronda anterior
-  const [ronda] = useState(() => novaRonda((antes) => criarLigacoes(escalao, Math.random, antes)))
+  const [ronda] = useState(() => novaRonda((antes) => criarLigacoes(escalao, Math.random, antes, { contas })))
   useEffect(() => lembrarRonda(ronda), [ronda])
   const [ligadas, setLigadas] = useState([]) // os pares já ligados, pela ordem
   const [arrasto, setArrasto] = useState(null) // { lado, indice, x, y }: a linha que segue o dedo

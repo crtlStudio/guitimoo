@@ -13,7 +13,7 @@
 //   resposta:        o número que a criança escolhe no fim (ou null em 'contar')
 //   chave:           identificador da conta (para o histórico, ex.: 'soma:5:2')
 // ============================================================
-import { assinaturaDaBalanca } from './contasDoJogo'
+import { assinaturaDaBalanca, diferencaBoa } from './contasDoJogo'
 
 /**
  * Os níveis de cada idade, do mais fácil para o mais difícil.
@@ -67,7 +67,8 @@ export function criarConta(tipo, a, b = null) {
 
 /**
  * TODAS as contas possíveis num nível (são poucas: no máximo umas centenas).
- * Todos os números das contas são pelo menos 1 (nunca "+ 0" nem "− 0").
+ * Todos os números das contas são pelo menos 1 (nunca "+ 0" nem "− 0"), e
+ * os dois números nunca têm mais de 10 de diferença (ver diferencaBoa).
  */
 export function contasPossiveis(escalao, nivel) {
   const { tipos, minimo, maximo } = regrasDoNivel(escalao, nivel)
@@ -78,16 +79,16 @@ export function contasPossiveis(escalao, nivel) {
     }
     if (tipo === 'soma') {
       for (let a = 1; a < maximo; a++)
-        for (let b = 1; a + b <= maximo; b++) if (a + b >= minimo) contas.push(criarConta('soma', a, b))
+        for (let b = 1; a + b <= maximo; b++) if (a + b >= minimo && diferencaBoa(a, b)) contas.push(criarConta('soma', a, b))
     }
     if (tipo === 'subtracao') {
       // a − b, com o a entre o mínimo e o máximo e o resultado pelo menos 1
       for (let a = Math.max(minimo, 2); a <= maximo; a++)
-        for (let b = 1; a - b >= 1; b++) contas.push(criarConta('subtracao', a, b))
+        for (let b = 1; a - b >= 1; b++) if (diferencaBoa(a, b)) contas.push(criarConta('subtracao', a, b))
     }
     if (tipo === 'falta') {
       // a + ? = b, com o "?" pelo menos 1
-      for (let b = minimo; b <= maximo; b++) for (let a = 1; a < b; a++) contas.push(criarConta('falta', a, b))
+      for (let b = minimo; b <= maximo; b++) for (let a = 1; a < b; a++) if (diferencaBoa(a, b - a)) contas.push(criarConta('falta', a, b))
     }
   }
   return contas

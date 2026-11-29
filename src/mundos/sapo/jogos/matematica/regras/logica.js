@@ -109,9 +109,10 @@ export const TEMAS_DE_ICONES = {
  * Uma pergunta das Sequências: ao calhas, uma fila de cubinhos de cores ou
  * uma fila de desenhos de um tema (brinquedos, frutas, animais...).
  * Devolve a pergunta de criarPergunta e mais `tema`: 'cubos' ou o nome do tema.
+ * Com `soDesenhos`, nunca sai a dos cubinhos.
  */
-export function criarSequencia(escalao, aleatorio = Math.random) {
-  const temas = ['cubos', ...Object.keys(TEMAS_DE_ICONES)]
+export function criarSequencia(escalao, aleatorio = Math.random, soDesenhos = false) {
+  const temas = [...(soDesenhos ? [] : ['cubos']), ...Object.keys(TEMAS_DE_ICONES)]
   const tema = temas[Math.floor(aleatorio() * temas.length)]
   const itens = tema === 'cubos' ? CORES : TEMAS_DE_ICONES[tema]
   return { ...criarPergunta(escalao, aleatorio, NIVEIS_SEQUENCIAS, itens), tema }

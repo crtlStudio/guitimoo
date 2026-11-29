@@ -8,11 +8,13 @@
 import fundoDaIlha from '../../imagens/fundo_mundo.webp'
 import imagemDoCharco from '../../imagens/puzzle 1.jpg'
 import imagemDoSalto from '../../imagens/puzzle2.jpg'
+import imagemDaFloresta from '../../imagens/puzzle3.webp'
 
 export const IMAGENS = {
   ilha: fundoDaIlha, // a ilha do sapo
   charco: imagemDoCharco, // o charco com muitos sapos
   salto: imagemDoSalto, // o sapo a saltar por cima do tronco
+  floresta: imagemDaFloresta, // o sapo de capacete a saltar os troncos na floresta
 }
 
 /** O endereço da imagem de uma zona ({ imagem: 'charco', ... }). */

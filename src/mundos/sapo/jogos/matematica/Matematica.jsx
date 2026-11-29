@@ -54,6 +54,8 @@ function Perguntas({ escalao, jogo, tipos }) {
   if (tipo === 'logica') return <JogoLogica key={chave} escalao={escalao} {...props} />
   // As Sequências (nível 2 da Ilha): o jogo da lógica com padrões de grupos (ex.: 2 azuis, 1 verde, 3 amarelos)
   if (tipo === 'sequencias') return <JogoLogica key={chave} escalao={escalao} sequencias {...props} />
+  // As Sequências só com desenhos (frutas, animais...), sem cubinhos
+  if (tipo === 'sequenciasIcones') return <JogoLogica key={chave} escalao={escalao} sequencias soDesenhos {...props} />
   // Ordenar os números no tabuleiro de madeira (nível 2 da Ilha)
   if (tipo === 'ordenar') return <JogoOrdenar key={chave} escalao={escalao} {...props} />
   // O puzzle com bocados da imagem da ilha (nível 2 da Ilha)
@@ -62,8 +64,12 @@ function Perguntas({ escalao, jogo, tipos }) {
   if (tipo === 'encontrar') return <JogoEncontrar key={chave} escalao={escalao} {...props} />
   // Ligar cada número à sua quantidade, na outra coluna (nível 4 da Ilha)
   if (tipo === 'ligar') return <JogoLigar key={chave} escalao={escalao} {...props} />
+  // Liga as colunas só com números e quantidades (sem contas)
+  if (tipo === 'ligarQuantidades') return <JogoLigar key={chave} escalao={escalao} contas="nenhuma" {...props} />
   // Juntar as peças: cada número (ou conta) encaixa na peça da sua quantidade (nível 4 da Ilha)
   if (tipo === 'juntar') return <JogoJuntar key={chave} escalao={escalao} {...props} />
+  // Os legos só com contas: cada conta encaixa na sua quantidade (no Fácil, sem contas: números)
+  if (tipo === 'juntarContas') return <JogoJuntar key={chave} escalao={escalao} contas="todas" {...props} />
   if (tipo === 'quantidades') return <JogoQuantidades key={chave} escalao={escalao} {...props} />
   if (escalao === '3-4') return <Jogo34 key={chave} {...props} />
   // 5–6 e 7–8: o mesmo jogo de contas (as regras de cada idade estão em contas.js)
@@ -97,10 +103,10 @@ function Matematica({ tipos = TIPOS, voltar = '/jogos', aoGanharEstrelas, semPec
 
   // A faixa etária que o jogo usa por dentro ('3-4', '5-6', '7-8'), do nível escolhido
   const escalao = useEscalao()
-  // O Cartão das contas e a Casinha dos números não existem no Fácil (3–4):
-  // aí fica só o resto (ex.: a balança)
+  // Os jogos que não existem nesta idade ficam de fora (ver IDADES_DE)
   const daIdade = tipos.filter((t) => !IDADES_DE[t] || IDADES_DE[t].includes(escalao))
-  const tiposDaIdade = daIdade.length > 0 ? daIdade : TIPOS
+  // Nenhum jogo desta idade (ex.: o nível só com o cartão, no Fácil): a balança
+  const tiposDaIdade = daIdade.length > 0 ? daIdade : tipos === TIPOS ? TIPOS : ['balanca']
   const [aJogar, setAJogar] = useState(false) // false = a mostrar as instruções
   // O jogo atual: perguntas, estrelas e fim (igual em todos os jogos)
   // Se as estrelas deste jogo completarem um nível do mundo, o aviso devolve

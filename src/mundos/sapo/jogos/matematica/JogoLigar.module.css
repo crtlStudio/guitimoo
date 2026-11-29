@@ -111,11 +111,18 @@
   stroke: #e5483f;
 }
 
-.mensagem {
+/* O balão do sapo: por cima das peças (nunca fica tapado por uma) e, se o
+   texto for comprido, em várias linhas (sem sair do ecrã). O seletor duplo
+   ganha ao estilo do próprio balão (que é numa linha só). */
+.mensagem.mensagem {
   position: absolute;
+  z-index: 50;
   right: 3%;
   bottom: 4%;
-  max-width: 22cqw;
+  max-width: 24cqw;
   white-space: normal;
+  line-height: 1.15;
+  font-size: max(0.72rem, 1.6cqw); /* mais pequeno do que nos outros jogos */
+  border-radius: 2.2cqw;
 }
 

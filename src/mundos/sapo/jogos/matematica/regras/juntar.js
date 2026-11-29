@@ -52,7 +52,8 @@ export function larguraDaPeca(quadrado) {
 }
 
 /**
- * Uma ronda do "Junta as peças". `antes`: como no criarLigacoes.
+ * Uma ronda do "Junta as peças". `antes` e `contas` ('nivel', 'nenhuma' ou
+ * 'todas'): como no criarLigacoes.
  * Devolve { pecas, pares, ligacoes }: cada peça é { id, par, tipo:
  * 'quantidade' | 'numero', quadrado, cor, largura, x, y } (x, y: o canto de
  * cima à esquerda do tijolo, sem os pinos, na mesa; cor: a do tijolo). O
@@ -61,8 +62,9 @@ export function larguraDaPeca(quadrado) {
  * livre em cima (assim há sempre lugar para pôr uma peça por cima de
  * qualquer outra); nenhuma começa logo encostada ao seu par.
  */
-export function criarJuntar(escalao, aleatorio = Math.random, antes = {}) {
-  const ronda = criarLigacoes(escalao, aleatorio, antes, PARES_DO_JUNTAR[escalao] ?? PARES_DO_JUNTAR['3-4'])
+export function criarJuntar(escalao, aleatorio = Math.random, antes = {}, { contas = 'nivel' } = {}) {
+  const pares = PARES_DO_JUNTAR[escalao] ?? PARES_DO_JUNTAR['3-4']
+  const ronda = criarLigacoes(escalao, aleatorio, antes, { pares, contas })
   const quadrados = [...ronda.esquerda, ...ronda.direita]
   const cores = baralhar(quadrados.map((_, i) => CORES_DOS_TIJOLOS[i % CORES_DOS_TIJOLOS.length]), aleatorio)
   const pecas = quadrados.map((quadrado, i) => {

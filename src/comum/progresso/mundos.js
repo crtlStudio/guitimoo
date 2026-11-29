@@ -3,7 +3,7 @@
 //
 // Cada nível junta as estrelas ganhas a jogá-lo (5 por cada resposta certa
 // à primeira e 15 no fim de cada jogo, como em toda a app):
-//   mascotes.sapo.estrelasDosNiveis = [100, 35, 0, 0, 0]
+//   mascotes.sapo.estrelasDosNiveis = [100, 35, 0, 0, 0, 0, 0, 0, 0, 0]
 //   (nível 1 completo, nível 2 com 35 estrelas, os outros ainda fechados)
 //
 // - Um nível está COMPLETO quando junta ESTRELAS_PARA_PASSAR (100).
@@ -15,18 +15,18 @@
 // ============================================================
 
 /** Quantos níveis tem o mundo de cada mascote. */
-export const NIVEIS_POR_MUNDO = 5
+export const NIVEIS_POR_MUNDO = 10
 
 /** Quantas estrelas é preciso juntar num nível para abrir o seguinte. */
 export const ESTRELAS_PARA_PASSAR = 100
 
-/** A lista de quem ainda não jogou: [0, 0, 0, 0, 0]. */
+/** A lista de quem ainda não jogou: 10 zeros. */
 export function estrelasVazias() {
   return Array(NIVEIS_POR_MUNDO).fill(0)
 }
 
 /**
- * Aproveita o que estava guardado e devolve sempre uma lista válida de 5
+ * Aproveita o que estava guardado e devolve sempre uma lista válida de 10
  * números inteiros ≥ 0. Sem lista (progresso de antes dos mundos): tudo a 0.
  */
 export function repararEstrelasDosNiveis(lista) {
@@ -38,13 +38,13 @@ export function repararEstrelasDosNiveis(lista) {
   })
 }
 
-/** As estrelas de cada um dos 5 níveis de uma mascote, no perfil que está a jogar. */
+/** As estrelas de cada um dos 10 níveis de uma mascote, no perfil que está a jogar. */
 export function estrelasDosNiveis(progresso, mascoteId) {
   const mascote = progresso.perfis[progresso.perfilAtivo].mascotes[mascoteId]
   return repararEstrelasDosNiveis(mascote?.estrelasDosNiveis)
 }
 
-/** Se o nível (1 a 5) já juntou as estrelas para passar. */
+/** Se o nível (1 a 10) já juntou as estrelas para passar. */
 export function nivelEstaCompleto(estrelas, numero) {
   return (estrelas[numero - 1] ?? 0) >= ESTRELAS_PARA_PASSAR
 }
@@ -56,7 +56,7 @@ export function nivelEstaCompleto(estrelas, numero) {
  */
 const TESTAR_TUDO_ABERTO = true
 
-/** Se o nível (1 a 5) está aberto: é o 1.º, ou o anterior está completo. */
+/** Se o nível (1 a 10) está aberto: é o 1.º, ou o anterior está completo. */
 export function nivelEstaAberto(estrelas, numero) {
   if (numero < 1 || numero > NIVEIS_POR_MUNDO) return false
   if (TESTAR_TUDO_ABERTO && import.meta.env?.MODE !== 'test') return true
@@ -75,7 +75,7 @@ export function nivelAtual(estrelas) {
 }
 
 /**
- * Apaga as estrelas do nível `numero` (1 a 5) do mundo de uma mascote, e as
+ * Apaga as estrelas do nível `numero` (1 a 10) do mundo de uma mascote, e as
  * dos níveis a seguir: esses só abriram por causa deste (se ficassem, havia
  * níveis completos depois de um fechado). Os níveis de antes ficam como
  * estão. Ex.: apagar o 2 em [100, 100, 40, 0, 0] → [100, 0, 0, 0, 0].

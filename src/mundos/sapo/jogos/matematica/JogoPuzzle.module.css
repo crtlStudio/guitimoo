@@ -144,9 +144,10 @@
   gap: 1.6cqw;
 }
 
+/* O balão do sapo: em baixo à direita (à esquerda tapava o cavalete) */
 .mensagem {
   position: absolute;
-  left: 5cqw;
+  right: 3%;
   bottom: 3%;
   max-width: 34cqw;
   white-space: normal;

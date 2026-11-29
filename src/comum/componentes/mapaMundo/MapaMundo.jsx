@@ -122,8 +122,10 @@ function MapaMundo({ mundo }) {
 
   const pedraAtual = useRef(pedraInicial)
   // Na pedra do início, o sapo está de frente para a criança (se o mundo tiver
-  // essa imagem); ao partir para os níveis, vira-se de costas
-  const [deFrente, setDeFrente] = useState(pedraInicial === 0 && Boolean(mundo.mascoteFrente))
+  // essa imagem); ao partir para os níveis, vira-se de costas. Nas pedras com
+  // `deFrente` (ex.: o nível 10, em frente à casa) também fica de frente.
+  const ficaDeFrente = (i) => Boolean(mundo.mascoteFrente) && (i === 0 || Boolean(pedras[i]?.deFrente))
+  const [deFrente, setDeFrente] = useState(ficaDeFrente(pedraInicial))
   const estaDeFrente = useRef(deFrente)
   const animacoes = useRef([]) // as que estão a correr (para as parar)
   const vez = useRef(0) // muda quando se salta a entrada ou se sai do ecrã: as sequências antigas param
@@ -234,9 +236,20 @@ function MapaMundo({ mundo }) {
     await correr(achatarX, 1, { duration: VIRAR / 2, ease: 'easeOut' })
   }
 
+  /** O sapo, de costas, vira-se de frente (ao chegar a uma pedra com `deFrente`). */
+  async function virarDeFrente(continua) {
+    if (estaDeFrente.current || !mundo.mascoteFrente) return
+    await correr(achatarX, 0, { duration: VIRAR / 2, ease: 'easeIn' })
+    if (!continua()) return
+    estaDeFrente.current = true
+    setDeFrente(true)
+    await correr(achatarX, 1, { duration: VIRAR / 2, ease: 'easeOut' })
+  }
+
   /**
    * O sapo salta de pedra em pedra até à pedra `destino`. Se estiver de
-   * frente (na pedra do início), primeiro vira-se de costas.
+   * frente (na pedra do início), primeiro vira-se de costas; se a pedra de
+   * destino tiver `deFrente`, vira-se de frente quando lá chega.
    * `grande`: um salto mais lento e mais alto (o do "Jogar").
    */
   async function saltarAte(destino, continua, grande = false) {
@@ -257,6 +270,7 @@ function MapaMundo({ mundo }) {
       await achatar(grande ? SQUASH : 0.18)
       if (!continua()) return
     }
+    if (pedras[destino]?.deFrente) await virarDeFrente(continua)
   }
 
   /** Tocar na etiqueta (ou na pedra) de um nível. */
@@ -426,7 +440,7 @@ function MapaMundo({ mundo }) {
                     nivel={nivel}
                     aberto={aberto}
                     className={styles.marcador}
-                    style={{ left: `${nivel.marcador.x}%`, top: `${nivel.marcador.y}%` }}
+                    style={{ left: `${nivel.marcador.x}%`, top: `${nivel.marcador.y}%`, ...ladoDoMarcador(nivel) }}
                     onClick={tocar}
                     tabIndex={-1}
                     aria-hidden="true"
@@ -451,7 +465,8 @@ function MapaMundo({ mundo }) {
         {/* A lista das etiquetas, alinhada à direita: o nível 5 em cima e o 1 em
             baixo; por baixo delas, as estrelas do nível (na mesma coluna, para
             nunca ficarem por cima das etiquetas, seja qual for o ecrã) */}
-        <div className={styles.lista}>
+        {/* Com muitos níveis (ex.: os 10 da Ilha do Sapo), a lista fica mais apertada */}
+        <div className={`${styles.lista} ${mundo.niveis.length > 6 ? styles.listaComprida : ''}`}>
           {!etiquetasCompletas &&
             [...mundo.niveis].reverse().map((nivel, k) => {
               const i = mundo.niveis.length - 1 - k
@@ -527,6 +542,19 @@ function MapaMundo({ mundo }) {
       </div>
     </EcraEscolha>
   )
+}
+
+/**
+ * De que lado da pedra fica a bolinha do número (para, no telemóvel, se
+ * afastar um pouco mais dela): --afastar-x -1 = à esquerda, 1 = à direita;
+ * --afastar-y -1 = por cima (ex.: a do 10, em cima da casa).
+ */
+function ladoDoMarcador(nivel) {
+  const emCima = nivel.marcador.y < nivel.y - 5
+  return {
+    '--afastar-x': emCima ? 0 : nivel.marcador.x < nivel.x ? -1 : 1,
+    '--afastar-y': emCima ? -1 : 0,
+  }
 }
 
 /**

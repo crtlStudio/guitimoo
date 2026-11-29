@@ -79,12 +79,14 @@ const estiloDaPeca = (puzzle, peca, escala = 1) => estiloDaPecaNaImagem(puzzle, 
  * Props: escalao, aoAcertar(), aoErrar(), aoProxima() (como nos outros jogos)
  */
 function JogoPuzzle({ escalao, aoAcertar, aoErrar, aoProxima }) {
-  const [puzzle] = useState(() => {
-    const novo = criarPuzzle(escalao, Math.random, antes)
-    // Lembra a imagem e a zona (a seguinte é sempre de outra imagem: ver escolherZona)
-    antes = { imagens: [...antes.imagens, novo.zona.imagem].slice(-5), zona: novo.zona.nome }
-    return novo
-  })
+  const [puzzle] = useState(() => criarPuzzle(escalao, Math.random, antes))
+  // Lembra a imagem e a zona do puzzle que APARECEU (a seguinte é sempre de
+  // outra imagem: ver escolherZona). Num efeito, e não ao criar: em
+  // desenvolvimento o React cria o estado duas vezes, mas só um aparece.
+  useEffect(() => {
+    if (antes.zona === puzzle.zona.nome) return // já lembrado (o efeito corre 2 vezes em desenvolvimento)
+    antes = { imagens: [...antes.imagens, puzzle.zona.imagem].slice(-5), zona: puzzle.zona.nome }
+  }, [puzzle])
   const [postas, setPostas] = useState([]) // os ids das peças já no sítio
   const [abana, setAbana] = useState(null) // { id, vez }: a peça errada que abana
   const [mensagem, setMensagem] = useState(null) // { tipo, vez }

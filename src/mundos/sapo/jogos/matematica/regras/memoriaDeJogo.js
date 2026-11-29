@@ -9,7 +9,7 @@
 // Matemática (contasDoJogo.js), para não se repetirem entre mini-jogos.
 // ============================================================
 import { Preferences } from '@capacitor/preferences'
-import { contasUsadas, marcarComoUsada } from './contasDoJogo'
+import { contasUsadas, marcarComoUsada, sortearSemRepetirResposta } from './contasDoJogo'
 
 /** O progresso de quem nunca jogou. */
 export const PROGRESSO_INICIAL = { nivel: 0, certasSeguidas: 0, historico: [] }
@@ -62,7 +62,10 @@ export function criarMemoria({ chave, niveis, historico: tamanho, sortearConta, 
      * neste jogo de Matemática) e guarda o histórico. Devolve { conta, progresso }.
      */
     proximaConta(escalao, progresso, aleatorio = Math.random) {
-      const sorteio = sortearConta(escalao, progresso.nivel, progresso.historico, aleatorio, contasUsadas())
+      // (a regra de ouro: nem a conta nem o resultado são os da conta anterior)
+      const sorteio = sortearSemRepetirResposta(() =>
+        sortearConta(escalao, progresso.nivel, progresso.historico, aleatorio, contasUsadas()),
+      )
       // (uma conta pode ter várias assinaturas: ex.: a casinha dupla tem duas contas)
       ;[assinatura(sorteio.conta)].flat().forEach(marcarComoUsada)
       return { conta: sorteio.conta, progresso: guardar(escalao, { ...progresso, historico: sorteio.historico }) }

@@ -18,7 +18,7 @@
 //   chave:     identificador da conta (para não a repetir), ex.: '10+7=17:segundo'
 // ============================================================
 import { opcoesDeResposta } from './contas'
-import { assinaturaDoCartao } from './contasDoJogo'
+import { assinaturaDoCartao, diferencaBoa } from './contasDoJogo'
 
 /** Quantos números aparecem para escolher. */
 export const OPCOES = 4
@@ -36,9 +36,14 @@ export const SOBE_COM = 3
  * - minimo, maximo: entre que números fica o maior número da conta (o
  *   resultado numa soma, o 1.º número numa subtração). O mínimo tira as
  *   contas fáceis demais (essas são da balança).
- * No Fácil (3–4 anos) não há Cartão das contas: só a balança (ver Matematica.jsx).
+ * - menor (opcional): o número mais pequeno que pode aparecer (por omissão 2)
  */
 export const NIVEIS = {
+  // O Fácil: contas muito fáceis, só de mais, até 5 (com o "?" no resultado)
+  '3-4': [
+    { sinais: ['+'], vazios: ['resultado'], minimo: 2, maximo: 4, menor: 1 },
+    { sinais: ['+'], vazios: ['resultado'], minimo: 3, maximo: 5, menor: 1 },
+  ],
   // A balança do Médio faz somas até 10 com o "?" no resultado
   '5-6': [
     { sinais: ['+'], vazios: ['resultado', 'segundo'], minimo: 6, maximo: 12 },
@@ -53,7 +58,7 @@ export const NIVEIS = {
   ],
 }
 
-/** As idades em que há Cartão das contas ('5-6' e '7-8'). */
+/** As idades em que há Cartão das contas (todas). */
 export const IDADES_DO_CARTAO = Object.keys(NIVEIS)
 
 /** As regras do nível (se o nível for inválido, usa o mais próximo). */
@@ -71,18 +76,20 @@ export function criarConta(a, sinal, b, vazio) {
 
 /**
  * TODAS as contas possíveis num nível. Todos os números são pelo menos 2
- * (nunca "+ 1" nem "− 1": são fáceis demais para o cartão).
+ * (nunca "+ 1" nem "− 1": são fáceis demais para o cartão; no Fácil, o
+ * `menor` do nível deixa o 1), e os dois
+ * números nunca têm mais de 10 de diferença (ver diferencaBoa).
  * O maior número da conta (o resultado numa soma, o 1.º número numa
  * subtração) fica entre o mínimo e o máximo do nível.
  */
 export function contasPossiveis(escalao, nivel) {
-  const { sinais, vazios, minimo, maximo } = regrasDoNivel(escalao, nivel)
+  const { sinais, vazios, minimo, maximo, menor = 2 } = regrasDoNivel(escalao, nivel)
   const pares = []
   if (sinais.includes('+')) {
-    for (let total = minimo; total <= maximo; total++) for (let a = 2; total - a >= 2; a++) pares.push([a, '+', total - a])
+    for (let total = minimo; total <= maximo; total++) for (let a = menor; total - a >= menor; a++) if (diferencaBoa(a, total - a)) pares.push([a, '+', total - a])
   }
   if (sinais.includes('−')) {
-    for (let a = minimo; a <= maximo; a++) for (let b = 2; a - b >= 2; b++) pares.push([a, '−', b])
+    for (let a = minimo; a <= maximo; a++) for (let b = menor; a - b >= menor; b++) if (diferencaBoa(a, b)) pares.push([a, '−', b])
   }
   return pares.flatMap(([a, sinal, b]) => vazios.map((vazio) => criarConta(a, sinal, b, vazio)))
 }

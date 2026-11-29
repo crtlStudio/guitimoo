@@ -646,6 +646,10 @@ const DEMOS = {
   encontrar: DemoEncontrar,
   ligar: DemoLigar,
   juntar: DemoJuntar,
+  // As variantes (níveis da Ilha) mostram o mesmo que o jogo de que vêm
+  sequenciasIcones: DemoSequencias,
+  ligarQuantidades: DemoLigar,
+  juntarContas: DemoJuntar,
   cartao: DemoCartao,
   casinha: DemoCasinha,
 }

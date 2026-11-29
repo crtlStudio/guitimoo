@@ -17,7 +17,7 @@ const ESPERA_DEPOIS_DE_ACERTAR = 2400
  * baixo, 4 números. A criança toca no número certo: ele voa para o espaço
  * vazio e há festa. Se errar, o número abana e pode tentar outra vez.
  * A dificuldade sobe e desce sozinha (ver regras/cartao.js). No Fácil (3–4)
- * não há este jogo: a Matematica.jsx não o põe.
+ * as contas são muito fáceis: só de mais, até 5.
  * Uma conta só: no fim chama aoProxima().
  *
  * Props: escalao, aoAcertar(), aoErrar(), aoProxima() (como nos outros jogos)

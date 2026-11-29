@@ -198,3 +198,56 @@
   border-color: #e0a100;
   box-shadow: 0 0.12em 0 #e0a100;
 }
+
+/* ---------- No telemóvel (ecrã baixo): tudo mais pequeno, para caber ---------- */
+@media (max-height: 500px) {
+  .caixa {
+    gap: 4px;
+  }
+
+  .titulo {
+    font-size: 1.05rem;
+  }
+
+  .frase {
+    font-size: 0.85rem;
+  }
+
+  .mascotes {
+    gap: 0.3em;
+    margin: 0 0 0.2em;
+  }
+
+  .mascote {
+    min-height: 30px;
+    padding: 0.15em 0.6em;
+    font-size: 0.75rem;
+  }
+
+  /* Os níveis: numa fila só (os 10 cabem) */
+  .niveis {
+    gap: 0.3em;
+    margin: 0 0 0.3em;
+  }
+
+  .nivel {
+    min-width: 2.7em;
+    min-height: 34px;
+    padding: 0.2em 0.3em;
+    font-size: 0.72rem;
+    border-radius: 0.6em;
+  }
+
+  .nivelNumero {
+    width: 1.6em;
+    height: 1.6em;
+  }
+
+  .cancelar,
+  .continuar,
+  .apagar {
+    min-height: 36px;
+    padding: 0.25em 1.1em;
+    font-size: 0.9rem;
+  }
+}

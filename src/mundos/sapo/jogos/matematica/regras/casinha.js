@@ -7,7 +7,7 @@
 //          ( 5 )  +  ( __ )      5 + __ = 10
 //
 // Um dos três círculos está vazio e a criança toca no número certo, entre 4.
-// Só no Médio e no Difícil (no Fácil não há: ver Matematica.jsx).
+// Em todas as idades (no Fácil, muito fáceis: de 2 a 5).
 //
 // Só funções puras (sem ecrã), fáceis de testar. Cada conta é um objeto:
 //   todo, esquerda, direita:  os três números (esquerda + direita = todo)
@@ -27,7 +27,7 @@
 //   meio (meio + c = topo); respostas: [meio, topo] (por esta ordem)
 // ============================================================
 import { ajustarNivelNaLista, opcoesDaResposta } from './cartao'
-import { assinatura } from './contasDoJogo'
+import { assinatura, diferencaBoa } from './contasDoJogo'
 
 /** Quantas contas recentes não podem voltar a sair. */
 export const HISTORICO = 8
@@ -41,6 +41,11 @@ export const HISTORICO = 8
  *   subtração (primeiro) e o maior número em cima (topo)
  */
 export const NIVEIS = {
+  // O Fácil: casinhas muito fáceis, de 2 a 5 (primeiro só falta a parte da direita)
+  '3-4': [
+    { todos: intervalo(2, 5), passo: 1, vazios: ['direita'] },
+    { todos: intervalo(2, 5), passo: 1, vazios: ['esquerda', 'direita'] },
+  ],
   '5-6': [
     { todos: intervalo(5, 10), passo: 1, vazios: ['esquerda', 'direita'] },
     { todos: intervalo(5, 10), passo: 1, vazios: ['esquerda', 'direita', 'todo'] },
@@ -60,7 +65,7 @@ function intervalo(de, ate) {
   return Array.from({ length: ate - de + 1 }, (_, i) => de + i)
 }
 
-/** As idades em que há Casinha dos números ('5-6' e '7-8'). */
+/** As idades em que há Casinha dos números (todas). */
 export const IDADES_DA_CASINHA = Object.keys(NIVEIS)
 
 /** As regras do nível (se o nível for inválido, usa o mais próximo). */
@@ -76,12 +81,13 @@ export function criarConta(esquerda, direita, vazio) {
   return { todo, esquerda, direita, vazio, resposta, chave: `${todo}=${esquerda}+${direita}:${vazio}` }
 }
 
-/** TODAS as contas possíveis num nível. As partes são sempre pelo menos 1. */
+/** TODAS as contas possíveis num nível. As partes são sempre pelo menos 1, e nunca têm mais de 10 de diferença. */
 export function contasPossiveis(escalao, nivel) {
   const { todos, passo, vazios } = regrasDoNivel(escalao, nivel)
   const contas = []
   for (const todo of todos) {
     for (let esquerda = passo; todo - esquerda >= passo; esquerda += passo) {
+      if (!diferencaBoa(esquerda, todo - esquerda)) continue
       for (const vazio of vazios) contas.push(criarConta(esquerda, todo - esquerda, vazio))
     }
   }
@@ -101,14 +107,15 @@ export function criarDupla(a, b, c) {
   return { tipo: 'dupla', a, b, meio, c, topo, respostas: [meio, topo], chave: `dupla:${a}-${b}+${c}` }
 }
 
-/** TODAS as casinhas duplas de um nível (nenhuma no Médio). Os números são pelo menos 2. */
+/** TODAS as casinhas duplas de um nível (nenhuma no Médio). Os números são pelo menos 2, e em cada conta nunca têm mais de 10 de diferença. */
 export function duplasPossiveis(escalao, nivel) {
   const { dupla } = regrasDoNivel(escalao, nivel)
   if (!dupla) return []
   const duplas = []
   for (let a = 6; a <= dupla.primeiro; a++) {
     for (let b = 2; a - b >= 2; b++) {
-      for (let c = 2; a - b + c <= dupla.topo; c++) duplas.push(criarDupla(a, b, c))
+      if (!diferencaBoa(a, b)) continue
+      for (let c = 2; a - b + c <= dupla.topo; c++) if (diferencaBoa(a - b, c)) duplas.push(criarDupla(a, b, c))
     }
   }
   return duplas

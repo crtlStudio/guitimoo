@@ -51,10 +51,10 @@ function estaPorCima(ponto, elemento) {
  * - aoAcertar(), aoErrar(): avisam a página (sons e estrelas)
  * - aoProxima(): passar à pergunta seguinte (a página sorteia o jogo)
  */
-function JogoLogica({ escalao, sequencias = false, aoAcertar, aoErrar, aoProxima }) {
+function JogoLogica({ escalao, sequencias = false, soDesenhos = false, aoAcertar, aoErrar, aoProxima }) {
   const [pergunta] = useState(() =>
     sequencias
-      ? memoriaDasSequencias.sortear(() => criarSequencia(escalao), (p) => `${p.tema}-${p.padrao}`)
+      ? memoriaDasSequencias.sortear(() => criarSequencia(escalao, Math.random, soDesenhos), (p) => p.tema)
       : memoriaDaLogica.sortear(() => criarPergunta(escalao), (p) => `${p.padrao}-${p.fila.join()}`),
   )
   const [erradas, setErradas] = useState([]) // cores já tentadas que não servem em nenhum "?"

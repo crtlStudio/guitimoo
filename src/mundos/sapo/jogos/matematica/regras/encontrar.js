@@ -33,9 +33,9 @@ export const AREA = { largura: 70, altura: (70 * 9) / 16 }
  *   não estão na lista para encontrar)
  */
 export const NIVEIS_ENCONTRAR = {
-  '3-4': { colunas: 4, linhas: 3, corte: 4, quantos: 1, numeros: [1, 5], tamanho: 1.9, cruzamentos: true, visivel: 0.95, enganos: 6, falsos: 3 },
-  '5-6': { colunas: 5, linhas: 3, corte: 3.6, quantos: 2, numeros: [1, 9], tamanho: 2, cruzamentos: false, visivel: 0.85, enganos: 8, falsos: 5 },
-  '7-8': { colunas: 6, linhas: 4, corte: 3.2, quantos: 3, numeros: [2, 20], tamanho: 2.1, cruzamentos: false, visivel: 0.75, enganos: 10, falsos: 8 },
+  '3-4': { colunas: 3, linhas: 2, corte: 4, quantos: 1, numeros: [1, 5], tamanho: 1.9, cruzamentos: true, visivel: 0.95, enganos: 10, falsos: 3 },
+  '5-6': { colunas: 4, linhas: 3, corte: 3.6, quantos: 2, numeros: [1, 9], tamanho: 2, cruzamentos: true, visivel: 0.85, enganos: 13, falsos: 5 },
+  '7-8': { colunas: 5, linhas: 3, corte: 3.2, quantos: 3, numeros: [2, 20], tamanho: 2.1, cruzamentos: true, visivel: 0.75, enganos: 16, falsos: 8 },
 }
 
 /** As cores dos números escondidos (cada um de uma cor, para confundir). */

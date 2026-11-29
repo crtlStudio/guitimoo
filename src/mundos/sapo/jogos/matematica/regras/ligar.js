@@ -67,7 +67,11 @@ function escolherNumeros(quantos, [min, max], aleatorio, antes = []) {
  * Uma ronda do "Liga as colunas".
  * `antes` (opcional): { numeros, desenhos } da vez anterior, para a ronda
  * nova ter outros números e outros desenhos.
- * `pares` (opcional): quantos pares, em vez dos do nível (ex.: o Junta as peças).
+ * `opcoes` (opcional):
+ * - pares: quantos pares, em vez dos do nível (ex.: o Junta as peças)
+ * - contas: 'nivel' (as do nível, por omissão), 'nenhuma' (só números e
+ *   quantidades) ou 'todas' (todos os números são contas; no Fácil, que não
+ *   tem contas, ficam números)
  *
  * Devolve { esquerda, direita, pares }: cada coluna é uma lista de
  * quadrados { par, numero, mostra: 'numero' | 'conta' | 'desenhos' | 'cubos',
@@ -76,9 +80,14 @@ function escolherNumeros(quantos, [min, max], aleatorio, antes = []) {
  * quantidade (a de uma conta é sempre em desenhos). Em cada coluna há números e
  * quantidades misturados, e nenhum par fica mesmo à frente do seu.
  */
-export function criarLigacoes(escalao, aleatorio = Math.random, antes = {}, pares = null) {
+export function criarLigacoes(escalao, aleatorio = Math.random, antes = {}, { pares = null, contas = 'nivel' } = {}) {
   const nivel = { ...(NIVEIS_LIGAR[escalao] ?? NIVEIS_LIGAR['3-4']), ...(pares ? { pares } : {}) }
-  const numeros = escolherNumeros(nivel.pares, nivel.numeros, aleatorio, antes.numeros)
+  const soContas = contas === 'todas' && nivel.contas[1] > 0
+  // Só contas: os números começam no 2 (o 1 não se faz com uma conta de mais),
+  // e há números que cheguem para a ronda seguinte não repetir nenhum
+  const primeiro = Math.max(2, nivel.numeros[0])
+  const intervalo = soContas ? [primeiro, Math.max(nivel.numeros[1], primeiro + 2 * nivel.pares - 1)] : nivel.numeros
+  const numeros = escolherNumeros(nivel.pares, intervalo, aleatorio, antes.numeros)
 
   // Os desenhos: cada par com um diferente, primeiro os que não saíram antes
   const desenhosNovos = baralhar(ICONES.filter((d) => !(antes.desenhos ?? []).includes(d)), aleatorio)
@@ -86,7 +95,7 @@ export function criarLigacoes(escalao, aleatorio = Math.random, antes = {}, pare
   const coresDosNumeros = baralhar(CORES_DOS_NUMEROS, aleatorio)
 
   // Que pares mostram uma conta (só números de 2 para cima: 1 não se faz com uma conta de mais)
-  const [minimo, maximo] = nivel.contas
+  const [minimo, maximo] = contas === 'nenhuma' ? [0, 0] : soContas ? [nivel.pares, nivel.pares] : nivel.contas
   const quantasContas = minimo + Math.floor(aleatorio() * (maximo - minimo + 1))
   const comConta = new Set(
     baralhar(numeros.map((n, par) => (n >= 2 ? par : null)).filter((par) => par !== null), aleatorio).slice(0, quantasContas),
