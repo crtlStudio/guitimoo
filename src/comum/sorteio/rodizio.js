@@ -15,6 +15,12 @@ export const MAXIMO_SEGUIDAS = 1
  */
 let ultimoSorteado = null
 
+/** Os jogos que ainda não saíram nesta volta (só depois de saírem todos é que começa outra). */
+export function porSair(anteriores, tipos) {
+  const destaVolta = anteriores.slice(anteriores.length - (anteriores.length % tipos.length))
+  return tipos.filter((t) => !destaVolta.includes(t))
+}
+
 /**
  * Sorteia o jogo da pergunta seguinte. `anteriores` são os que já saíram,
  * do mais antigo para o mais recente (ex.: ['balanca', 'logica']).

@@ -61,12 +61,12 @@ function SeletorVolume({ tipo, nome, icone }) {
  * ao leão 🦁 (alto):
  *   Música  → a música de fundo e a de cada página
  *   Efeitos → os sons dos jogos (certo, erro, estrela, festa, toque, Memória...)
- * Em baixo, pequenino, "Apagar o progresso" (só para adultos: ver ApagarProgresso).
+ * Em baixo, pequenino, "Só para adultos": abrir os níveis e apagar o progresso (ver ApagarProgresso).
  */
 function Definicoes() {
   const navegar = useNavigate()
   const [aberta, setAberta] = useState(false)
-  // null = os volumes; um número = a pedir esse número para apagar o progresso
+  // null = os volumes; um número = a pedir esse número para entrar na parte dos adultos
   const [numeroApagar, setNumeroApagar] = useState(null)
 
   function fechar() {
@@ -128,7 +128,7 @@ function Definicoes() {
               exit={{ scale: 0.7, opacity: 0, transition: { duration: 0.15 } }}
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
             >
-              <h2 id="definicoes-titulo" className={styles.titulo}>
+              <h2 id="definicoes-titulo" className={`${styles.titulo} ${numeroApagar !== null ? styles.tituloPequeno : ''}`}>
                 Definições
               </h2>
 
@@ -146,7 +146,7 @@ function Definicoes() {
 
                   {/* Discreto, de propósito: é para os adultos */}
                   <button type="button" className={styles.apagar} onClick={pedirParaApagar}>
-                    🗑️ Apagar o progresso
+                    🔒 Só para adultos
                   </button>
                 </>
               ) : (

@@ -1,0 +1,19 @@
+[
+  { "masculino": "GATO", "feminino": "GATA", "erro": "GATOA" },
+  { "masculino": "CÃO", "feminino": "CADELA", "erro": "CÃOA" },
+  { "masculino": "LEÃO", "feminino": "LEOA", "erro": "LEÃA" },
+  { "masculino": "TIGRE", "feminino": "TIGRESA", "erro": "TIGROA" },
+  { "masculino": "ELEFANTE", "feminino": "ELEFANTA", "erro": "ELEFANTOA" },
+  { "masculino": "LOBO", "feminino": "LOBA", "erro": "LOBOA" },
+  { "masculino": "URSO", "feminino": "URSA", "erro": "URSOA" },
+  { "masculino": "MACACO", "feminino": "MACACA", "erro": "MACACOA" },
+  { "masculino": "COELHO", "feminino": "COELHA", "erro": "COELHOA" },
+  { "masculino": "PATO", "feminino": "PATA", "erro": "PATOA" },
+  { "masculino": "SAPO", "feminino": "SAPA", "erro": "SAPOA" },
+  { "masculino": "PINTAINHO", "feminino": "PINTAINHA", "erro": "PINTAINHOA" },
+  { "masculino": "GALO", "feminino": "GALINHA", "erro": "GALOA" },
+  { "masculino": "BOI", "feminino": "VACA", "erro": "BOIOA", "imagem": "VACA" },
+  { "masculino": "CARNEIRO", "feminino": "OVELHA", "erro": "CARNEIRA", "imagem": "OVELHA" },
+  { "masculino": "CAVALO", "feminino": "ÉGUA", "erro": "CAVALOA" },
+  { "masculino": "ZANGÃO", "feminino": "ABELHA", "erro": "ZANGOA", "imagem": "ABELHA" }
+]

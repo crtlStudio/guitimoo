@@ -2,7 +2,7 @@ import { motion } from 'motion/react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ESTRELAS_POR_CERTA, ESTRELAS_POR_JOGO } from '../estrelas'
-import { estrelasDosNiveis, nivelEstaCompleto } from '../progresso/mundos'
+import { estrelasDosNiveis, niveisSaltados, nivelEstaCompleto, nivelSeguinte } from '../progresso/mundos'
 import { useProgresso } from './useProgresso'
 import BotaoConstrucao from './BotaoConstrucao'
 import Festa from './Festa'
@@ -42,12 +42,13 @@ function FimDeJogo({ placar, premio, aoJogarOutraVez, voltar = '/jogos', semPeca
   // abrir, ou o seguinte ao nível que se jogou, se esse já estava completo.
   // Aparece um botão para ir direto para ele (na cor da sua pedra), a pulsar.
   const mapa = nivelDoMundo?.mapa
+  const saltados = mapa && progresso ? niveisSaltados(progresso, mapa.id) : []
   const numeroSeguinte = passouDeNivel
     ? passouDeNivel.ultimo
       ? null
-      : passouDeNivel.numero + 1
+      : nivelSeguinte(passouDeNivel.numero, saltados)
     : mapa && progresso && nivelEstaCompleto(estrelasDosNiveis(progresso, mapa.id), nivelDoMundo.numero)
-      ? nivelDoMundo.numero + 1
+      ? nivelSeguinte(nivelDoMundo.numero, saltados)
       : null
   const seguinte = mapa?.niveis.find((n) => n.numero === numeroSeguinte) ?? null
   // Quantos projetos acabados já foram festejados (a festa grande aparece uma vez por cada)
@@ -117,7 +118,7 @@ function FimDeJogo({ placar, premio, aoJogarOutraVez, voltar = '/jogos', semPeca
         </ul>
 
         {/* Passou de nível no mundo (ex.: as 100 estrelas do nível da Ilha) */}
-        {passouDeNivel && <PassouDeNivel numero={passouDeNivel.numero} ultimo={passouDeNivel.ultimo} />}
+        {passouDeNivel && <PassouDeNivel seguinte={numeroSeguinte} ultimo={passouDeNivel.ultimo} />}
 
         {/* Ainda não passou: quanto falta para o nível seguinte, com a mascote a saltar */}
         {!passouDeNivel && nivelDoMundo && <FaltaParaNivel mapa={nivelDoMundo.mapa} numero={nivelDoMundo.numero} />}

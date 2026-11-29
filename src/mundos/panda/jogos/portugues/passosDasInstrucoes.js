@@ -34,6 +34,179 @@ export const PASSOS_LETRA = [
   { ms: 2200, dedo: null, certo: true },
 ]
 
+// ---------- O puzzle da palavra ----------
+
+/** GA_O: o dedo afasta a peça S, descobre o T que está por baixo e leva-o ao lugar. */
+export const FALHAS = {
+  palavra: 'GATO',
+  emoji: '🐱',
+  falta: 2,
+  xDosLugares: [29, 42, 55, 68],
+  yDosLugares: 27,
+  T: [47, 51],
+  S: [50, 49],
+  sLonge: [79, 51],
+  outras: [{ letra: 'M', x: 20, y: 51 }],
+}
+
+/** `afastada`: o S já saiu de cima do T; `posta`: o T já está na palavra; `pegou`: a peça na mão. */
+export const PASSOS_FALHAS = [
+  { ms: 900, dedo: null, afastada: false, posta: false, certo: false, pegou: null },
+  { ms: 800, dedo: FALHAS.S },
+  { ms: 400, toca: 1, pegou: 'S' },
+  { ms: 900, dedo: FALHAS.sLonge, afastada: true },
+  { ms: 300, pegou: null },
+  { ms: 800, dedo: FALHAS.T },
+  { ms: 400, toca: 1, pegou: 'T' },
+  { ms: 900, dedo: [FALHAS.xDosLugares[FALHAS.falta], FALHAS.yDosLugares], posta: true },
+  { ms: 300, pegou: null },
+  { ms: 2200, dedo: null, certo: true },
+]
+
+// ---------- Conta as sílabas ----------
+
+/** GA-TO: o dedo toca no 2. */
+export const SILABAS = { silabas: ['GA', 'TO'], opcoes: [1, 2, 3], x: [32, 50, 68], y: 53 }
+
+export const PASSOS_SILABAS = [
+  { ms: 1400, dedo: null, certo: false },
+  { ms: 900, dedo: [SILABAS.x[1], SILABAS.y + 3] },
+  { ms: 600, toca: 1, certo: true },
+  { ms: 2200, dedo: null },
+]
+
+/** O 2.º desafio (Difícil): o dedo leva cada letra de GATO para a caixa da sua sílaba. */
+export const FORMAR = {
+  letras: ['G', 'A', 'T', 'O'],
+  xDasLetras: [32, 44, 56, 68],
+  yDasLetras: 23.5,
+  xNasCaixas: [24, 36, 64, 76],
+  xDasCaixas: [30, 70],
+  yDasCaixas: 52,
+}
+
+/** `postas`: quantas letras já estão nas caixas; `pegou`: a que o dedo leva (ou null). */
+export const PASSOS_FORMAR = [
+  { ms: 1000, dedo: null, postas: 0, pegou: null, certo: false },
+  ...FORMAR.letras.flatMap((_, i) => [
+    { ms: 700, dedo: [FORMAR.xDasLetras[i], FORMAR.yDasLetras] },
+    { ms: 300, toca: 1, pegou: i },
+    { ms: 800, dedo: [FORMAR.xNasCaixas[i], FORMAR.yDasCaixas], postas: i + 1 },
+    { ms: 250, pegou: null },
+  ]),
+  { ms: 2200, dedo: null, certo: true },
+]
+
+// ---------- Completa a frase ----------
+
+/** A vaca dá ____: o dedo toca em "leite". */
+export const FRASE = { antes: 'A vaca dá', falta: 'leite', opcoes: ['sumo', 'leite', 'gelado'], x: [20, 49, 79], y: 49 }
+
+export const PASSOS_FRASE = [
+  { ms: 1400, dedo: null, posta: false, certo: false },
+  { ms: 900, dedo: [FRASE.x[1], FRASE.y + 2] },
+  { ms: 900, toca: 1, posta: true },
+  { ms: 2200, dedo: null, certo: true },
+]
+
+// ---------- Ordena a frase ----------
+
+/** O gato dorme.: o dedo toca nas placas pela ordem; cada uma vai para o seu espaço. */
+export const ORDEM = {
+  palavras: ['O', 'gato', 'dorme.'],
+  xDosEspacos: [22, 50, 78],
+  yDosEspacos: 27,
+  xDasPlacas: [50, 78, 22],
+  yDasPlacas: 51,
+}
+
+/** `postas`: quantas placas já estão na caixa. */
+export const PASSOS_ORDEM = [
+  { ms: 1200, dedo: null, postas: 0, certo: false },
+  ...ORDEM.palavras.flatMap((_, i) => [
+    { ms: 800, dedo: [ORDEM.xDasPlacas[i], ORDEM.yDasPlacas + 2] },
+    { ms: 900, toca: 1, postas: i + 1 },
+  ]),
+  { ms: 2200, dedo: null, certo: true },
+]
+
+// ---------- Plural ou singular ----------
+
+/** 1 MORANGO → 2 ____: o dedo toca em MORANGOS. */
+export const PLURAL = {
+  dado: 'MORANGO',
+  certa: 'MORANGOS',
+  opcoes: ['MORANGO', 'MORANGOS', 'MORANGOES'],
+  x: [18, 50, 82],
+  y: 53,
+}
+
+export const PASSOS_PLURAL = [
+  { ms: 1400, dedo: null, certo: false },
+  { ms: 900, dedo: [PLURAL.x[1], PLURAL.y + 2] },
+  { ms: 900, toca: 1, certo: true },
+  { ms: 2200, dedo: null },
+]
+
+/** O masculino e feminino: ♂ HOMEM → ♀ ____. Onde o dedo aponta: cada sinal e a sua pessoa. */
+export const GENERO = {
+  ...PLURAL,
+  dado: 'HOMEM',
+  certa: 'MULHER',
+  opcoes: ['HOMEM', 'MULHER', 'HOMENA'],
+  aponta: [[20, 23], [33, 23], [66, 23], [79, 23]],
+}
+
+/** Primeiro aponta para ♂ e o homem, ♀ e a mulher; depois joga-se como no plural. */
+export const PASSOS_GENERO = [
+  { ms: 1000, dedo: null, certo: false },
+  ...GENERO.aponta.flatMap((dedo) => [
+    { ms: 700, dedo },
+    { ms: 700, toca: 1 },
+  ]),
+  ...PASSOS_PLURAL.slice(1),
+]
+
+/** A variante (Difícil): GATO e GATOS escritos; o dedo leva os desenhos ao quadrado certo. */
+export const DESENHOS = { palavra: 'GATO', plural: 'GATOS', feminino: 'GATA', xDosQuadrados: [27, 73], yDosQuadrados: 24, xSoltos: [73, 27], ySoltos: 54 }
+
+/** `postos`: quantos desenhos já estão no quadrado. */
+export const PASSOS_DESENHOS = [
+  { ms: 1200, dedo: null, postos: 0, certo: false },
+  ...[0, 1].flatMap((i) => [
+    { ms: 800, dedo: [DESENHOS.xSoltos[i], DESENHOS.ySoltos] },
+    { ms: 300, toca: 1 },
+    { ms: 1000, dedo: [DESENHOS.xDosQuadrados[i], DESENHOS.yDosQuadrados], postos: i + 1 },
+  ]),
+  { ms: 2200, dedo: null, certo: true },
+]
+
+// ---------- Palavras cruzadas ----------
+
+/** SOL deitado e LUA de pé, com o L nos dois: o dedo leva cada letra do abecedário ao seu quadrado. */
+export const CRUZADAS = {
+  casas: [
+    { letra: 'S', x: 40, y: 33 },
+    { letra: 'O', x: 50, y: 33 },
+    { letra: 'L', x: 60, y: 33 },
+    { letra: 'U', x: 60, y: 43 },
+    { letra: 'A', x: 60, y: 53 },
+  ],
+  /** Onde está a letra no abecedário (2 filas de 13). */
+  sitio: (i) => [8 + (i % 13) * 7, i < 13 ? 5 : 13.5],
+}
+
+export const PASSOS_CRUZADAS = [
+  { ms: 1200, dedo: null, postas: 0, certo: false },
+  ...CRUZADAS.casas.flatMap(({ letra, x, y }, i) => [
+    { ms: 700, dedo: CRUZADAS.sitio(letra.charCodeAt(0) - 65) },
+    { ms: 300, toca: 1, leva: letra },
+    { ms: 800, dedo: [x, y] },
+    { ms: 300, leva: null, postas: i + 1 },
+  ]),
+  { ms: 2200, dedo: null, certo: true },
+]
+
 // ---------- 2. Médio e Difícil: a sopa de letras ----------
 
 /** A grelha fica à esquerda: canto de cima em (5, 6), com 52cqw de lado. */

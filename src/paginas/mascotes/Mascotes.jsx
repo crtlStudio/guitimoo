@@ -17,6 +17,7 @@ const POSICAO = {
 
 /**
  * Escolher a mascote: a criança escolhe quem vai ajudar a acabar o projeto.
+ * Toca-se na temática (por cima), na mascote ou no nome (por baixo).
  * A mascote que já estava escolhida tem uma estrela. Pode-se trocar sempre:
  * o progresso de cada mascote fica guardado. É a 1.ª escolha: a seguir,
  * o mapa do mundo da mascote (se já tiver) ou o nível (com a mascote ao lado).
@@ -34,7 +35,7 @@ function Mascotes() {
   return (
     <EcraEscolha titulo="Quem vais ajudar?" voltar="/" imagem={imagemMascotes}>
       <nav aria-label="Mascotes">
-        {MASCOTES.map(({ id, nome }) => {
+        {MASCOTES.map(({ id, nome, tema }) => {
           // 'Sapo construtor' → 2 linhas: 'Sapo' e 'construtor'
           const [primeira, ...resto] = nome.split(' ')
           return (
@@ -45,13 +46,16 @@ function Mascotes() {
               onClick={() => escolher(id)}
               aria-pressed={id === ativa}
             >
-              {id === ativa && (
-                <span className={styles.estrela} aria-hidden="true">
-                  ⭐
-                </span>
-              )}
-              <span className={styles.linha}>{primeira}</span>
-              <span className={styles.linha}>{resto.join(' ')}</span>
+              <span className={styles.tema}>{tema}</span>
+              <span className={styles.nome}>
+                {id === ativa && (
+                  <span className={styles.estrela} aria-hidden="true">
+                    ⭐
+                  </span>
+                )}
+                <span className={styles.linha}>{primeira}</span>
+                <span className={styles.linha}>{resto.join(' ')}</span>
+              </span>
             </button>
           )
         })}

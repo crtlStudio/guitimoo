@@ -23,6 +23,8 @@ const OUTROS_NOMES = {
   galinha: 'galo', // a imagem é um galo
   raio: 'trovao',
   bola_futebol: 'bola',
+  bola_basquete: 'basquetebol',
+  relogio: 'despertador', // a imagem é um despertador
   girasol: 'girassol',
   sapatinhas: 'sapatilhas',
   nascer_sol: 'nascer_do_sol',
@@ -34,6 +36,14 @@ const OUTROS_NOMES = {
   globo: 'planeta',
   trofeu: 'taca',
   semear: 'rebento',
+  autocarro: 'transporte',
+  carangueijo: 'caranguejo',
+  corcodilo: 'crocodilo',
+  dinosauro: 'dinossauro',
+  fotografria: 'fotografia',
+  hamburger: 'hamburguer',
+  mota: 'motocicleta',
+  oculos: 'oculos_protecao',
 }
 
 /** 'LEÃO' → 'leao': sem acentos e em minúsculas, como os nomes dos ficheiros. */

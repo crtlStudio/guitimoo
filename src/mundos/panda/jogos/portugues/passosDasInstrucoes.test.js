@@ -3,7 +3,16 @@ import { estadoNoPasso } from '../../../../comum/componentes/demonstracao/passos
 import {
   CAIXA,
   LETRAS,
+  PASSOS_CRUZADAS,
+  PASSOS_DESENHOS,
+  PASSOS_FALHAS,
+  PASSOS_FORMAR,
+  PASSOS_FRASE,
+  PASSOS_GENERO,
   PASSOS_LETRA,
+  PASSOS_ORDEM,
+  PASSOS_PLURAL,
+  PASSOS_SILABAS,
   PASSOS_SOPA_DIFICIL,
   PASSOS_SOPA_MEDIO,
   SOPA_DIFICIL,
@@ -15,7 +24,7 @@ import {
 } from './passosDasInstrucoes'
 
 const fim = (passos) => estadoNoPasso(passos, passos.length - 1)
-const TODAS = [PASSOS_LETRA, PASSOS_SOPA_MEDIO, PASSOS_SOPA_DIFICIL, passosDaCaixa('3-4'), passosDaCaixa('7-8')]
+const TODAS = [PASSOS_CRUZADAS, PASSOS_GENERO, PASSOS_DESENHOS, PASSOS_PLURAL, PASSOS_ORDEM, PASSOS_FRASE, PASSOS_FORMAR, PASSOS_SILABAS, PASSOS_FALHAS, PASSOS_LETRA, PASSOS_SOPA_MEDIO, PASSOS_SOPA_DIFICIL, passosDaCaixa('3-4'), passosDaCaixa('7-8')]
 
 describe('todas as demonstrações', () => {
   it('cada passo tem uma duração e o dedo fica dentro da cena', () => {

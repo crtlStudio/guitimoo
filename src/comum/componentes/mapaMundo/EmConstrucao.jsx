@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { mudarProgresso } from '../../progresso/estado'
-import { ESTRELAS_PARA_PASSAR, estrelasDosNiveis, nivelEstaAberto, somarEstrelasAoNivel } from '../../progresso/mundos'
+import { ESTRELAS_PARA_PASSAR, podeJogarNivel, somarEstrelasAoNivel } from '../../progresso/mundos'
 import EcraEscolha from '../EcraEscolha'
 import { useProgresso } from '../useProgresso'
 import styles from './EmConstrucao.module.css'
@@ -24,7 +24,7 @@ function EmConstrucao({ mundo }) {
 
   // Nível que não existe ou ainda fechado (ex.: endereço escrito à mão): volta ao mapa
   if (!progresso) return null
-  if (!nivel || !nivelEstaAberto(estrelasDosNiveis(progresso, mundo.id), numero)) {
+  if (!nivel || !podeJogarNivel(progresso, mundo.id, numero)) {
     return <Navigate to={mundo.rota} replace />
   }
 

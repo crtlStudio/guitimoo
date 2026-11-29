@@ -27,6 +27,7 @@
 //           },
 //           objetivoVisto: true,      // já viu a página do objetivo desta mascote
 //           estrelasDosNiveis: [100, 35, 0, 0, 0],  // as estrelas de cada nível do mundo (ver mundos.js)
+//           tudoAberto: false,        // o adulto abriu todos os níveis do mundo (Definições)
 //         },
 //         ...
 //       },
@@ -86,6 +87,7 @@ function novaMascote() {
     vistas: { projeto: 0, pecas: zeroPorJogo() },
     objetivoVisto: false,
     estrelasDosNiveis: estrelasVazias(),
+    tudoAberto: false,
   }
 }
 
@@ -461,6 +463,7 @@ function repararMascote(m) {
     objetivoVisto: m.objetivoVisto === true,
     // Guardado antes de existirem os mundos: começa com os níveis a 0
     estrelasDosNiveis: repararEstrelasDosNiveis(m.estrelasDosNiveis),
+    tudoAberto: m.tudoAberto === true,
   }
 }
 

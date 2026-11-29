@@ -6,7 +6,7 @@ import DedoFantasma from '../../../../comum/componentes/DedoFantasma'
 import Festa from '../../../../comum/componentes/Festa'
 import ImagemPalavra from '../../../../comum/componentes/ImagemPalavra'
 import { NIVEIS_DA_CAIXA, criarRondaCaixa, encaixa, lugaresVazios, palavraCompleta, primeiroVazio } from './regras/caixa'
-import { proximaPalavra } from './regras/memoria'
+import { palavraNova } from './regras/ultimasPalavras'
 import { entreOsDoMeio } from '../../../../comum/componentes/entreOsDoMeio'
 import styles from './JogoCaixa.module.css'
 
@@ -51,7 +51,7 @@ function JogoCaixa({ escalao, aoAcertar, aoErrar, aoProxima }) {
     if (jaComecou.current) return
     jaComecou.current = true
     const todas = nivel.lista.map((p) => p.palavra)
-    proximaPalavra(`caixa-${escalao}`, todas).then((palavra) => {
+    palavraNova(`caixa-${escalao}`, todas).then((palavra) => {
       const nova = criarRondaCaixa(
         nivel.lista.find((p) => p.palavra === palavra),
         escalao,

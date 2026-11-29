@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { tocarEfeito } from '../../../../comum/audio/efeitos'
 import palavras from '../../dados/palavras.json'
 import { gerarGrelha } from './regras/grelha'
-import { proximasPalavras } from './regras/memoria'
+import { palavrasNovas } from './regras/ultimasPalavras'
 import { corDaPalavra } from './cores'
 import BalaoMascote from '../../../../comum/componentes/BalaoMascote'
 import Festa from '../../../../comum/componentes/Festa'
@@ -39,7 +39,7 @@ function Jogo78({ aoAcertar, aoErrar: avisarErro, aoProxima, contador }) {
   useEffect(() => {
     if (jaComecou.current) return
     jaComecou.current = true
-    proximasPalavras('7-8', TODAS, QUANTAS).then((escolhidas) => {
+    palavrasNovas('7-8', TODAS, QUANTAS).then((escolhidas) => {
       const itens = escolhidas.map((palavra) => {
         const { mostrar, emoji } = LISTA.find((p) => p.palavra === palavra)
         return { palavra, emoji, mostrar: mostrar ?? palavra }

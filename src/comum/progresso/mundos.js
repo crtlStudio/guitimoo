@@ -14,6 +14,8 @@
 // Os níveis contam-se a partir de 1 (nível 1 = posição 0 da lista).
 // ============================================================
 
+import { MASCOTES } from './config'
+
 /** Quantos níveis tem o mundo de cada mascote. */
 export const NIVEIS_POR_MUNDO = 10
 
@@ -49,18 +51,46 @@ export function nivelEstaCompleto(estrelas, numero) {
   return (estrelas[numero - 1] ?? 0) >= ESTRELAS_PARA_PASSAR
 }
 
-/**
- * ⚠️ SÓ PARA TESTAR: com true, todos os níveis de todos os mundos estão
- * abertos (para experimentar os jogos sem ganhar as estrelas). Pôr false
- * antes de publicar a app! (Nos testes automáticos fica sempre desligado.)
- */
-const TESTAR_TUDO_ABERTO = true
+/** Se o adulto abriu todos os níveis do mundo desta mascote (nas Definições; por omissão, não). */
+export function tudoAberto(progresso, mascoteId) {
+  return progresso.perfis[progresso.perfilAtivo].mascotes[mascoteId]?.tudoAberto === true
+}
 
-/** Se o nível (1 a 10) está aberto: é o 1.º, ou o anterior está completo. */
-export function nivelEstaAberto(estrelas, numero) {
-  if (numero < 1 || numero > NIVEIS_POR_MUNDO) return false
-  if (TESTAR_TUDO_ABERTO && import.meta.env?.MODE !== 'test') return true
-  return numero === 1 || nivelEstaCompleto(estrelas, numero - 1)
+/** Abre (true) ou volta a fechar (false) todos os níveis do mundo. As estrelas não mudam. */
+export function abrirTudo(progresso, mascoteId, abrir) {
+  const copia = structuredClone(progresso)
+  const mascote = copia.perfis[copia.perfilAtivo].mascotes[mascoteId]
+  if (!mascote) return progresso
+  mascote.tudoAberto = abrir
+  return copia
+}
+
+/** Os níveis que não existem na dificuldade de quem está a jogar (ver config.js), ex.: [5]. */
+export function niveisSaltados(progresso, mascoteId) {
+  const { nivel } = progresso.perfis[progresso.perfilAtivo]
+  return MASCOTES.find((m) => m.id === mascoteId)?.niveisSaltados?.[nivel] ?? []
+}
+
+/** O número do nível a seguir, sem contar com os saltados. */
+export function nivelSeguinte(numero, saltados = []) {
+  let n = numero + 1
+  while (saltados.includes(n)) n++
+  return n
+}
+
+/** Se o nível (1 a 10) existe e está aberto: é o 1.º, ou o anterior (que não seja saltado) está completo. */
+export function nivelEstaAberto(estrelas, numero, saltados = []) {
+  if (numero < 1 || numero > NIVEIS_POR_MUNDO || saltados.includes(numero)) return false
+  let anterior = numero - 1
+  while (saltados.includes(anterior)) anterior--
+  return anterior < 1 || nivelEstaCompleto(estrelas, anterior)
+}
+
+/** Se a criança pode jogar o nível: está aberto, ou o adulto abriu todos (e existe nesta dificuldade). */
+export function podeJogarNivel(progresso, mascoteId, numero) {
+  const saltados = niveisSaltados(progresso, mascoteId)
+  if (tudoAberto(progresso, mascoteId)) return numero >= 1 && numero <= NIVEIS_POR_MUNDO && !saltados.includes(numero)
+  return nivelEstaAberto(estrelasDosNiveis(progresso, mascoteId), numero, saltados)
 }
 
 /**
@@ -99,7 +129,7 @@ export function apagarNivel(progresso, mascoteId, numero) {
  */
 export function somarEstrelasAoNivel(progresso, mascoteId, numero, quantas) {
   const atuais = estrelasDosNiveis(progresso, mascoteId)
-  if (!nivelEstaAberto(atuais, numero) || !Number.isInteger(quantas) || quantas < 1) return progresso
+  if (!podeJogarNivel(progresso, mascoteId, numero) || !Number.isInteger(quantas) || quantas < 1) return progresso
   const copia = structuredClone(progresso)
   const novas = [...atuais]
   novas[numero - 1] += quantas

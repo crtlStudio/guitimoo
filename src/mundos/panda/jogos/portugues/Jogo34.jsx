@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import palavras from '../../dados/palavras.json'
 import { criarRondaLetra, quantidadeDeLetras } from './regras/letras'
-import { proximaPalavra } from './regras/memoria'
+import { palavraNova } from './regras/ultimasPalavras'
 import BalaoMascote from '../../../../comum/componentes/BalaoMascote'
 import Festa from '../../../../comum/componentes/Festa'
 import ImagemPalavra from '../../../../comum/componentes/ImagemPalavra'
@@ -13,7 +13,7 @@ const TODAS = LISTA.map((p) => p.palavra) // ['GATO', ...]
 const ESPERA_DEPOIS_DE_ACERTAR = 1300 // milissegundos até à ronda seguinte
 
 /**
- * Jogo dos 3–4 anos: aparece uma letra num balão e a criança toca na igual.
+ * Jogo das letras (no Fácil): aparece uma letra num balão e a criança toca na igual.
  * Uma ronda só: no fim chama aoProxima() (a página sorteia o jogo seguinte).
  * Props:
  * - aoAcertar(), aoErrar(): avisam a página (sons e estrelas)
@@ -34,7 +34,7 @@ function Jogo34({ aoAcertar, aoErrar, aoProxima, acertos = 0 }) {
   useEffect(() => {
     if (jaComecou.current) return
     jaComecou.current = true
-    proximaPalavra('3-4', TODAS).then((palavra) => {
+    palavraNova('3-4', TODAS).then((palavra) => {
       const { emoji } = LISTA.find((p) => p.palavra === palavra)
       setRonda({ palavra, emoji, ...criarRondaLetra(palavra, quantidadeDeLetras(acertos)) })
     })

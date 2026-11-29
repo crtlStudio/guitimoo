@@ -1,0 +1,193 @@
+/*
+ * Plural ou singular. Medidas em cqw (1% da largura da imagem; a altura é
+ * 56.25cqw). --u é o tamanho: menor com mais de 6 linhas.
+ */
+.caixas {
+  --u: 1.3cqw;
+  position: absolute;
+  left: 4cqw;
+  right: 4cqw;
+  top: 8.5cqw; /* abaixo do contador de estrelas */
+  height: 36.5cqw;
+  display: flex;
+  justify-content: center;
+  gap: 1.6cqw;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  color: #5a3912;
+}
+
+.muitas {
+  --u: 1cqw;
+}
+
+/* A variante com desenhos: as caixas ficam ao meio, com espaço dos dois lados */
+.comIcones {
+  --u: 0.94cqw;
+  left: 21cqw;
+  right: 21cqw;
+  gap: 1cqw;
+}
+
+.caixa {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fffdf6;
+  border: max(2px, 0.35cqw) solid #7cb342;
+  border-radius: 1.6cqw;
+  box-shadow: 0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.linha {
+  flex: 1;
+  display: flex;
+}
+
+.linha + .linha {
+  border-top: 1px solid #dfe9c8;
+}
+
+/* O lado que falta é todo ele um botão: fácil de acertar com o dedo */
+.lado {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 0.4);
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lado + .lado {
+  border-left: 1px solid #dfe9c8;
+}
+
+.escolhida {
+  background: #fff3cf;
+}
+
+.desenhos {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.5);
+  font-size: calc(var(--u) * 3.6);
+  line-height: 1;
+}
+
+.palavra {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  height: calc(var(--u) * 3.2);
+  font-size: calc(var(--u) * 1.9);
+  line-height: 1;
+}
+
+.espaco {
+  width: calc(var(--u) * 14);
+  background: #eef6d8;
+  border: max(1.5px, 0.2cqw) dashed #6fa53a;
+  border-radius: calc(var(--u) * 0.7);
+}
+
+.escolhida .espaco {
+  border: max(2px, 0.3cqw) solid #f0a020;
+}
+
+.feita {
+  color: #fff;
+  background: #4caf50;
+  border: max(1.5px, 0.2cqw) solid #2e7d32;
+}
+
+/* ---------- As palavras para escolher ---------- */
+.opcoes {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.6cqw;
+  display: flex;
+  justify-content: center;
+  gap: 2.4cqw;
+}
+
+.opcao {
+  min-height: 44px;
+  height: 7.4cqw;
+  padding: 0 2.4cqw;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 3.2cqw;
+  color: #fff;
+  background: linear-gradient(to bottom, #5aa0ea, #2f80d8);
+  border: max(2px, 0.35cqw) solid #fff;
+  border-radius: 1.6cqw;
+  box-shadow: 0 0.5cqw 0.8cqw rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Em cima à direita, ao lado do contador */
+.mensagem.mensagem {
+  position: absolute;
+  right: 9cqw;
+  top: 2cqw;
+  font-size: max(0.7rem, 1.7cqw);
+}
+
+/* ---------- A variante: os desenhos para arrastar ---------- */
+/* O quadrado vazio, por cima da palavra */
+.quadrado {
+  width: calc(var(--u) * 11);
+  height: calc(var(--u) * 4.6);
+  justify-content: center;
+  box-sizing: border-box;
+  font-size: calc(var(--u) * 3.2);
+  background: #eaf3ff;
+  border: max(1.5px, 0.2cqw) dashed #3f8fe0;
+  border-radius: calc(var(--u) * 0.7);
+}
+
+.quadrado.feita {
+  background: #dff3d6;
+  border: max(1.5px, 0.2cqw) solid #4caf50;
+}
+
+.sitioDoIcone {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+/* O que se arrasta passa por cima dos outros */
+.sitioDoIcone:active {
+  z-index: 5;
+}
+
+.icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4cqw;
+  min-width: 8cqw;
+  height: 7cqw;
+  padding: 0 0.8cqw;
+  font-size: 4cqw;
+  line-height: 1;
+  background: #fffdf6;
+  border: max(2px, 0.3cqw) solid #f0a020;
+  border-radius: 1.4cqw;
+  box-shadow: 0 0.4cqw 0.8cqw rgba(0, 0, 0, 0.35);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}

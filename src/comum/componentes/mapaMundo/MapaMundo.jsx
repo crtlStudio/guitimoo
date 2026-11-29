@@ -5,12 +5,12 @@ import { duracaoDoEfeito, pararEfeito, prepararEfeitos, tocarEfeito } from '../.
 import { prepararMusica, useMusicaPagina } from '../../audio/musica'
 import { NIVEIS } from '../../progresso/config'
 import { mudarProgresso } from '../../progresso/estado'
-import { ESTRELAS_PARA_PASSAR, estrelasDosNiveis, nivelEstaAberto } from '../../progresso/mundos'
+import { ESTRELAS_PARA_PASSAR, estrelasDosNiveis, niveisSaltados, podeJogarNivel } from '../../progresso/mundos'
 import { escolherNivel as escolherDificuldade, perfilAtivo } from '../../progresso/progresso'
 import EcraEscolha from '../EcraEscolha'
 import IconeNivel from '../IconeNivel'
 import { useProgresso } from '../useProgresso'
-import { caminhoEntre, lugarDoSapo, pedraDoEndereco, pedrasDoMundo } from './caminho'
+import { caminhoEntre, imagemDeCostas, lugarDoSapo, pedraDoEndereco, pedrasDoMundo } from './caminho'
 import FogoDeArtificio from './FogoDeArtificio'
 import styles from './MapaMundo.module.css'
 
@@ -36,6 +36,12 @@ const ANTES_DE_ENTRAR = 0.7 // na pedra, antes de entrar no jogo
 
 /** O último nível (1 a 5) que já tem estrelas, ou 0 se ainda nenhum começou. */
 const ultimoComecado = (estrelas) => estrelas.findLastIndex((e) => e > 0) + 1
+
+/**
+ * Onde se toca (e brilha) num nível: o `alvo` do mapa.js (ex.: o canteiro, no
+ * mundo do Panda, que fica ao lado dele no caminho) ou, sem ele, a própria pedra.
+ */
+const alvoDe = (pedra) => pedra.alvo ?? pedra
 
 const esperar = (segundos) => new Promise((fim) => setTimeout(fim, segundos * 1000))
 
@@ -121,11 +127,20 @@ function MapaMundo({ mundo }) {
   const achatarY = useMotionValue(1)
 
   const pedraAtual = useRef(pedraInicial)
+  // A pedra da imagem de costas (ver imagemDeCostas): muda quando aterra
+  const [pedraDaImagem, setPedraDaImagem] = useState(pedraInicial)
+  // Carrega já a imagem do outro lado, para não piscar na primeira troca
+  useEffect(() => {
+    if (mundo.mascoteDireita) new Image().src = mundo.mascoteDireita
+  }, [mundo.mascoteDireita])
   // Na pedra do início, o sapo está de frente para a criança (se o mundo tiver
   // essa imagem); ao partir para os níveis, vira-se de costas. Nas pedras com
   // `deFrente` (ex.: o nível 10, em frente à casa) também fica de frente.
   const ficaDeFrente = (i) => Boolean(mundo.mascoteFrente) && (i === 0 || Boolean(pedras[i]?.deFrente))
-  const [deFrente, setDeFrente] = useState(ficaDeFrente(pedraInicial))
+  // Com `chegaDeFrente` (ex.: o Panda), na entrada chega sempre de frente, em qualquer pedra.
+  const [deFrente, setDeFrente] = useState(
+    ficaDeFrente(pedraInicial) || Boolean(comEntrada && mundo.chegaDeFrente && mundo.mascoteFrente),
+  )
   const estaDeFrente = useRef(deFrente)
   const animacoes = useRef([]) // as que estão a correr (para as parar)
   const vez = useRef(0) // muda quando se salta a entrada ou se sai do ecrã: as sequências antigas param
@@ -267,6 +282,7 @@ function MapaMundo({ mundo }) {
       ])
       if (!continua()) return
       pedraAtual.current = i
+      setPedraDaImagem(i)
       await achatar(grande ? SQUASH : 0.18)
       if (!continua()) return
     }
@@ -355,7 +371,11 @@ function MapaMundo({ mundo }) {
   /** A etiqueta deste nível fica à esquerda da pedra? (por omissão, à direita) */
   const aEsquerda = (nivel) => nivel.etiqueta.lado === 'esquerda'
 
-  const estaAberto = (nivel) => (estrelas ? nivelEstaAberto(estrelas, nivel.numero) : nivel.numero === 1)
+  // Os níveis que não existem nesta dificuldade não aparecem no mapa
+  const saltados = progresso ? niveisSaltados(progresso, mundo.id) : []
+  const niveis = mundo.niveis.filter((n) => !saltados.includes(n.numero))
+
+  const estaAberto = (nivel) => (progresso ? podeJogarNivel(progresso, mundo.id, nivel.numero) : nivel.numero === 1)
 
   return (
     <EcraEscolha titulo={mundo.titulo} voltar="/mascotes">
@@ -371,8 +391,8 @@ function MapaMundo({ mundo }) {
             <motion.span
               className={styles.brilho}
               style={{
-                left: `${pedras[pedraQueBrilha].x}%`,
-                top: `${pedras[pedraQueBrilha].y}%`,
+                left: `${alvoDe(pedras[pedraQueBrilha]).x}%`,
+                top: `${alvoDe(pedras[pedraQueBrilha]).y}%`,
                 '--tamanho': `${30 * pedras[pedraQueBrilha].fator}cqw`,
               }}
               initial={{ opacity: 0, scale: 0.6 }}
@@ -387,7 +407,7 @@ function MapaMundo({ mundo }) {
           <motion.div className={styles.sapo} style={{ left: sapoX, top: sapoY, height: sapoAltura }}>
             <motion.img
               className={styles.sapoImagem}
-              src={deFrente ? mundo.mascoteFrente : mundo.mascote}
+              src={deFrente ? mundo.mascoteFrente : imagemDeCostas(mundo, pedras[pedraDaImagem])}
               alt={mundo.nomeMascote}
               draggable="false"
               style={{ y: pulo, scaleX: achatarX, scaleY: achatarY, opacity: sapoVisivel }}
@@ -406,7 +426,7 @@ function MapaMundo({ mundo }) {
             desaparece e a outra aparece, o motion faz a etiqueta voar de um
             sítio para o outro. */}
         <nav aria-label="Níveis">
-          {mundo.niveis.map((nivel, i) => {
+          {niveis.map((nivel, i) => {
             const aberto = estaAberto(nivel)
             const tocar = () => escolherNivel(nivel, aberto)
             const junto = { left: `${nivel.etiqueta.x}%`, top: `${nivel.etiqueta.y}%` }
@@ -416,7 +436,7 @@ function MapaMundo({ mundo }) {
                 <button
                   type="button"
                   className={styles.pedra}
-                  style={{ left: `${nivel.x}%`, top: `${nivel.y}%`, '--tamanho': `${24 * nivel.fator}cqw` }}
+                  style={{ left: `${alvoDe(nivel).x}%`, top: `${alvoDe(nivel).y}%`, '--tamanho': `${24 * nivel.fator}cqw` }}
                   onClick={tocar}
                   tabIndex={-1}
                   aria-hidden="true"
@@ -468,8 +488,8 @@ function MapaMundo({ mundo }) {
         {/* Com muitos níveis (ex.: os 10 da Ilha do Sapo), a lista fica mais apertada */}
         <div className={`${styles.lista} ${mundo.niveis.length > 6 ? styles.listaComprida : ''}`}>
           {!etiquetasCompletas &&
-            [...mundo.niveis].reverse().map((nivel, k) => {
-              const i = mundo.niveis.length - 1 - k
+            [...niveis].reverse().map((nivel, k) => {
+              const i = niveis.length - 1 - k
               const aberto = estaAberto(nivel)
               return (
                 <Etiqueta
@@ -550,9 +570,10 @@ function MapaMundo({ mundo }) {
  * --afastar-y -1 = por cima (ex.: a do 10, em cima da casa).
  */
 function ladoDoMarcador(nivel) {
-  const emCima = nivel.marcador.y < nivel.y - 5
+  const alvo = alvoDe(nivel)
+  const emCima = nivel.marcador.y < alvo.y - 5
   return {
-    '--afastar-x': emCima ? 0 : nivel.marcador.x < nivel.x ? -1 : 1,
+    '--afastar-x': emCima ? 0 : nivel.marcador.x < alvo.x ? -1 : 1,
     '--afastar-y': emCima ? -1 : 0,
   }
 }

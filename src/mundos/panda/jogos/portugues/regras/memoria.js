@@ -52,15 +52,31 @@ async function guardarSaco(escalao, saco, ultima) {
 // ---------- O que o jogo usa ----------
 
 /**
+ * Separa as palavras a evitar (as que acabaram de sair noutro jogo): `saco` e
+ * `todas` sem elas, e `guardadas`, as do saco que ficam para mais tarde. Se
+ * não sobrassem palavras que chegassem, não se evita nenhuma.
+ */
+function semEvitadas(saco, todas, evitar, quantas) {
+  const livres = todas.filter((p) => !evitar.includes(p))
+  if (livres.length < quantas) return { saco, todas, guardadas: [] }
+  return {
+    saco: saco.filter((p) => !evitar.includes(p)),
+    todas: livres,
+    guardadas: saco.filter((p) => evitar.includes(p)),
+  }
+}
+
+/**
  * Tira a próxima palavra de um escalão e guarda o saco atualizado.
  * `todas` é a lista de palavras do escalão (texto), ex.: ['GATO', 'SOL', ...].
  *
  *   const palavra = await proximaPalavra('5-6', todas)   // 'GATO'
  */
-export async function proximaPalavra(escalao, todas) {
+export async function proximaPalavra(escalao, todas, evitar = []) {
   const { saco, ultima } = await lerSaco(escalao, todas)
-  const resultado = tirarDoSaco(saco, todas, ultima)
-  await guardarSaco(escalao, resultado.saco, resultado.palavra)
+  const livre = semEvitadas(saco, todas, evitar, 1)
+  const resultado = tirarDoSaco(livre.saco, livre.todas, ultima)
+  await guardarSaco(escalao, [...resultado.saco, ...livre.guardadas], resultado.palavra)
   return resultado.palavra
 }
 
@@ -69,9 +85,10 @@ export async function proximaPalavra(escalao, todas) {
  *
  *   const palavras = await proximasPalavras('7-8', todas, 3)   // ['GATO', 'TIGRE', 'POLVO']
  */
-export async function proximasPalavras(escalao, todas, quantidade) {
+export async function proximasPalavras(escalao, todas, quantidade, evitar = []) {
   const { saco } = await lerSaco(escalao, todas)
-  const resultado = tirarVariasDoSaco(saco, todas, quantidade)
-  await guardarSaco(escalao, resultado.saco, resultado.palavras.at(-1))
+  const livre = semEvitadas(saco, todas, evitar, quantidade)
+  const resultado = tirarVariasDoSaco(livre.saco, livre.todas, quantidade)
+  await guardarSaco(escalao, [...resultado.saco, ...livre.guardadas], resultado.palavras.at(-1))
   return resultado.palavras
 }

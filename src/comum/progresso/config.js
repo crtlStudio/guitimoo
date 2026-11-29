@@ -37,6 +37,7 @@ export const MASCOTES = [
   {
     id: 'sapo',
     nome: 'Sapo construtor',
+    tema: 'Matemática e Lógica', // por cima da mascote, na escolha
     mundo: '/mundo/sapo', // o mapa do mundo (as mascotes sem `mundo` vão para a escolha do nível)
     chamada: 'o Sapo',
     emoji: '🐸',
@@ -52,6 +53,10 @@ export const MASCOTES = [
   {
     id: 'panda',
     nome: 'Panda jardineiro',
+    tema: 'Português', // por cima da mascote, na escolha
+    mundo: '/mundo/panda',
+    // Os níveis do mundo que não existem numa dificuldade: salta-se para o seguinte
+    niveisSaltados: { facil: [5, 7, 8, 9] },
     chamada: 'o Panda',
     emoji: '🐼',
     projeto: 'o bosque de bambu',
@@ -66,6 +71,7 @@ export const MASCOTES = [
   {
     id: 'coruja',
     nome: 'Coruja sábia',
+    tema: 'Memória e Detetive de Profissões', // por cima da mascote, na escolha
     chamada: 'a Coruja',
     emoji: '🦉',
     projeto: 'a biblioteca',
@@ -80,6 +86,7 @@ export const MASCOTES = [
   {
     id: 'tartaruga',
     nome: 'Tartaruga viajante',
+    tema: 'Rotinas e Aventuras', // por cima da mascote, na escolha
     chamada: 'a Tartaruga',
     emoji: '🐢',
     projeto: 'a carrinha das viagens',

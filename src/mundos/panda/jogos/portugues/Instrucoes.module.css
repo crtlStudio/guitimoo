@@ -256,3 +256,224 @@
   top: -3.5cqw;
   opacity: 0.9;
 }
+
+/* ---------- Conta as sílabas ---------- */
+.silabas {
+  position: absolute;
+  translate: -50% -50%;
+  display: flex;
+  gap: 2cqw;
+  font-size: 11cqw;
+  line-height: 1.1;
+}
+
+.silabas span {
+  padding: 0 1.5cqw;
+  color: #fff;
+  background: #4caf50;
+  border-radius: 2cqw;
+}
+
+.pergunta {
+  position: absolute;
+  translate: -50% -50%;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 1.5cqw;
+  font-size: 6cqw;
+  line-height: 1.2;
+  color: #2f7d32;
+  white-space: nowrap;
+}
+
+.cabeca {
+  font-size: 1.6em;
+  line-height: 1;
+}
+
+/* O 2.º desafio: as caixas das sílabas e as letras */
+.caixaDaSilaba {
+  position: absolute;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  width: 32cqw;
+  height: 17cqw;
+  background: #fffdf6;
+  border: 0.8cqw dashed #6fa53a;
+  border-radius: 2.4cqw;
+}
+
+.caixaCheia {
+  background: #4caf50;
+  border: 0.8cqw solid #2e7d32;
+}
+
+.letra.letraDaSilaba {
+  width: 10.5cqw;
+  font-size: 7.5cqw;
+}
+
+/* ---------- Completa a frase ---------- */
+.frase {
+  position: absolute;
+  translate: -50% -50%;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  font-size: 8cqw;
+  white-space: nowrap;
+}
+
+.espaco {
+  width: 25cqw;
+  height: 11cqw;
+  margin-left: 2cqw;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 0.6cqw dashed #6fa53a;
+  border-radius: 2cqw;
+}
+
+.espacoCerto {
+  color: #fff;
+  background: #4caf50;
+  border: 0.6cqw solid #2e7d32;
+}
+
+.palavraSolta {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 0.5cqw 3cqw;
+  font-size: 7cqw;
+  color: #fff;
+  background: #2f80d8;
+  border-radius: 2cqw;
+}
+
+/* ---------- Ordena a frase ---------- */
+.caixaDeMadeira,
+.espacoDeMadeira,
+.placa {
+  position: absolute;
+  translate: -50% -50%;
+  box-sizing: border-box;
+}
+
+.caixaDeMadeira {
+  width: 92cqw;
+  height: 21cqw;
+  background: #8a5526;
+  border: 1.6cqw solid #a8692a;
+  border-radius: 2cqw;
+}
+
+.espacoDeMadeira,
+.placa {
+  width: 25cqw;
+  height: 12cqw;
+  border-radius: 1.4cqw;
+}
+
+.espacoDeMadeira {
+  background: rgba(40, 20, 5, 0.5);
+}
+
+.placa {
+  display: grid;
+  place-items: center;
+  font-size: 7cqw;
+  color: #5a3912;
+  background: linear-gradient(to bottom, #f6dcb0, #e0b77a);
+  box-shadow: 0 0.7cqw 0 #a8692a;
+}
+
+/* ---------- Plural ou singular ---------- */
+.desenhosDoPlural,
+.palavraDoPlural {
+  position: absolute;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5cqw;
+  font-size: 11cqw;
+  line-height: 1;
+}
+
+.palavraDoPlural {
+  width: 38cqw;
+  height: 9cqw;
+  box-sizing: border-box;
+  font-size: 6.5cqw;
+}
+
+.espacoDoPlural {
+  border: 0.6cqw dashed #6fa53a;
+  border-radius: 2cqw;
+}
+
+.palavraSolta.opcaoDoPlural {
+  padding: 0.8cqw 1.5cqw;
+  font-size: 4.6cqw;
+}
+
+/* ---------- Palavras cruzadas ---------- */
+.letraDoAbecedario,
+.casaCruzada {
+  position: absolute;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 6.4cqw;
+  height: 7.4cqw;
+  font-size: 4.8cqw;
+  line-height: 1;
+  color: #fff;
+  background: #2f80d8;
+  border-radius: 1.2cqw;
+}
+
+.casaCruzada {
+  width: 10cqw;
+  height: 10cqw;
+  font-size: 7cqw;
+  border: 0.5cqw solid #7a5a2e;
+  border-radius: 0;
+}
+
+.casaCruzada.caixaCheia {
+  background: #4caf50;
+}
+
+.casaCruzada:not(.caixaCheia) {
+  background: #fffdf6;
+}
+
+/* ---------- O puzzle da palavra ---------- */
+.imagemDasFalhas {
+  position: absolute;
+  translate: -50% -50%;
+  font-size: 16cqw;
+  line-height: 1;
+}
+
+.peca {
+  position: absolute;
+  translate: -50% -50%;
+  width: 13cqw;
+  --base: transparent;
+}
+
+.pecaS {
+  --fundo: #dcedff;
+  --borda: #3f8fe0;
+}
+
+.pecaCerta {
+  --fundo: #4caf50;
+  --borda: #2e7d32;
+  --tinta: #fff;
+}

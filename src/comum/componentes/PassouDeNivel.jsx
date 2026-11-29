@@ -16,10 +16,10 @@ const FADE = 0.6
  * com a bolinha do nível novo, e o som do fogo de artifício (o fogo em si
  * desenha-o o FimDeJogo, por cima de tudo).
  *
- * Props: numero (o nível que ficou completo); ultimo: se era o último nível
+ * Props: seguinte (o número do nível que abriu); ultimo: se era o último nível
  * (aí não há nível novo: ganha o TROFÉU, grande, a saltar e a brilhar).
  */
-function PassouDeNivel({ numero, ultimo = false }) {
+function PassouDeNivel({ seguinte, ultimo = false }) {
   // O som do fogo de artifício: começa já e vai baixando no fim
   useEffect(() => {
     tocarEfeito('fogo')
@@ -69,11 +69,11 @@ function PassouDeNivel({ numero, ultimo = false }) {
         <span className={styles.novo}>
           <motion.span
             className={styles.bolinha}
-            aria-label={`Nível ${numero + 1}`}
+            aria-label={`Nível ${seguinte}`}
             animate={{ scale: [1, 1.18, 1], rotate: [0, -8, 8, 0] }}
             transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 0.6 }}
           >
-            {numero + 1}
+            {seguinte}
           </motion.span>
           <span className={styles.cadeado} aria-hidden="true">
             🔓

@@ -1,0 +1,145 @@
+/* Completa a frase. Medidas em cqw (1% da largura da imagem; a altura é 56.25cqw). */
+.cartao {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 11cqw; /* abaixo do contador de estrelas */
+  width: fit-content;
+  max-width: 82cqw;
+  margin-inline: auto;
+  padding: 2cqw 3cqw;
+  box-sizing: border-box;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 4.4cqw;
+  line-height: 1.75;
+  text-align: center;
+  text-wrap: balance;
+  color: #5a3912;
+  background: #fffdf6;
+  border: max(2px, 0.4cqw) solid #7cb342;
+  border-radius: 2.4cqw;
+  box-shadow: 0 0.6cqw 1.6cqw rgba(0, 0, 0, 0.2);
+}
+
+/* Todos os espaços do mesmo tamanho: não dão pistas sobre a palavra */
+.espaco {
+  display: inline-block;
+  min-width: 17cqw;
+  height: 1.4em;
+  padding: 0 1cqw;
+  vertical-align: middle;
+  font: inherit;
+  line-height: 1.2;
+  color: #5a3912;
+  background: #eef6d8;
+  border: max(2px, 0.35cqw) dashed #6fa53a;
+  border-radius: 1.2cqw;
+}
+
+.cheio {
+  background: #fff3cf;
+  border-style: solid;
+  cursor: pointer;
+}
+
+.certo {
+  color: #fff;
+  background: #4caf50;
+  border-color: #2e7d32;
+}
+
+.palavras {
+  position: absolute;
+  left: 4cqw;
+  right: 4cqw;
+  bottom: 4cqw;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.4cqw 2cqw;
+}
+
+.palavra {
+  padding: 0.6cqw 2cqw;
+  min-height: 44px;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 4cqw;
+  line-height: 1.2;
+  color: #fff;
+  background: var(--cor);
+  border: max(2px, 0.35cqw) solid #fff;
+  border-radius: 1.6cqw;
+  box-shadow: 0 0.5cqw 0.8cqw rgba(0, 0, 0, 0.35);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Em cima à direita, ao lado do contador */
+.mensagem.mensagem {
+  position: absolute;
+  right: 9cqw;
+  top: 2cqw;
+  font-size: max(0.7rem, 1.7cqw);
+}
+
+/* ---------- Ordena a frase: a caixa e as placas de madeira ---------- */
+.caixa.caixa {
+  top: 10.5cqw;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.2cqw;
+  padding: 2.4cqw;
+  font-size: 3.6cqw;
+  line-height: 1.2;
+  border: 1.4cqw solid #a8692a;
+  border-radius: 1.4cqw;
+  /* o fundo da caixa: tábuas escuras, com os veios */
+  background: repeating-linear-gradient(to bottom, #8a5526 0 4.6cqw, #74441b 4.6cqw 4.9cqw);
+  box-shadow:
+    inset 0 0.8cqw 1.4cqw rgba(0, 0, 0, 0.5),
+    0 0 0 0.3cqw #7d4a1a,
+    0 1cqw 1.8cqw rgba(0, 0, 0, 0.4);
+}
+
+/* Os espaços vazios: cavados na madeira */
+.caixa .espaco {
+  display: block;
+  min-width: 16cqw;
+  height: 7cqw;
+  color: #5a3912;
+  background: rgba(40, 20, 5, 0.45);
+  border: 0;
+  border-radius: 0.8cqw;
+  box-shadow: inset 0 0.5cqw 0.8cqw rgba(0, 0, 0, 0.55);
+}
+
+/* As placas de madeira clara: soltas em baixo, ou postas num espaço */
+.placas .palavra,
+.caixa .cheio {
+  color: #5a3912;
+  border: 0;
+  border-radius: 0.8cqw;
+  background:
+    repeating-linear-gradient(176deg, transparent 0 1.1cqw, rgba(168, 105, 42, 0.16) 1.1cqw 1.3cqw),
+    linear-gradient(to bottom, #f6dcb0, #e0b77a);
+  box-shadow:
+    inset 0 0.25cqw 0 rgba(255, 255, 255, 0.6),
+    0 0.5cqw 0 #a8692a,
+    0 0.9cqw 1cqw rgba(0, 0, 0, 0.35);
+}
+
+.placas .palavra {
+  min-width: 14cqw;
+  font-size: 3.6cqw;
+}
+
+/* Frase certa: as placas ficam verdes */
+.caixa .certo {
+  color: #fff;
+  background: linear-gradient(to bottom, #7cc95a, #4caf50);
+}

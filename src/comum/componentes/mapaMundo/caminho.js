@@ -46,3 +46,13 @@ export function pedraDoEndereco(texto, totalDePedras) {
   const n = Number(texto)
   return texto && Number.isInteger(n) && n >= 0 && n < totalDePedras ? n : null
 }
+
+/**
+ * A imagem da mascote de costas numa pedra: se o nível (o `alvo`, ex.: o
+ * canteiro) fica à direita dela e o mundo tem `mascoteDireita` (ex.: o Panda
+ * com o regador na mão direita), é essa; senão, a `mascote`.
+ */
+export function imagemDeCostas(mundo, pedra) {
+  const aDireita = Boolean(pedra?.alvo) && pedra.alvo.x > pedra.x
+  return aDireita && mundo.mascoteDireita ? mundo.mascoteDireita : mundo.mascote
+}

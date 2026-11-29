@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
+  abrirTudo,
   estrelasDosNiveis,
   estrelasVazias,
   nivelAtual,
   nivelEstaAberto,
+  nivelSeguinte,
   nivelEstaCompleto,
+  podeJogarNivel,
   repararEstrelasDosNiveis,
   somarEstrelasAoNivel,
 } from './mundos'
@@ -93,5 +96,31 @@ describe('somarEstrelasAoNivel', () => {
     expect(somarEstrelasAoNivel(p, 'sapo', 1, 0)).toBe(p)
     expect(somarEstrelasAoNivel(p, 'sapo', 11, 5)).toBe(p)
     expect(somarEstrelasAoNivel(p, 'sapo', 1, 2.5)).toBe(p)
+  })
+})
+
+describe('níveis que não existem numa dificuldade (ex.: o 6 no Fácil)', () => {
+  const cinco = [100, 100, 100, 100, 100, 0, 0, 0, 0, 0]
+  it('o nível saltado não abre, e o seguinte abre com o de antes dele', () => {
+    expect(nivelEstaAberto(cinco, 6, [6])).toBe(false)
+    expect(nivelEstaAberto(cinco, 7, [6])).toBe(true)
+    expect(nivelEstaAberto(cinco, 7)).toBe(false)
+    expect(nivelSeguinte(5, [6])).toBe(7)
+    expect(nivelSeguinte(5)).toBe(6)
+  })
+})
+
+describe('abrir todos os níveis (Definições, só para adultos)', () => {
+  const abertos = (p, mascote) => [1, 2, 5, 10, 11].map((n) => podeJogarNivel(p, mascote, n))
+
+  it('por omissão estão fechados; abrir e fechar só muda essa mascote e não mexe nas estrelas', () => {
+    const p = criarProgresso('facil')
+    expect(abertos(p, 'panda')).toEqual([true, false, false, false, false])
+    const aberto = repararProgresso(JSON.parse(JSON.stringify(abrirTudo(p, 'panda', true))))
+    // (o 5 não existe no Fácil do Panda)
+    expect(abertos(aberto, 'panda')).toEqual([true, true, false, true, false])
+    expect(abertos(aberto, 'sapo')).toEqual([true, false, false, false, false])
+    expect(estrelasDosNiveis(somarEstrelasAoNivel(aberto, 'panda', 10, 5), 'panda')[9]).toBe(5)
+    expect(abrirTudo(aberto, 'panda', false)).toEqual(p)
   })
 })

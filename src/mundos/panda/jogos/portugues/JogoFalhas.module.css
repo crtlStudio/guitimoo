@@ -1,0 +1,187 @@
+/*
+ * A palavra em puzzle. Medidas em cqw (1% da largura da imagem; a altura é
+ * 56.25cqw). Em cima, o cartão com a imagem e a palavra; por baixo, o monte das
+ * peças (os sítios e o tamanho vêm de regras/falhas.js).
+ */
+
+.cartao {
+  position: absolute;
+  left: 0;
+  right: 0;
+  --cana: 1.7cqw; /* a grossura das canas de bambu */
+  top: 9.4cqw; /* abaixo do contador de estrelas (com a ponta das canas) */
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0.9cqw 2.2cqw 1.3cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6cqw;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  background: #fffdf6;
+  border-radius: 0.8cqw;
+  box-shadow: 0 0.6cqw 1.6cqw rgba(0, 0, 0, 0.2);
+}
+
+.imagem {
+  font-size: 8cqw;
+  line-height: 1;
+}
+
+/* As peças encaixam umas nas outras (a orelha da última sai para a direita) */
+.palavra {
+  display: flex;
+  padding-right: 1.6cqw;
+}
+
+/* Cada peça da palavra */
+.lugar {
+  --base: transparent;
+  --fundo: #fff6df;
+  display: block;
+}
+
+/* As que faltam: só o contorno */
+.falta {
+  --fundo: #e3edc8;
+  --borda: #6fa53a;
+}
+
+.encontrada {
+  --fundo: #4caf50;
+  --borda: #2e7d32;
+  --tinta: #fff;
+}
+
+/* ---------- O monte das peças soltas ---------- */
+/* O z-index isola o das peças (que sobe cada vez que se pega numa) */
+.monte {
+  position: absolute;
+  inset: 1cqw;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Só o desenho da peça apanha o toque, não o quadrado à volta */
+.peca {
+  position: absolute;
+  margin: -1cqw; /* o recuo do .monte */
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.peca path {
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.peca:active {
+  cursor: grabbing;
+}
+
+/* ---------- O balão da mascote: em cima à direita, ao lado da imagem ---------- */
+.mensagem.mensagem {
+  position: absolute;
+  right: 2%;
+  top: 9cqw;
+  z-index: 6;
+  max-width: 24cqw;
+  font-size: max(0.72rem, 1.7cqw);
+  white-space: normal;
+  pointer-events: none;
+}
+
+/* ---------- A moldura de bambu do cartão ---------- */
+/* Cada cana: a luz ao longo da grossura e os nós de tantos em tantos cqw */
+.cana {
+  --nos: 90deg; /* a direção da cana (as de pé mudam-na) */
+  --luz: 180deg;
+  position: absolute;
+  border-radius: 999px;
+  background:
+    repeating-linear-gradient(
+      var(--nos),
+      transparent 0 6.6cqw,
+      rgba(44, 84, 18, 0.75) 6.6cqw 6.85cqw,
+      rgba(231, 245, 176, 0.85) 6.85cqw 7.1cqw,
+      transparent 7.1cqw 7.4cqw
+    ),
+    linear-gradient(var(--luz), #79ad3c 0%, #cfe88a 28%, #9ccc56 50%, #6a9e33 78%, #467a1e 100%);
+  box-shadow:
+    0 0 0 max(1px, 0.12cqw) #3f6b1c,
+    0 0.35cqw 0.6cqw rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+/* As canas ficam centradas nas bordas e as pontas passam um pouco dos cantos */
+.cima,
+.baixo {
+  left: -1.8cqw;
+  right: -1.8cqw;
+  height: var(--cana);
+}
+
+.cima {
+  top: calc(var(--cana) / -2);
+}
+
+.baixo {
+  bottom: calc(var(--cana) / -2);
+}
+
+.esquerda,
+.direita {
+  --nos: 180deg;
+  --luz: 90deg;
+  top: -1.5cqw;
+  bottom: -1.5cqw;
+  width: var(--cana);
+}
+
+.esquerda {
+  left: calc(var(--cana) / -2);
+}
+
+.direita {
+  right: calc(var(--cana) / -2);
+}
+
+/* A corda que ata as canas em cada canto */
+.corda {
+  position: absolute;
+  width: 2cqw;
+  height: 2cqw;
+  translate: -50% -50%;
+  rotate: 45deg;
+  border-radius: 0.5cqw;
+  background: repeating-linear-gradient(90deg, #e0bd85 0 0.3cqw, #a9793f 0.3cqw 0.45cqw);
+  box-shadow: 0 0 0 max(1px, 0.1cqw) #7d5426;
+  pointer-events: none;
+}
+
+.corda:nth-of-type(5) {
+  left: 0;
+  top: 0;
+}
+
+.corda:nth-of-type(6) {
+  left: 100%;
+  top: 0;
+  rotate: -45deg;
+}
+
+.corda:nth-of-type(7) {
+  left: 0;
+  top: 100%;
+  rotate: -45deg;
+}
+
+.corda:nth-of-type(8) {
+  left: 100%;
+  top: 100%;
+}

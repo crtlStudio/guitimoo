@@ -1,13 +1,78 @@
+/* O botão é a coluna toda de cada mascote: a temática por cima da cabeça, a
+   mascote (que está na imagem) e o nome na relva, por baixo dos pés.
+   (cqw = 1% da largura da imagem) */
 .botao {
-  /* Por cima da cabeça de cada mascote, no céu, em % da imagem
-     (cqw = 1% da largura da imagem) */
   position: absolute;
-  bottom: 55%;
+  bottom: 1cqw;
+  transform: translateX(-50%);
+  width: 20.5cqw;
+  height: 33.6cqw; /* até ao cimo da cabeça */
+  padding: 0;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s;
+}
+
+.botao:active {
+  transform: translateX(-50%) scale(0.96);
+}
+
+/* Centro de cada mascote na imagem, e as cores da sua temática */
+.sapo { left: 16%; --clara: #8ad35c; --cor: #43a02f; --escura: #2a6e1c; }
+.panda { left: 38.5%; --clara: #ff9cc4; --cor: #e4558f; --escura: #a62e61; }
+.coruja { left: 61.5%; --clara: #b594ee; --cor: #7c52c8; --escura: #4f2f8d; }
+.tartaruga { left: 82.5%; --clara: #ffc05a; --cor: #ee8a1c; --escura: #a85a08; }
+
+/* A temática: um balão brilhante, com o bico a apontar para a mascote */
+.tema {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 1.2cqw);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 20cqw;
+  box-sizing: border-box;
+  padding: 0.9cqw 1.5cqw 1cqw;
+  font-size: max(0.7rem, 2.1cqw);
+  line-height: 1.15;
+  text-wrap: balance;
+  color: #fff;
+  text-shadow: 0 0.1em 0.15em var(--escura);
+  background:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 45%),
+    linear-gradient(to bottom, var(--clara), var(--cor));
+  border: max(2px, 0.35cqw) solid #fff;
+  border-radius: 1.8cqw;
+  box-shadow: 0 0.5cqw 0 var(--escura), 0 0.9cqw 1.4cqw rgba(0, 0, 0, 0.3);
+}
+
+/* O bico: um quadradinho rodado */
+.tema::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -1.1cqw;
+  width: 1.5cqw;
+  height: 1.5cqw;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--cor);
+  border: solid #fff;
+  border-width: 0 max(2px, 0.35cqw) max(2px, 0.35cqw) 0;
+}
+
+/* O nome */
+.nome {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
   transform: translateX(-50%);
   width: 19cqw;
   box-sizing: border-box;
   padding: 0.7cqw 0.6cqw;
-  font-family: 'Fredoka', system-ui, sans-serif;
   font-size: max(0.85rem, 2.3cqw);
   font-weight: 600;
   line-height: 1.05;
@@ -16,14 +81,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-decoration: none;
-  cursor: pointer;
 
   /* Efeito vidro */
   background: linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.35),
-    rgba(255, 255, 255, 0.12)
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 255, 255, 0.28)
   );
   -webkit-backdrop-filter: blur(8px) saturate(140%);
   backdrop-filter: blur(8px) saturate(140%);
@@ -46,26 +109,14 @@
     -0.05em 0 0 var(--contorno),
     0.05em 0 0 var(--contorno),
     0 0.12em 0.1em rgba(0, 0, 0, 0.3);
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.1s;
 }
-
-.botao:active {
-  transform: translateX(-50%) scale(0.94);
-}
-
-/* Centro de cada mascote na imagem */
-.sapo { left: 16%; }
-.panda { left: 38.5%; }
-.coruja { left: 61.5%; }
-.tartaruga { left: 82.5%; }
 
 .linha {
   white-space: nowrap;
 }
 
-/* A mascote escolhida: contorno dourado e uma estrela */
-.ativa {
+/* A mascote escolhida: contorno dourado no nome e uma estrela */
+.ativa .nome {
   border: max(2px, 0.35cqw) solid #f5c96a;
 }
 

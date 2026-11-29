@@ -2,22 +2,26 @@ import { motion } from 'motion/react'
 import { useState, useSyncExternalStore } from 'react'
 import { inscrever as inscreverEstrelas, totalAtual } from '../estrelas'
 import { apagarProgresso, mudarProgresso } from '../progresso/estado'
-import { NIVEIS_POR_MUNDO, apagarNivel, estrelasDosNiveis } from '../progresso/mundos'
+import { NIVEIS_POR_MUNDO, abrirTudo, apagarNivel, estrelasDosNiveis, tudoAberto } from '../progresso/mundos'
 import { perfilAtivo, resumoDoProgresso } from '../progresso/progresso'
 import { porExtenso } from '../progresso/textos'
 import { MASCOTES } from '../progresso/config'
+import CabecaMascote from './CabecaMascote'
 import { useProgresso } from './useProgresso'
 import styles from './ApagarProgresso.module.css'
 
 /**
- * Apagar o progresso, só para adultos (dentro da janela das Definições).
+ * A parte só para adultos (dentro da janela das Definições): abrir ou fechar
+ * todos os níveis do mundo de cada mascote, e apagar o progresso.
  * Passos:
  * 1. 'adulto': escrever um número que aparece por extenso ("setenta e três").
  *    Quem ainda não lê não passa daqui.
- * 2. 'escolher': apagar tudo, ou só um nível do mundo da mascote escolhida
+ * 2. 'menu': um interruptor por mascote com mundo (tudo aberto / tudo fechado,
+ *    por omissão fechado; não mexe nas estrelas) e o botão para apagar.
+ * 3. 'escolher': apagar tudo, ou só um nível do mundo da mascote escolhida
  *    (escolhe-se a mascote e o nível, ex.: o nível 2 da Ilha do Sapo; os
  *    níveis a seguir também se apagam).
- * 3. 'confirmar' (tudo) ou 'confirmarNivel': mostra o que se vai perder;
+ * 4. 'confirmar' (tudo) ou 'confirmarNivel': mostra o que se vai perder;
  *    "Cancelar" é o botão grande.
  * Tudo: apaga as estrelas, as peças, os projetos e o total ⭐ (o nível de
  * dificuldade e a mascote ficam). Um nível: só as estrelas desse nível e dos seguintes.
@@ -41,7 +45,7 @@ function ApagarProgresso({ numero, aoCancelar, aoApagar }) {
   function verificar(evento) {
     evento.preventDefault() // o formulário não recarrega a página
     if (Number(escrito.trim()) === numero) {
-      setPasso('escolher')
+      setPasso('menu')
     } else {
       setErrou((n) => n + 1)
       setEscrito('')
@@ -63,6 +67,45 @@ function ApagarProgresso({ numero, aoCancelar, aoApagar }) {
   // Apagar o nível N apaga também os seguintes: as estrelas que se perdem
   const aPerder = (n) => doMundo.slice(n - 1).reduce((soma, e) => soma + e, 0)
 
+  if (passo === 'menu') {
+    return (
+      <div className={styles.caixa}>
+        <h2 className={styles.titulo}>🔒 Só para adultos</h2>
+        <p className={styles.frase}>Os níveis de cada mascote:</p>
+        {MASCOTES.filter((m) => m.mundo).map((m) => {
+          const aberto = progresso ? tudoAberto(progresso, m.id) : false
+          return (
+            <button
+              key={m.id}
+              type="button"
+              role="switch"
+              aria-checked={aberto}
+              className={`${styles.interruptor} ${aberto ? styles.ligado : ''}`}
+              onClick={() => mudarProgresso((p) => abrirTudo(p, m.id, !aberto))}
+            >
+              <span>
+                <span className={styles.cabeca} aria-hidden="true">
+                  <CabecaMascote mascote={m} />
+                </span>{' '}
+                {m.nome}
+              </span>
+              <span>{aberto ? '🔓 Desbloqueados' : '🔒 Bloqueados'}</span>
+            </button>
+          )
+        })}
+        <p className={styles.nota}>Bloqueados: cada nível abre com 100 ⭐ no anterior. As estrelas não se perdem.</p>
+        <div className={styles.botoes}>
+          <button type="button" className={styles.cancelar} onClick={aoCancelar}>
+            Pronto
+          </button>
+          <button type="button" className={styles.apagar} onClick={() => setPasso('escolher')}>
+            🗑️ Apagar o progresso
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   if (passo === 'escolher') {
     return (
       <div className={styles.caixa}>
@@ -80,7 +123,10 @@ function ApagarProgresso({ numero, aoCancelar, aoApagar }) {
               className={`${styles.mascote} ${m.id === mascoteId ? styles.mascoteEscolhida : ''}`}
               onClick={() => setMascoteId(m.id)}
             >
-              <span aria-hidden="true">{m.emoji}</span> {m.nome}
+              <span className={styles.cabeca} aria-hidden="true">
+                <CabecaMascote mascote={m} />
+              </span>{' '}
+              {m.nome}
             </button>
           ))}
         </div>
@@ -114,7 +160,7 @@ function ApagarProgresso({ numero, aoCancelar, aoApagar }) {
         )}
 
         <div className={styles.botoes}>
-          <button type="button" className={styles.cancelar} onClick={aoCancelar} autoFocus>
+          <button type="button" className={styles.cancelar} onClick={() => setPasso('menu')} autoFocus>
             Cancelar
           </button>
           <button type="button" className={styles.apagar} onClick={() => setPasso('confirmar')}>
@@ -160,7 +206,7 @@ function ApagarProgresso({ numero, aoCancelar, aoApagar }) {
 
   if (passo === 'adulto') {
     return (
-      <form className={styles.caixa} onSubmit={verificar}>
+      <form className={`${styles.caixa} ${styles.adulto}`} onSubmit={verificar}>
         <h2 className={styles.titulo}>🔒 Só para adultos</h2>
         <label className={styles.frase} htmlFor="apagar-numero">
           Para continuar, escreve em algarismos o número:

@@ -120,6 +120,40 @@
   outline-offset: 3px;
 }
 
+/* ---------- Abrir ou fechar todos os níveis de uma mascote ---------- */
+.interruptor {
+  width: min(26em, 100%);
+  min-height: 44px;
+  padding: 0.3em 1em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  font: inherit;
+  font-size: clamp(0.85rem, 4vh, 1.1rem);
+  color: #5a3912;
+  cursor: pointer;
+  background: #fffdf6;
+  border: 2px solid #e8d9b5;
+  border-radius: 999px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cabeca {
+  font-size: 1.5em;
+  line-height: 1;
+}
+
+.ligado {
+  background: #dff3d6;
+  border-color: #4caf50;
+}
+
+.interruptor:focus-visible {
+  outline: 3px solid #5a3912;
+  outline-offset: 3px;
+}
+
 /* ---------- Apagar só um nível do mundo da mascote ---------- */
 .niveis {
   display: flex;
@@ -250,4 +284,40 @@
     padding: 0.25em 1.1em;
     font-size: 0.9rem;
   }
+}
+
+/* ---------- O ecrã do número: tudo mais pequeno ---------- */
+.adulto {
+  gap: 4px;
+}
+
+.adulto .titulo {
+  font-size: 0.9rem;
+}
+
+.adulto .frase {
+  gap: 2px;
+  font-size: 0.75rem;
+}
+
+.adulto .campo {
+  min-height: 32px;
+  font-size: 1.05rem;
+  border-width: 2px;
+  border-radius: 10px;
+}
+
+.adulto .botoes {
+  margin-top: 4px;
+}
+
+.adulto .cancelar,
+.adulto .continuar {
+  min-height: 32px;
+  padding: 0.2em 1em;
+  font-size: 0.8rem;
+}
+
+.adulto .continuar {
+  border-width: 2px;
 }

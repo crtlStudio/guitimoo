@@ -9,13 +9,14 @@ const CABECAS = Object.fromEntries(
 )
 
 /**
- * A cabeça da mascote ativa, pequenina (no balão, no fim do jogo, no
+ * A cabeça de uma mascote (por omissão, a ativa), pequenina (no balão, no fim do jogo, no
  * caminho das Horas). Ocupa o lugar de um emoji: o tamanho vem do
  * font-size de quem a põe. Sem imagem, mostra o emoji da mascote
  * (e, antes de escolher mascote, uma ⭐). É só decoração.
  */
-function CabecaMascote() {
-  const mascote = useMascoteAtiva()
+function CabecaMascote({ mascote: outra }) {
+  const ativa = useMascoteAtiva()
+  const mascote = outra ?? ativa
   const imagem = mascote && CABECAS[mascote.id]
   if (!imagem) return mascote?.emoji ?? '⭐'
   return <img className={styles.imagem} src={imagem} alt="" draggable="false" />

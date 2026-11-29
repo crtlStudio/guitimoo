@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
-import { ESTRELAS_PARA_PASSAR, estrelasDosNiveis } from '../progresso/mundos'
+import { ESTRELAS_PARA_PASSAR, estrelasDosNiveis, niveisSaltados, nivelSeguinte } from '../progresso/mundos'
+import { imagemDeCostas } from './mapaMundo/caminho'
 import trofeu from '../imagens/icones_gerais/trofeu.png'
 import { useProgresso } from './useProgresso'
 import styles from './FaltaParaNivel.module.css'
@@ -67,7 +68,8 @@ function FaltaParaNivel({ mapa, numero }) {
   // A jogar o nível N, o sapo está na pedra N (como no mapa) e salta para a
   // pedra do nível seguinte: é para lá que vai quando passar este nível
   const de = pedra(numero)
-  const para = pedra(numero + 1)
+  const seguinte = nivelSeguinte(numero, niveisSaltados(progresso, mapa.id))
+  const para = pedra(seguinte)
   if (!de) return null
   // O último nível: não há pedra seguinte, há o troféu
   if (!para) {
@@ -135,11 +137,11 @@ function FaltaParaNivel({ mapa, numero }) {
       <p className={styles.texto}>
         {completo ? (
           <>
-            🔓 O <strong>nível {numero + 1}</strong> já está aberto!
+            🔓 O <strong>nível {seguinte}</strong> já está aberto!
           </>
         ) : (
           <>
-            {faltam === 1 ? 'Falta' : 'Faltam'} <strong>{faltam} ⭐</strong> para o nível {numero + 1}!
+            {faltam === 1 ? 'Falta' : 'Faltam'} <strong>{faltam} ⭐</strong> para o nível {seguinte}!
           </>
         )}
       </p>
@@ -167,7 +169,7 @@ function FaltaParaNivel({ mapa, numero }) {
           {/* O sapo a saltar de uma pedra para a outra */}
           <motion.img
             className={styles.mascote}
-            src={mapa.mascote}
+            src={imagemDeCostas(mapa, de)}
             alt=""
             draggable="false"
             initial={{ opacity: 0 }}

@@ -1,0 +1,120 @@
+/*
+ * Palavras cruzadas. Medidas em cqw (1% da largura da imagem; a altura é 56.25cqw).
+ */
+.abecedario {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  top: 8.4cqw; /* abaixo do contador de estrelas */
+  display: grid;
+  grid-template-columns: repeat(13, 5.6cqw);
+  grid-auto-rows: 4.9cqw;
+  gap: 0.5cqw;
+  z-index: 1; /* a letra que se arrasta passa por cima da grelha */
+}
+
+.letra {
+  padding: 0;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 3.1cqw;
+  line-height: 1;
+  color: #fff;
+  background: linear-gradient(to bottom, #5aa0ea, #2f80d8);
+  border: max(1.5px, 0.25cqw) solid #fff;
+  border-radius: 1cqw;
+  box-shadow: 0 0.3cqw 0.5cqw rgba(0, 0, 0, 0.3);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Cinco cores, para o abecedário ficar alegre */
+.letra:nth-child(5n + 2) {
+  background: linear-gradient(to bottom, #f4a63c, #e0821a);
+}
+
+.letra:nth-child(5n + 3) {
+  background: linear-gradient(to bottom, #f07fae, #d9528a);
+}
+
+.letra:nth-child(5n + 4) {
+  background: linear-gradient(to bottom, #73bd55, #4a9a2f);
+}
+
+.letra:nth-child(5n + 5) {
+  background: linear-gradient(to bottom, #a680dd, #7d52c0);
+}
+
+/* ---------- A grelha, ao meio, por baixo do abecedário ---------- */
+.espaco {
+  position: absolute;
+  left: 2cqw;
+  right: 2cqw;
+  top: 19.6cqw;
+  bottom: 1cqw;
+  display: grid;
+  place-items: center;
+}
+
+.grelha {
+  display: grid;
+  grid-template-rows: repeat(var(--linhas), var(--casa));
+  grid-template-columns: repeat(var(--colunas), var(--casa));
+}
+
+.casa {
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: calc(var(--casa) * 0.66);
+  line-height: 1;
+  color: #5a3912;
+  background: #fffdf6;
+  border: max(1px, 0.15cqw) solid #7a5a2e;
+}
+
+.certa {
+  color: #fff;
+  background: #4caf50;
+}
+
+.numero {
+  position: absolute;
+  left: 0.3cqw;
+  top: 0.2cqw;
+  font-size: calc(var(--casa) * 0.28);
+  color: #b03a2e;
+}
+
+.certa .numero {
+  color: #fff;
+}
+
+/* ---------- Os desenhos, numa casa antes da 1.ª letra ---------- */
+.imagem {
+  margin: 0.15cqw;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--casa) * 0.66);
+  line-height: 1;
+  background: #fffdf6;
+  border: max(1.5px, 0.25cqw) solid #7cb342;
+  border-radius: 0.9cqw;
+}
+
+.feita {
+  background: #cdebc4;
+  border-color: #4caf50;
+}
+
+/* Em cima à direita, ao lado do contador */
+.mensagem.mensagem {
+  position: absolute;
+  right: 9cqw;
+  top: 2cqw;
+  font-size: max(0.7rem, 1.7cqw);
+}

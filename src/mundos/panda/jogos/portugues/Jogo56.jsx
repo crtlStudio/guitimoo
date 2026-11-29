@@ -2,25 +2,30 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import palavras from '../../dados/palavras.json'
 import { gerarGrelha } from './regras/grelha'
-import { proximaPalavra } from './regras/memoria'
+import { palavraNova } from './regras/ultimasPalavras'
 import BalaoMascote from '../../../../comum/componentes/BalaoMascote'
 import Festa from '../../../../comum/componentes/Festa'
 import ImagemPalavra from '../../../../comum/componentes/ImagemPalavra'
 import Grelha from './Grelha'
 import styles from './Jogo56.module.css'
 
-const LISTA = palavras['5-6'] // [{ palavra: 'GATO', emoji: '🐱' }, ...]
-const TODAS = LISTA.map((p) => p.palavra)
+// A grelha de cada nível: as palavras ([{ palavra: 'GATO', emoji: '🐱' }, ...]),
+// o saco de onde saem e o lado da grelha. No Fácil, palavras pequenas em 4x4.
+const NIVEIS = {
+  '3-4': { lista: palavras['3-4'].filter((p) => p.palavra.length <= 4), saco: 'sopa-3-4', tamanho: 4 },
+  '5-6': { lista: palavras['5-6'], saco: '5-6', tamanho: 6 },
+}
 const ESPERA_DEPOIS_DE_ACERTAR = 1800 // milissegundos até à palavra seguinte
 
 /**
- * Jogo dos 5–6 anos: encontrar a palavra (mostrada com emoji) na grelha 6x6.
+ * A sopa de letras com uma palavra (mostrada com emoji): no Médio, numa
+ * grelha 6x6; no Fácil (na Floresta do Panda), numa 4x4.
  * Uma ronda só (uma grelha): no fim chama aoProxima().
  * Props: aoAcertar() e aoErrar() — avisam a página (sons e estrelas);
  * aoProxima() — passar à ronda seguinte (a página sorteia o jogo);
  * contador — o contador de estrelas, que fica por baixo do cartão da palavra.
  */
-function Jogo56({ aoAcertar, aoErrar: avisarErro, aoProxima, contador }) {
+function Jogo56({ aoAcertar, aoErrar: avisarErro, aoProxima, contador, escalao = '5-6' }) {
   // A ronda: { palavra, emoji, letras } (null enquanto carrega)
   const [ronda, setRonda] = useState(null)
   // Palavras encontradas nesta ronda: [{ palavra, celulas }]
@@ -36,12 +41,13 @@ function Jogo56({ aoAcertar, aoErrar: avisarErro, aoProxima, contador }) {
   useEffect(() => {
     if (jaComecou.current) return
     jaComecou.current = true
-    proximaPalavra('5-6', TODAS).then((palavra) => {
-      const { emoji } = LISTA.find((p) => p.palavra === palavra)
-      const { letras } = gerarGrelha({ tamanho: 6, palavras: [palavra], direcoes: ['horizontal'] })
+    const { lista, saco, tamanho } = NIVEIS[escalao] ?? NIVEIS['5-6']
+    palavraNova(saco, lista.map((p) => p.palavra)).then((palavra) => {
+      const { emoji } = lista.find((p) => p.palavra === palavra)
+      const { letras } = gerarGrelha({ tamanho, palavras: [palavra], direcoes: ['horizontal'] })
       setRonda({ palavra, emoji, letras })
     })
-  }, [])
+  }, [escalao])
 
   // Ao sair do jogo, cancela a passagem automática para a ronda seguinte
   useEffect(() => () => clearTimeout(temporizador.current), [])

@@ -1,0 +1,16 @@
+{
+  "5-6": [
+    "SOL", "LUA", "MAR", "RIO", "MEL", "OVO", "UVA", "GATO",
+    "PATO", "SAPO", "RATO", "LOBO", "URSO", "VACA", "FOCA", "GALO",
+    "BOLO", "BOLA", "FLOR", "ROSA", "CASA", "COPO", "DADO", "FADA",
+    "ILHA", "PERA", "SINO", "MALA", "MOTA", "FOGO", "RAIO"
+  ],
+  "7-8": [
+    "TIGRE", "ZEBRA", "POLVO", "PANDA", "LIVRO", "NUVEM", "CHUVA", "VENTO",
+    "PRAIA", "MILHO", "BANANA", "TOMATE", "GIRAFA", "MACACO", "COELHO", "OVELHA",
+    "CAVALO", "ABELHA", "CORUJA", "BALEIA", "SAPATO", "ESCOLA", "JANELA", "PINCEL",
+    "TRATOR", "GELADO", "COLHER", "ESCADA", "TIJOLO", "PIJAMA", "CENOURA", "LARANJA",
+    "MORANGO", "ESTRELA", "MARTELO", "COMBOIO", "CASTELO", "FOGUETE", "PINGUIM", "FORMIGA",
+    "CARACOL", "MORCEGO"
+  ]
+}

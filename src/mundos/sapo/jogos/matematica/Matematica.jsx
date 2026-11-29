@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { pararEfeito, tocarEfeito } from '../../../../comum/audio/efeitos'
 import { useMusicaPagina } from '../../../../comum/audio/musica'
-import FogoDeArtificio from '../../../../comum/componentes/mapaMundo/FogoDeArtificio'
+import { useFestaDeNivel } from '../../../../comum/componentes/mapaMundo/useFestaDeNivel'
 import ContadorEstrelas from '../../../../comum/componentes/ContadorEstrelas'
 import FimDeJogo from '../../../../comum/componentes/FimDeJogo'
 import PaginaJogo from '../../../../comum/componentes/PaginaJogo'
@@ -9,7 +8,7 @@ import { useJogo } from '../../../../comum/componentes/useJogo'
 import { useEscalao } from '../../../../comum/componentes/useProgresso'
 import { TIPOS, sortearTipo } from '../../../../comum/sorteio/rodizio'
 import musica from '../../sons/musica-matematica.m4a'
-import fundo from '../../imagens/fundo.webp'
+import fundo from '../../imagens/matematica_fundo_2.webp'
 import Instrucoes from './Instrucoes'
 import Jogo34 from './Jogo34'
 import JogoCartao from './JogoCartao'
@@ -28,9 +27,6 @@ import JogoQuantidades from './JogoQuantidades'
 
 // Um jogo são 5 perguntas (se não disserem outro número: ver a prop `perguntas`)
 const PERGUNTAS = 5
-
-/** Quanto dura a festa (fogo e som) de passar de nível a meio do jogo, em segundos. */
-const FOGO_A_MEIO = 2
 
 /** Os mini-jogos que só existem em algumas idades (os outros existem em todas). */
 const IDADES_DE = { cartao: IDADES_DO_CARTAO, casinha: IDADES_DA_CASINHA }
@@ -109,27 +105,14 @@ function Matematica({ tipos = TIPOS, voltar = '/jogos', aoGanharEstrelas, semPec
   const tiposDaIdade = daIdade.length > 0 ? daIdade : tipos === TIPOS ? TIPOS : ['balanca']
   const [aJogar, setAJogar] = useState(false) // false = a mostrar as instruções
   // O jogo atual: perguntas, estrelas e fim (igual em todos os jogos)
-  // Se as estrelas deste jogo completarem um nível do mundo, o aviso devolve
-  // { numero, ultimo }: guarda-se para o ecrã do fim ("Passaste de nível!")
-  const [passouDeNivel, setPassouDeNivel] = useState(null)
-  // Chegou às 100 a meio do jogo: fogo de artifício e o seu som durante 2 s
-  // (no fim do jogo, o "Passaste de nível!" tem a sua festa)
-  const [fogo, setFogo] = useState(0)
-  const aoGanhar = (quantas) => {
-    const passou = aoGanharEstrelas?.(quantas)
-    if (!passou) return
-    setPassouDeNivel(passou)
-    if (!jogo.fim) setFogo((f) => f + 1)
-  }
-  useEffect(() => {
-    if (!fogo) return
-    tocarEfeito('fogo')
-    const baixar = setTimeout(() => pararEfeito('fogo', 400), (FOGO_A_MEIO - 0.4) * 1000)
-    return () => clearTimeout(baixar)
-  }, [fogo])
-  const jogo = useJogo(perguntas ?? PERGUNTAS, 'matematica', { aoGanharEstrelas: aoGanhar, semPecas })
+  // (ao completar um nível do mundo: a festa a meio do jogo e o "Passaste de nível!" no fim)
+  const festa = useFestaDeNivel(aoGanharEstrelas)
+  const jogo = useJogo(perguntas ?? PERGUNTAS, 'matematica', {
+    aoGanharEstrelas: (quantas) => festa.aoGanhar(quantas, jogo.fim),
+    semPecas,
+  })
   const jogarOutraVez = () => {
-    setPassouDeNivel(null)
+    festa.limpar()
     jogo.recomecar()
   }
 
@@ -142,11 +125,7 @@ function Matematica({ tipos = TIPOS, voltar = '/jogos', aoGanharEstrelas, semPec
       <ContadorEstrelas placar={aJogar ? jogo.placar : null} ganho={jogo.ganho} nivelDoMundo={nivelDoMundo} />
 
       {/* Passou de nível a meio do jogo: 2 s de fogo de artifício, sem apanhar toques */}
-      {fogo > 0 && !jogo.fim && (
-        <div style={{ position: 'absolute', inset: 0, zIndex: 4, overflow: 'hidden', pointerEvents: 'none' }}>
-          <FogoDeArtificio key={fogo} duracao={FOGO_A_MEIO} />
-        </div>
-      )}
+      {!jogo.fim && festa.fogo}
       {jogo.fim && (
         <FimDeJogo
           placar={jogo.placar}
@@ -154,7 +133,7 @@ function Matematica({ tipos = TIPOS, voltar = '/jogos', aoGanharEstrelas, semPec
           aoJogarOutraVez={jogarOutraVez}
           voltar={voltar}
           semPecas={semPecas}
-          passouDeNivel={passouDeNivel}
+          passouDeNivel={festa.passouDeNivel}
           nivelDoMundo={nivelDoMundo}
         />
       )}

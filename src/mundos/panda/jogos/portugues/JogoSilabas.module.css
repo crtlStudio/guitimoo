@@ -1,0 +1,165 @@
+/* Conta as sílabas: o balão, os botões e a mensagem são os do Jogo34. */
+.imagem {
+  font-size: 10cqw;
+  line-height: 1;
+}
+
+.palavra {
+  display: flex;
+  gap: 1cqw;
+  font-size: max(1.4rem, 5cqw);
+  line-height: 1.25;
+  color: #5a3912;
+  white-space: nowrap;
+}
+
+/* Cada sílaba, depois de acertar */
+.silaba {
+  padding: 0 1cqw;
+  color: #fff;
+  background: #4caf50;
+  border-radius: 1.2cqw;
+}
+
+.numeros.numeros {
+  left: 0;
+  width: 100%;
+}
+
+/* Por baixo do balão, que pode ser largo (as palavras compridas divididas) */
+.mensagem.mensagem {
+  top: auto;
+  bottom: 27%;
+}
+
+/* Os números: bolas de cores, com brilho em cima e sombra em baixo */
+.bola.bola {
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  text-shadow: 0 0.3cqw 0.4cqw rgba(0, 0, 0, 0.45);
+  background:
+    radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.75) 0 6%, transparent 30%),
+    radial-gradient(circle at 40% 32%, var(--cor) 45%, color-mix(in srgb, var(--cor), #000 35%) 100%);
+  box-shadow: 0 0.6cqw 0.9cqw rgba(0, 0, 0, 0.4);
+}
+
+/* A certa fica verde, com um anel branco */
+.bola.certa {
+  --cor: #4caf50 !important; /* ganha à cor que vem do JSX */
+  box-shadow:
+    0 0 0 0.6cqw #fff,
+    0 0.6cqw 1.4cqw 0.4cqw rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Formar as sílabas (Difícil) ---------- */
+/* As bolas, em coluna à esquerda, por baixo do botão voltar */
+.naEsquerda.naEsquerda {
+  left: 2.5cqw;
+  bottom: auto;
+  top: 11cqw;
+  width: 7cqw;
+  flex-direction: column;
+  gap: 1.2cqw;
+}
+
+.naEsquerda .bola {
+  width: 7cqw;
+  min-width: 0;
+  font-size: 4.4cqw;
+}
+
+/* As letras da palavra, para arrastar */
+.emLetras {
+  gap: 0.4cqw;
+}
+
+.letra,
+.semLetra {
+  width: 5.4cqw;
+  height: 6.2cqw;
+}
+
+.letra {
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font: inherit;
+  font-size: 4.6cqw;
+  line-height: 1;
+  color: #5a3912;
+  background: #fff3cf;
+  border: max(2px, 0.3cqw) solid #f5c96a;
+  border-radius: 1.2cqw;
+  box-shadow: 0 0.4cqw 0 #c9912f;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* As caixas das sílabas, em baixo, à direita das bolas */
+.caixas {
+  position: absolute;
+  left: 12cqw;
+  right: 3cqw;
+  bottom: 4cqw;
+  display: flex;
+  justify-content: center;
+  gap: 1.4cqw;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+}
+
+.caixa {
+  flex: 1;
+  max-width: 19cqw;
+  height: 14cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  flex-wrap: wrap;
+  gap: 0.4cqw;
+  box-sizing: border-box;
+  font-size: 5.4cqw;
+  line-height: 1;
+  color: #5a3912;
+  background: rgba(255, 253, 246, 0.88);
+  border: max(3px, 0.5cqw) dashed #6fa53a;
+  border-radius: 1.8cqw;
+}
+
+.cheia {
+  color: #fff;
+  background: #4caf50;
+  border: max(3px, 0.5cqw) solid #2e7d32;
+}
+
+/* Todas as letras postas, mas esta caixa não está certa */
+.errada {
+  border-color: #e5483f;
+}
+
+/* A letra que sai desta caixa passa por cima das outras caixas e do cartão */
+.caixa:active {
+  z-index: 2;
+}
+
+.caixa .letra {
+  width: 4.4cqw;
+  height: 5.2cqw;
+  font-size: 3.8cqw;
+}
+
+/* Entre o cartão e as caixas */
+.mensagem.mensagemEmCima {
+  bottom: 19.5cqw;
+  padding-block: 0.2cqw;
+  font-size: max(0.65rem, 1.4cqw);
+}
+
+/* A letra que se arrasta passa por cima das caixas */
+.balaoPorCima {
+  z-index: 1; /* abaixo do contador de estrelas (2) */
+}

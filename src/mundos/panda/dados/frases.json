@@ -1,0 +1,42 @@
+{
+  "5-6": [
+    { "frase": "O cão rói um [osso].", "mais": ["relâmpago", "telhado"] },
+    { "frase": "A vaca dá [leite].", "mais": ["sumo", "gelado"] },
+    { "frase": "A abelha faz [mel].", "mais": ["pão", "queijo"] },
+    { "frase": "À noite, a [lua] brilha no céu.", "mais": ["colher", "mesa"] },
+    { "frase": "Quando chove, abro o [guarda-chuva].", "mais": ["frigorífico", "bolso"] },
+    { "frase": "A galinha pôs um [ovo].", "mais": ["peixe", "tijolo"] },
+    { "frase": "O comboio anda nos [carris].", "mais": ["rios", "ramos"] },
+    { "frase": "Escrevo com o [lápis].", "mais": ["garfo", "martelo"] },
+    { "frase": "Durmo na minha [cama].", "mais": ["panela", "mochila"] },
+    { "frase": "Os peixes nadam na [água].", "mais": ["areia", "relva"] },
+    { "frase": "O bombeiro apaga o [fogo].", "mais": ["sol", "vento"] },
+    { "frase": "Lavo os dentes com a [escova].", "mais": ["vassoura", "enxada"] },
+    { "frase": "O pássaro voa com as [asas].", "mais": ["rodas", "orelhas"] },
+    { "frase": "No inverno, faz muito [frio].", "mais": ["calor", "barulho"] },
+    { "frase": "O coelho come uma [cenoura].", "mais": ["pedra", "cadeira"] },
+    { "frase": "Corto o papel com a [tesoura].", "mais": ["almofada", "toalha"] },
+    { "frase": "A aranha faz uma [teia].", "mais": ["sopa", "carta"] },
+    { "frase": "Vejo as horas no [relógio].", "mais": ["espelho", "prato"] }
+  ],
+  "7-8": [
+    { "frase": "O [agricultor] semeia as sementes na [terra].", "mais": ["piloto", "parede"] },
+    { "frase": "A [cozinheira] faz a sopa numa [panela] grande.", "mais": ["dentista", "gaveta"] },
+    { "frase": "O [pescador] apanha peixes no [mar] com uma [rede].", "mais": ["alfaiate", "colher"] },
+    { "frase": "No [outono], as [folhas] caem das árvores.", "mais": ["verão", "nuvens"] },
+    { "frase": "A [professora] escreve no [quadro] com [giz].", "mais": ["baleia", "manteiga"] },
+    { "frase": "O [carteiro] entrega as [cartas] em todas as casas.", "mais": ["tubarão", "montanhas"] },
+    { "frase": "O [avião] levanta voo no [aeroporto].", "mais": ["camião", "armário"] },
+    { "frase": "A [lagarta] transforma-se numa bonita [borboleta].", "mais": ["vaca", "cadeira"] },
+    { "frase": "De manhã, visto a [camisola] e calço os [sapatos].", "mais": ["torrada", "garfos"] },
+    { "frase": "O [médico] trata os [doentes] no [hospital].", "mais": ["palhaço", "foguetes"] },
+    { "frase": "A [aranha] faz a sua [teia] no canto do teto.", "mais": ["zebra", "almofada"] },
+    { "frase": "O [pirata] encontrou um [tesouro] numa [ilha] deserta.", "mais": ["frigorífico", "bicicleta"] },
+    { "frase": "As [abelhas] voam de flor em flor para fazer [mel].", "mais": ["tartarugas", "vinagre"] },
+    { "frase": "Quando [chove], abro o [guarda-chuva] e calço as [galochas].", "mais": ["canta", "janelas"] },
+    { "frase": "O [astronauta] viaja no espaço dentro de um [foguetão].", "mais": ["jardineiro", "chapéu"] },
+    { "frase": "A [bailarina] dança no [palco] ao som da [música].", "mais": ["formiga", "farinha"] },
+    { "frase": "No [circo], o [mágico] tirou um coelho da [cartola].", "mais": ["mercado", "parafuso"] },
+    { "frase": "O [bibliotecário] arruma os [livros] nas [prateleiras].", "mais": ["crocodilo", "ondas"] }
+  ]
+}

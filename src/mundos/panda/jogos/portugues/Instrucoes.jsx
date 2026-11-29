@@ -1,14 +1,34 @@
 import { motion } from 'motion/react'
 import { Cena, Dedo, InstrucoesEmPaineis, Visto } from '../../../../comum/componentes/demonstracao/Demonstracao'
 import { usePassos } from '../../../../comum/componentes/demonstracao/usePassos'
+import CabecaMascote from '../../../../comum/componentes/CabecaMascote'
 import ImagemPalavra from '../../../../comum/componentes/ImagemPalavra'
 import { NIVEIS_DA_CAIXA } from './regras/caixa'
+import { ABECEDARIO } from './regras/cruzadas'
 import { corDaPalavra } from './cores'
 import {
   BALAO,
   CAIXA,
+  CRUZADAS,
+  DESENHOS,
+  FALHAS,
+  FORMAR,
+  FRASE,
+  GENERO,
   LETRAS,
+  ORDEM,
+  PASSOS_CRUZADAS,
+  PASSOS_DESENHOS,
+  PASSOS_FALHAS,
+  PASSOS_FORMAR,
+  PASSOS_FRASE,
+  PASSOS_GENERO,
   PASSOS_LETRA,
+  PASSOS_ORDEM,
+  PASSOS_PLURAL,
+  PASSOS_SILABAS,
+  PLURAL,
+  SILABAS,
   PASSOS_SOPA_DIFICIL,
   PASSOS_SOPA_MEDIO,
   SOPA_DIFICIL,
@@ -16,6 +36,8 @@ import {
   cubosDaCaixa,
   passosDaCaixa,
 } from './passosDasInstrucoes'
+import Desenhos from './Desenhos'
+import PecaLetra from './PecaLetra'
 import styles from './Instrucoes.module.css'
 
 /** Posição pelo centro: left/top em cqw da cena. */
@@ -62,6 +84,334 @@ function DemoLetra({ aCorrer, aoAcabar }) {
 
       {estado.certo && <Visto x={88} y={14} />}
       <Dedo estado={estado} tamanho={13} />
+    </Cena>
+  )
+}
+
+// ---------- O puzzle da palavra ----------
+
+/** A palavra com uma peça em falta; o dedo afasta a peça de cima e leva a certa ao lugar. */
+function DemoFalhas({ aCorrer, aoAcabar }) {
+  const estado = usePassos(PASSOS_FALHAS, aCorrer, aoAcabar)
+  const lugar = [FALHAS.xDosLugares[FALHAS.falta], FALHAS.yDosLugares]
+  const ir = { duration: 0.8, ease: 'easeInOut' }
+
+  return (
+    <Cena>
+      <span className={styles.imagemDasFalhas} style={sitio(50, 10)}>
+        <ImagemPalavra palavra={FALHAS.palavra} emoji={FALHAS.emoji} />
+      </span>
+
+      {[...FALHAS.palavra].map((letra, i) => (
+        <span key={i} className={styles.peca} style={sitio(FALHAS.xDosLugares[i], FALHAS.yDosLugares)}>
+          <PecaLetra letra={i === FALHAS.falta ? '' : letra} tracejada={i === FALHAS.falta} />
+        </span>
+      ))}
+
+      {FALHAS.outras.map(({ letra, x, y }) => (
+        <span key={letra} className={styles.peca} style={sitio(x, y)}>
+          <PecaLetra letra={letra} />
+        </span>
+      ))}
+      <motion.span
+        className={`${styles.peca} ${estado.certo ? styles.pecaCerta : ''}`}
+        initial={false}
+        animate={{ ...sitio(...(estado.posta ? lugar : FALHAS.T)), scale: estado.pegou === 'T' ? 1.1 : 1 }}
+        transition={ir}
+      >
+        <PecaLetra letra="T" />
+      </motion.span>
+      <motion.span
+        className={`${styles.peca} ${styles.pecaS}`}
+        initial={false}
+        animate={{ ...sitio(...(estado.afastada ? FALHAS.sLonge : FALHAS.S)), scale: estado.pegou === 'S' ? 1.1 : 1 }}
+        transition={ir}
+      >
+        <PecaLetra letra="S" />
+      </motion.span>
+
+      {estado.certo && <Visto x={88} y={10} />}
+      <Dedo estado={estado} tamanho={13} />
+    </Cena>
+  )
+}
+
+// ---------- Conta as sílabas ----------
+
+/** A imagem e a palavra; o dedo toca no 2 e a palavra divide-se: GA TO. */
+function DemoSilabas({ aCorrer, aoAcabar }) {
+  const estado = usePassos(PASSOS_SILABAS, aCorrer, aoAcabar)
+
+  return (
+    <Cena>
+      <span className={styles.imagemDasFalhas} style={sitio(50, 9)}>
+        <ImagemPalavra palavra={SILABAS.silabas.join('')} />
+      </span>
+      <div className={styles.silabas} style={sitio(50, 23.5)}>
+        {estado.certo ? SILABAS.silabas.map((s) => <span key={s}>{s}</span>) : SILABAS.silabas.join('')}
+      </div>
+
+      <p className={styles.pergunta} style={sitio(50, 36)}>
+        <span className={styles.cabeca}>
+          <CabecaMascote />
+        </span>
+        Quantas sílabas tem?
+      </p>
+
+      {SILABAS.opcoes.map((n, i) => (
+        <span
+          key={n}
+          className={`${styles.letra} ${estado.certo && n === SILABAS.silabas.length ? styles.letraCerta : ''}`}
+          style={sitio(SILABAS.x[i], SILABAS.y)}
+        >
+          {n}
+        </span>
+      ))}
+
+      {estado.certo && <Visto x={88} y={14} />}
+      <Dedo estado={estado} tamanho={13} />
+    </Cena>
+  )
+}
+
+/** O 2.º desafio (Difícil): o dedo leva as letras para as caixas das sílabas. */
+function DemoFormar({ aCorrer, aoAcabar }) {
+  const estado = usePassos(PASSOS_FORMAR, aCorrer, aoAcabar)
+
+  return (
+    <Cena>
+      <span className={styles.imagemDasFalhas} style={sitio(50, 9)}>
+        <ImagemPalavra palavra={FORMAR.letras.join('')} />
+      </span>
+      <p className={styles.pergunta} style={sitio(50, 36)}>
+        <span className={styles.cabeca}>
+          <CabecaMascote />
+        </span>
+        Forma as sílabas!
+      </p>
+
+      {FORMAR.xDasCaixas.map((x, s) => (
+        <span
+          key={x}
+          className={`${styles.caixaDaSilaba} ${estado.postas >= (s + 1) * 2 ? styles.caixaCheia : ''}`}
+          style={sitio(x, FORMAR.yDasCaixas)}
+        />
+      ))}
+      {FORMAR.letras.map((letra, i) => (
+        <motion.span
+          key={letra}
+          className={`${styles.letra} ${styles.letraDaSilaba}`}
+          initial={false}
+          animate={{
+            ...(i < estado.postas ? sitio(FORMAR.xNasCaixas[i], FORMAR.yDasCaixas) : sitio(FORMAR.xDasLetras[i], FORMAR.yDasLetras)),
+            scale: estado.pegou === i ? 1.15 : 1,
+          }}
+          transition={{ duration: 0.7, ease: 'easeInOut' }}
+        >
+          {letra}
+        </motion.span>
+      ))}
+
+      {estado.certo && <Visto x={88} y={14} />}
+      <Dedo estado={estado} tamanho={13} />
+    </Cena>
+  )
+}
+
+// ---------- Completa a frase ----------
+
+/** A frase com uma palavra em falta; o dedo toca na palavra certa, em baixo. */
+function DemoFrase({ aCorrer, aoAcabar }) {
+  const estado = usePassos(PASSOS_FRASE, aCorrer, aoAcabar)
+
+  return (
+    <Cena>
+      <p className={styles.pergunta} style={sitio(50, 8)}>
+        <span className={styles.cabeca}>
+          <CabecaMascote />
+        </span>
+        Completa a frase!
+      </p>
+      <p className={styles.frase} style={sitio(50, 26)}>
+        {FRASE.antes}
+        <span className={`${styles.espaco} ${estado.posta ? styles.espacoCerto : ''}`}>{estado.posta ? FRASE.falta : ''}</span>.
+      </p>
+
+      {FRASE.opcoes.map((palavra, i) => (
+        <span
+          key={palavra}
+          className={styles.palavraSolta}
+          style={{ ...sitio(FRASE.x[i], FRASE.y), opacity: estado.posta && palavra === FRASE.falta ? 0 : 1 }}
+        >
+          {palavra}
+        </span>
+      ))}
+
+      {estado.certo && <Visto x={90} y={10} />}
+      <Dedo estado={estado} tamanho={13} />
+    </Cena>
+  )
+}
+
+// ---------- Ordena a frase ----------
+
+/** A caixa de madeira com espaços vazios; as placas vão para lá, pela ordem da frase. */
+function DemoOrdem({ aCorrer, aoAcabar }) {
+  const estado = usePassos(PASSOS_ORDEM, aCorrer, aoAcabar)
+
+  return (
+    <Cena>
+      <p className={styles.pergunta} style={sitio(50, 8)}>
+        <span className={styles.cabeca}>
+          <CabecaMascote />
+        </span>
+        Ordena a frase!
+      </p>
+      <span className={styles.caixaDeMadeira} style={sitio(50, ORDEM.yDosEspacos)} />
+      {ORDEM.xDosEspacos.map((x) => (
+        <span key={x} className={styles.espacoDeMadeira} style={sitio(x, ORDEM.yDosEspacos)} />
+      ))}
+
+      {ORDEM.palavras.map((palavra, i) => (
+        <motion.span
+          key={palavra}
+          className={styles.placa}
+          initial={false}
+          animate={i < estado.postas ? sitio(ORDEM.xDosEspacos[i], ORDEM.yDosEspacos) : sitio(ORDEM.xDasPlacas[i], ORDEM.yDasPlacas)}
+          transition={{ duration: 0.5, ease: 'easeInOut' }}
+        >
+          {palavra}
+        </motion.span>
+      ))}
+
+      {estado.certo && <Visto x={90} y={10} />}
+      <Dedo estado={estado} tamanho={13} />
+    </Cena>
+  )
+}
+
+// ---------- Plural ou singular ----------
+
+/** Um lado com a palavra e o outro com a palavra por descobrir: o dedo toca na certa. */
+function DemoPlural({ aCorrer, aoAcabar, genero = false }) {
+  const estado = usePassos(genero ? PASSOS_GENERO : PASSOS_PLURAL, aCorrer, aoAcabar)
+  const exemplo = genero ? GENERO : PLURAL
+
+  return (
+    <Cena>
+      <p className={styles.pergunta} style={sitio(50, 6)}>
+        <span className={styles.cabeca}>
+          <CabecaMascote />
+        </span>
+        {genero ? 'Masculino e feminino!' : 'Plural ou singular?'}
+      </p>
+      <span className={styles.desenhosDoPlural} style={sitio(27, 21)}>
+        {!genero && 1} <Desenhos imagem={exemplo.dado} genero={genero} />
+      </span>
+      <span className={styles.desenhosDoPlural} style={sitio(73, 21)}>
+        {!genero && 2} <Desenhos imagem={genero ? exemplo.certa : exemplo.dado} segundo genero={genero} />
+      </span>
+      <span className={styles.palavraDoPlural} style={sitio(27, 37)}>
+        {exemplo.dado}
+      </span>
+      <span className={`${styles.palavraDoPlural} ${styles.espacoDoPlural} ${estado.certo ? styles.espacoCerto : ''}`} style={sitio(73, 37)}>
+        {estado.certo ? exemplo.certa : ''}
+      </span>
+
+      {exemplo.opcoes.map((palavra, i) => (
+        <span key={palavra} className={`${styles.palavraSolta} ${styles.opcaoDoPlural}`} style={sitio(PLURAL.x[i], PLURAL.y)}>
+          {palavra}
+        </span>
+      ))}
+
+      {estado.certo && <Visto x={92} y={8} />}
+      <Dedo estado={estado} tamanho={13} />
+    </Cena>
+  )
+}
+
+/** A variante (Difícil): as palavras escritas; o dedo leva os desenhos aos quadrados. */
+function DemoDesenhos({ aCorrer, aoAcabar, genero = false }) {
+  const estado = usePassos(PASSOS_DESENHOS, aCorrer, aoAcabar)
+
+  return (
+    <Cena>
+      <p className={styles.pergunta} style={sitio(50, 6)}>
+        <span className={styles.cabeca}>
+          <CabecaMascote />
+        </span>
+        {genero ? 'Ele ou ela?' : 'Um ou mais?'}
+      </p>
+      {DESENHOS.xDosQuadrados.map((x, i) => (
+        <span key={x}>
+          <span
+            className={`${styles.caixaDaSilaba} ${estado.postos > i ? styles.caixaCheia : ''}`}
+            style={sitio(x, DESENHOS.yDosQuadrados)}
+          />
+          <span className={styles.palavraDoPlural} style={sitio(x, 38)}>
+            {i === 0 ? DESENHOS.palavra : genero ? DESENHOS.feminino : DESENHOS.plural}
+          </span>
+        </span>
+      ))}
+      {[0, 1].map((i) => (
+        <motion.span
+          key={i}
+          className={styles.desenhosDoPlural}
+          initial={false}
+          animate={estado.postos > i ? sitio(DESENHOS.xDosQuadrados[i], DESENHOS.yDosQuadrados) : sitio(DESENHOS.xSoltos[i], DESENHOS.ySoltos)}
+          transition={{ duration: 0.8, ease: 'easeInOut' }}
+        >
+          <Desenhos imagem={DESENHOS.palavra} segundo={i === 1} genero={genero} />
+        </motion.span>
+      ))}
+
+      {estado.certo && <Visto x={92} y={8} />}
+      <Dedo estado={estado} tamanho={13} />
+    </Cena>
+  )
+}
+
+// ---------- Masculino e feminino ----------
+
+const DemoGenero = (props) => <DemoPlural {...props} genero />
+const DemoDesenhosDoGenero = (props) => <DemoDesenhos {...props} genero />
+
+// ---------- Palavras cruzadas ----------
+
+/** A letra que o dedo leva: por baixo dele, com o centro na ponta (o tamanho do dedo é 13). */
+function desenharLetraLevada(letra) {
+  return (
+    <span className={styles.letraDoAbecedario} style={sitio(5.6, 0.9)}>
+      {letra}
+    </span>
+  )
+}
+
+/** O abecedário em cima; o dedo leva as letras de SOL e de LUA, que se cruzam no L. */
+function DemoCruzadas({ aCorrer, aoAcabar }) {
+  const estado = usePassos(PASSOS_CRUZADAS, aCorrer, aoAcabar)
+
+  return (
+    <Cena>
+      {ABECEDARIO.map((letra, i) => (
+        <span key={letra} className={styles.letraDoAbecedario} style={sitio(...CRUZADAS.sitio(i))}>
+          {letra}
+        </span>
+      ))}
+      <span className={styles.desenhosDoPlural} style={{ ...sitio(30, 33), fontSize: '7cqw' }}>
+        <ImagemPalavra palavra="SOL" />
+      </span>
+      <span className={styles.desenhosDoPlural} style={{ ...sitio(60, 23), fontSize: '6cqw' }}>
+        <ImagemPalavra palavra="LUA" />
+      </span>
+      {CRUZADAS.casas.map(({ letra, x, y }, i) => (
+        <span key={letra} className={`${styles.casaCruzada} ${i < estado.postas ? styles.caixaCheia : ''}`} style={sitio(x, y)}>
+          {i < estado.postas ? letra : ''}
+        </span>
+      ))}
+
+      {estado.certo && <Visto x={30} y={52} />}
+      <Dedo estado={estado} tamanho={13} desenharLevado={desenharLetraLevada} />
     </Cena>
   )
 }
@@ -137,6 +487,11 @@ function DemoSopa({ sopa, passos, aCorrer, aoAcabar }) {
       <Dedo estado={estado} tamanho={13} />
     </Cena>
   )
+}
+
+/** A sopa de letras de cada nível (no Fácil e no Médio, só uma palavra). */
+function DemoSopaDoNivel({ escalao, ...props }) {
+  return <DemoNivel escalao={escalao === '7-8' ? '7-8' : '5-6'} {...props} />
 }
 
 /** O jogo do nível: as letras no Fácil, a sopa de letras no Médio e no Difícil. */
@@ -221,20 +576,31 @@ const PASSOS_DA_CAIXA = {
   '7-8': passosDaCaixa('7-8'),
 }
 
+/** O painel de cada jogo (ver os tipos em Portugues.jsx). */
+const DEMOS = { nivel: DemoNivel, letras: DemoFalhas, silabas: DemoSilabas, frases: DemoFrase, ordena: DemoOrdem, plural: DemoPlural, genero: DemoGenero, cruzadas: DemoCruzadas, sopa: DemoSopaDoNivel, caixa: DemoCaixa }
+
+/** A largura do cartão (cqw), pelo número de painéis. */
+const LARGURA = { 1: 48, 2: 76, 3: 90 }
+
 /**
  * Ecrã com o objetivo do jogo, antes de começar: o jogo do nível e a caixa
  * das palavras lado a lado e, um de cada vez, o dedo mostra como se joga
  * (ver InstrucoesEmPaineis).
- * Props: escalao ('3-4', '5-6', '7-8') e aoComecar (função do botão).
+ * Props: escalao ('3-4', '5-6', '7-8') e aoComecar (função do botão);
+ * tipos: os jogos que vão sair (ex.: ['letras'] no nível 1 da Floresta do Panda).
  */
-function Instrucoes({ escalao, aoComecar }) {
+function Instrucoes({ escalao, aoComecar, tipos = ['nivel', 'caixa'] }) {
+  // No Difícil, as sílabas, o plural e o género têm mais um painel: o 2.º desafio e as
+  // variantes (menos no desafio final, onde já são muitos painéis)
+  const aMais = escalao === '7-8' && tipos.length < 4 ? { silabas: [DemoFormar], plural: [DemoDesenhos], genero: [DemoDesenhosDoGenero] } : {}
+  const demos = tipos.flatMap((tipo) => [DEMOS[tipo], ...(aMais[tipo] ?? [])])
   return (
     <InstrucoesEmPaineis
       titulo="Português!"
-      demos={[DemoNivel, DemoCaixa]}
+      demos={demos}
       escalao={escalao}
       aoComecar={aoComecar}
-      largura={76}
+      largura={LARGURA[demos.length] ?? 90}
     />
   )
 }
