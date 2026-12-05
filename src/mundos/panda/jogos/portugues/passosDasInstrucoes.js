@@ -34,6 +34,49 @@ export const PASSOS_LETRA = [
   { ms: 2200, dedo: null, certo: true },
 ]
 
+// ---------- As palavras parecidas ----------
+// As demonstrações usam os cenários do jogo (JogoInicial.jsx: o comboio, as
+// bolas de sabão e a grua), por isso os sítios são os do jogo, na cena de 100 × 63.
+
+/** Onde ficam as 4 opções, em baixo: bolas (17cqw), vagões (15cqw) ou paletes (16cqw). */
+const X_DAS_OPCOES = [20.9, 40.3, 59.7, 79.1]
+const X_DOS_VAGOES = [23.9, 41.3, 58.7, 76.1] // os vagões são mais pequenos (15cqw)
+const X_DAS_PALETES = [21.5, 40.5, 59.5, 78.5]
+
+/** Letra inicial: SOL na locomotiva; o dedo aponta para o S vermelho e toca no vagão do SAPO. */
+export const INICIAL = {
+  ronda: { tipo: 'inicio', alvo: 'SOL', certa: 'SAPO', opcoes: ['GATO', 'SAPO', 'BOLA', 'FADA'] },
+  vermelho: [10, 29],
+  opcao: [X_DOS_VAGOES[1], 53.5],
+}
+
+/** Letra final: CASA; o dedo aponta para o "a" vermelho e toca na bola da FADA. */
+export const FIM = {
+  ronda: { tipo: 'fim', alvo: 'CASA', certa: 'FADA', opcoes: ['SOL', 'PATO', 'FADA', 'NUVEM'] },
+  vermelho: [41, 30],
+  opcao: [X_DAS_OPCOES[2], 53],
+}
+
+/** Rimas: GATO no contentor; o dedo aponta para o "ato" vermelho e toca na palete do SAPATO. */
+export const RIMA = {
+  ronda: { tipo: 'rima', alvo: 'GATO', certa: 'SAPATO', opcoes: ['SOL', 'SAPATO', 'BOLA', 'FADA'] },
+  vermelho: [22, 32.5],
+  opcao: [X_DAS_PALETES[1], 47],
+}
+
+/** O dedo aponta para a parte vermelha e depois toca na parecida, em baixo. */
+const passosDasParecidas = (exemplo) => [
+  { ms: 1200, dedo: null, tocada: false, certo: false },
+  { ms: 1500, dedo: exemplo.vermelho },
+  { ms: 900, dedo: exemplo.opcao },
+  { ms: 500, toca: 1, tocada: true },
+  { ms: 3000, dedo: null, certo: true }, // o tempo da grua levar a palete
+]
+
+export const PASSOS_INICIAL = passosDasParecidas(INICIAL)
+export const PASSOS_FIM = passosDasParecidas(FIM)
+export const PASSOS_RIMA = passosDasParecidas(RIMA)
+
 // ---------- O puzzle da palavra ----------
 
 /** GA_O: o dedo afasta a peça S, descobre o T que está por baixo e leva-o ao lugar. */

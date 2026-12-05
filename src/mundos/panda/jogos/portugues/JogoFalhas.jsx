@@ -78,7 +78,7 @@ function PecaSolta({ peca, lado, limites, proximoZ, parada, largar, tentar }) {
 }
 
 /**
- * "Encontra a letra": em cima, a imagem e a palavra, que é um puzzle com peças
+ * "Completa a palavra": em cima, a imagem e a palavra, que é um puzzle com peças
  * em falta; por baixo, um monte de peças umas em cima das outras. A criança
  * afasta-as até achar as que faltam e arrasta-as para o seu lugar.
  * As regras de cada nível estão em regras/falhas.js.

@@ -18,6 +18,7 @@ import JogoCaixa from './JogoCaixa'
 import JogoCruzadas from './JogoCruzadas'
 import JogoFalhas from './JogoFalhas'
 import JogoFrases from './JogoFrases'
+import JogoInicial from './JogoInicial'
 import JogoPlural from './JogoPlural'
 import JogoSilabas from './JogoSilabas'
 
@@ -27,7 +28,7 @@ const RONDAS = 5
 /**
  * Os jogos que podem sair em cada ronda: o de cada nível (as letras no
  * Fácil, a sopa de letras no Médio e no Difícil) e a caixa das palavras.
- * Na Floresta do Panda, cada nível diz os seus: 'letras', 'sopa', 'caixa', 'silabas', 'frases', 'ordena', 'plural', 'genero' ou 'cruzadas'
+ * Na Floresta do Panda, cada nível diz os seus: 'letras', 'sopa', 'caixa', 'inicio', 'fim', 'rimas', 'silabas', 'frases', 'ordena', 'plural', 'genero' ou 'cruzadas'
  * (as letras e a sopa existem em todas as dificuldades).
  */
 const TIPOS = ['nivel', 'caixa']
@@ -60,6 +61,9 @@ function Rondas({ escalao, jogo, tipos, nivelDoMundo }) {
   else if (tipo === 'genero') ronda = <JogoPlural key={chave} escalao={escalao} genero {...props} />
   else if (tipo === 'cruzadas') ronda = <JogoCruzadas key={chave} escalao={escalao} {...props} />
   else if (tipo === 'silabas') ronda = <JogoSilabas key={chave} escalao={escalao} {...props} />
+  // As palavras parecidas: começa igual, acaba igual ou rima
+  else if (tipo === 'inicio' || tipo === 'fim') ronda = <JogoInicial key={chave} tipo={tipo} {...props} />
+  else if (tipo === 'rimas') ronda = <JogoInicial key={chave} tipo="rima" {...props} />
   // O puzzle da palavra ('letras'); a letra igual (Jogo34) é só do jogo de sempre, no Fácil
   else if (tipo === 'letras') ronda = <JogoFalhas key={chave} escalao={escalao} {...props} />
   else if (jogoDaRonda === 'letras') ronda = <Jogo34 key={chave} acertos={jogo.placar.feitas} {...props} />

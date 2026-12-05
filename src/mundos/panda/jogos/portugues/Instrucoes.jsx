@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import { LayoutGroup, motion } from 'motion/react'
 import { Cena, Dedo, InstrucoesEmPaineis, Visto } from '../../../../comum/componentes/demonstracao/Demonstracao'
 import { usePassos } from '../../../../comum/componentes/demonstracao/usePassos'
 import CabecaMascote from '../../../../comum/componentes/CabecaMascote'
@@ -6,6 +6,7 @@ import ImagemPalavra from '../../../../comum/componentes/ImagemPalavra'
 import { NIVEIS_DA_CAIXA } from './regras/caixa'
 import { ABECEDARIO } from './regras/cruzadas'
 import { corDaPalavra } from './cores'
+import { CENAS } from './JogoInicial'
 import {
   BALAO,
   CAIXA,
@@ -15,7 +16,13 @@ import {
   FORMAR,
   FRASE,
   GENERO,
+  INICIAL,
   LETRAS,
+  PASSOS_INICIAL,
+  PASSOS_RIMA,
+  RIMA,
+  FIM,
+  PASSOS_FIM,
   ORDEM,
   PASSOS_CRUZADAS,
   PASSOS_DESENHOS,
@@ -87,6 +94,37 @@ function DemoLetra({ aCorrer, aoAcabar }) {
     </Cena>
   )
 }
+
+// ---------- As palavras parecidas ----------
+
+/**
+ * O cenário do jogo (o comboio, as bolas de sabão ou a grua) com uma ronda
+ * fixa: o dedo aponta para a parte vermelha e toca na parecida, que vai
+ * para o seu lugar como no jogo. O LayoutGroup separa as demonstrações (as
+ * mesmas palavras podem estar em mais de um painel).
+ */
+function DemoParecidas({ exemplo, passos, aCorrer, aoAcabar }) {
+  const estado = usePassos(passos, aCorrer, aoAcabar)
+  const CenaDoJogo = CENAS[exemplo.ronda.tipo]
+  return (
+    <Cena>
+      <LayoutGroup id={`demo-${exemplo.ronda.tipo}`}>
+        <CenaDoJogo ronda={exemplo.ronda} certa={estado.tocada} abana={null} escolher={() => {}} />
+      </LayoutGroup>
+      {estado.certo && <Visto x={90} y={8} />}
+      <Dedo estado={estado} tamanho={13} />
+    </Cena>
+  )
+}
+
+/** Letra inicial: o comboio (SOL → SAPO). */
+const DemoInicial = (props) => <DemoParecidas exemplo={INICIAL} passos={PASSOS_INICIAL} {...props} />
+
+/** Letra final: as bolas de sabão (CASA → FADA). */
+const DemoFim = (props) => <DemoParecidas exemplo={FIM} passos={PASSOS_FIM} {...props} />
+
+/** Rimas: a grua leva a palete para o contentor (GATO → SAPATO). */
+const DemoRima = (props) => <DemoParecidas exemplo={RIMA} passos={PASSOS_RIMA} {...props} />
 
 // ---------- O puzzle da palavra ----------
 
@@ -577,7 +615,7 @@ const PASSOS_DA_CAIXA = {
 }
 
 /** O painel de cada jogo (ver os tipos em Portugues.jsx). */
-const DEMOS = { nivel: DemoNivel, letras: DemoFalhas, silabas: DemoSilabas, frases: DemoFrase, ordena: DemoOrdem, plural: DemoPlural, genero: DemoGenero, cruzadas: DemoCruzadas, sopa: DemoSopaDoNivel, caixa: DemoCaixa }
+const DEMOS = { nivel: DemoNivel, letras: DemoFalhas, silabas: DemoSilabas, frases: DemoFrase, ordena: DemoOrdem, plural: DemoPlural, genero: DemoGenero, cruzadas: DemoCruzadas, sopa: DemoSopaDoNivel, caixa: DemoCaixa, inicio: DemoInicial, fim: DemoFim, rimas: DemoRima }
 
 /** A largura do cartão (cqw), pelo número de painéis. */
 const LARGURA = { 1: 48, 2: 76, 3: 90 }
@@ -587,7 +625,7 @@ const LARGURA = { 1: 48, 2: 76, 3: 90 }
  * das palavras lado a lado e, um de cada vez, o dedo mostra como se joga
  * (ver InstrucoesEmPaineis).
  * Props: escalao ('3-4', '5-6', '7-8') e aoComecar (função do botão);
- * tipos: os jogos que vão sair (ex.: ['letras'] no nível 1 da Floresta do Panda).
+ * tipos: os jogos que vão sair (ex.: ['silabas'] no nível 1 da Floresta do Panda).
  */
 function Instrucoes({ escalao, aoComecar, tipos = ['nivel', 'caixa'] }) {
   // No Difícil, as sílabas, o plural e o género têm mais um painel: o 2.º desafio e as

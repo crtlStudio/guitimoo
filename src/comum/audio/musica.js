@@ -8,6 +8,7 @@ const VOLUME_FUNDO = 0.6
 const FADE_MS = 800
 
 let musicaFundo = null
+let fundoPedido = false // deve estar a tocar (mesmo que ainda esteja a carregar)
 let fundoAtivo = false // o jogo já começou (carregaram em Jogar)
 let paginasComMusica = 0 // páginas abertas que têm música própria
 let retomarTimer = null
@@ -60,8 +61,9 @@ export function useMudo() {
   )
 }
 
-/** Começa a música de fundo em loop (chamar num clique, p.ex. no botão Jogar). */
+/** Começa a música de fundo em loop, se não estiver já a tocar (no botão Jogar e na escolha das mascotes). */
 export function iniciarMusicaFundo() {
+  clearTimeout(retomarTimer)
   fundoAtivo = true
   if (paginasComMusica > 0) return
   if (!musicaFundo) {
@@ -73,16 +75,29 @@ export function iniciarMusicaFundo() {
       mute: mudo,
     })
     musicasAtivas.set(musicaFundo, VOLUME_FUNDO)
+    // O browser só deixa tocar depois do 1.º toque (ex.: página recarregada): toca logo a seguir
+    musicaFundo.on('playerror', () => {
+      musicaFundo.once('unlock', () => {
+        if (fundoPedido && !musicaFundo.playing()) musicaFundo.play()
+      })
+    })
   }
   musicaFundo.off('fade') // cancela uma paragem que esteja a meio
   musicaFundo.volume(comDefinicoes(VOLUME_FUNDO))
-  if (!musicaFundo.playing()) musicaFundo.play()
+  // (já pedida e ainda a carregar: não se pede outra vez, senão tocavam duas)
+  if (!musicaFundo.playing() && (!fundoPedido || musicaFundo.state() === 'loaded')) musicaFundo.play()
+  fundoPedido = true
 }
 
 /** Pára a música de fundo com um fade curto (volta ao início na próxima vez). */
 function pararMusicaFundo() {
-  if (!musicaFundo || !musicaFundo.playing()) return
+  if (!fundoPedido) return
+  fundoPedido = false
   const musica = musicaFundo
+  if (!musica.playing()) {
+    musica.stop() // ainda a carregar: já não chega a ouvir-se
+    return
+  }
   musica.off('fade')
   musica.fade(musica.volume(), 0, FADE_MS)
   musica.once('fade', () => musica.stop())

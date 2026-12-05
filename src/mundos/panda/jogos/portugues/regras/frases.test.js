@@ -17,7 +17,7 @@ describe.each([['5-6', 1, 1], ['7-8', 2, 3]])('frases do nível %s', (escalao, m
   })
 })
 
-describe.each([['3-4', 3, 3], ['5-6', 4, 5], ['7-8', 6, 7]])('ordena a frase, nível %s', (escalao, minimo, maximo) => {
+describe.each([['3-4', 2, 2], ['5-6', 4, 5], ['7-8', 6, 7]])('ordena a frase, nível %s', (escalao, minimo, maximo) => {
   it.each(FRASES_POR_ORDEM[escalao])('%s', (frase) => {
     const palavras = frase.split(' ')
     expect(palavras.length).toBeGreaterThanOrEqual(minimo)

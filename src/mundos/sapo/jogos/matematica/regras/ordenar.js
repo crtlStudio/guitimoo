@@ -40,13 +40,15 @@ function sequenciaDe(escalao, aleatorio) {
  * Cria uma pergunta: { tipo, sequencia: [1, 2, ...], fichas: [3, 1, ...] }
  * - tipo: 'seguidos', 'pares' ou 'impares' (de 2 em 2: o jogo mostra uma ajuda)
  * - sequencia: os números pela ordem certa (é a ordem das casas do tabuleiro)
- * - fichas: os mesmos números, baralhados (nunca já por ordem)
+ * - fichas: os números sem o primeiro (já vem posto no tabuleiro, para a
+ *   criança saber onde começa), baralhados (nunca já por ordem)
  */
 export function criarOrdenacao(escalao, aleatorio = Math.random) {
   const { tipo, sequencia } = sequenciaDe(escalao, aleatorio)
-  let fichas = baralhar(sequencia, aleatorio)
+  const resto = sequencia.slice(1)
+  let fichas = baralhar(resto, aleatorio)
   // Se o baralhar os deixou por ordem, roda-os um lugar (assim há sempre o que fazer)
-  if (fichas.every((n, i) => n === sequencia[i])) fichas = [...fichas.slice(1), fichas[0]]
+  if (fichas.every((n, i) => n === resto[i])) fichas = [...fichas.slice(1), fichas[0]]
   return { tipo, sequencia, fichas }
 }
 

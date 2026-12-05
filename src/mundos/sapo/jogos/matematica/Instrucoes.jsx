@@ -196,10 +196,10 @@ function DemoLogica({ aCorrer, aoAcabar, icones = false }) {
 /** As cores do aro das fichas (como no jogo). */
 const CORES_DAS_FICHAS = ['#e86fb0', '#4a90e2', '#3fa34d', '#f08b3e', '#9b6ad6']
 
-/** Uma fila do tabuleiro de madeira; o dedo toca no 1, no 2 e no 3, e cada um voa para a sua casa. */
+/** Uma fila do tabuleiro de madeira com o 1 já posto; o dedo toca no 2, no 3 e no 4, e cada um voa para a sua casa. */
 function DemoOrdenar({ aCorrer, aoAcabar }) {
   const estado = usePassos(PASSOS_ORDENAR, aCorrer, aoAcabar)
-  const postos = estado.postos ?? 0
+  const postos = estado.postos ?? 1
   const sitio = (x, y) => ({ left: `${x}cqw`, top: `${y}cqw` })
   const ficha = (numero) => (
     <motion.span

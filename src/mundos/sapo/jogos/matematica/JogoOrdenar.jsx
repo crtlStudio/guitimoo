@@ -30,7 +30,7 @@ const CORES = ['#e86fb0', '#4a90e2', '#3fa34d', '#f08b3e', '#9b6ad6']
  */
 function JogoOrdenar({ escalao, aoAcertar, aoErrar, aoProxima }) {
   const [pergunta] = useState(() => memoria.sortear(() => criarOrdenacao(escalao), chaveDaOrdenacao))
-  const [postos, setPostos] = useState(0) // quantos números já estão no tabuleiro
+  const [postos, setPostos] = useState(1) // quantos números já estão no tabuleiro (o primeiro já vem posto)
   const [abana, setAbana] = useState(null) // { numero, vez }: a ficha errada que abana
   const [mensagem, setMensagem] = useState(null) // { tipo, vez }
   const temporizador = useRef(null)

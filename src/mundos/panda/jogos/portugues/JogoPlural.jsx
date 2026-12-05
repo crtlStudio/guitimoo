@@ -24,6 +24,9 @@ function Lado({ linha, plural, genero, children }) {
   )
 }
 
+/** Cada linha nova aparece devagar, quando chega a sua vez. */
+const APARECER = { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.35 } }
+
 /** Se o ponto (onde o dedo largou) está em cima do elemento. */
 function estaNo(elemento, { x, y }) {
   const c = elemento.getBoundingClientRect()
@@ -32,9 +35,9 @@ function estaNo(elemento, { x, y }) {
 }
 
 /**
- * "Plural ou singular": caixas com linhas. Há sempre um espaço escolhido (a
- * brilhar) e, em baixo, 3 palavras para ele; a certa fica lá escrita e passa-se
- * ao espaço seguinte. Pode tocar-se noutro espaço para o fazer primeiro.
+ * "Plural ou singular": caixas com linhas, que aparecem uma a uma: só se vê
+ * a linha a fazer (o espaço a brilhar) e as que já estão feitas. Em baixo, 3
+ * palavras para o espaço; a certa fica lá escrita e aparece a linha seguinte.
  * Na variante do Difícil, em algumas linhas estão escritas as duas palavras e
  * faltam os desenhos: arrastam-se dos lados do ecrã para o quadrado certo.
  * Uma ronda são as linhas todas: no fim chama aoProxima().
@@ -48,7 +51,6 @@ function JogoPlural({ escalao, genero = false, aoAcertar, aoErrar, aoProxima }) 
   const [caixas, setCaixas] = useState(null) // ver sortearCaixas (null enquanto carrega)
   const [icones, setIcones] = useState([]) // os desenhos espalhados (só na variante)
   const [feitas, setFeitas] = useState([]) // os espaços já certos (ver espacosDe)
-  const [escolhida, setEscolhida] = useState(null) // a linha escolhida (o seu singular)
   const [mensagem, setMensagem] = useState(null) // { tipo, vez }
   const quadrados = useRef({}) // os lados das linhas de desenhos, por espaço
   const temporizador = useRef(null)
@@ -62,7 +64,6 @@ function JogoPlural({ escalao, genero = false, aoAcertar, aoErrar, aoProxima }) 
     sortear(escalao).then((ronda) => {
       setCaixas(ronda.caixas)
       setIcones(ronda.icones)
-      setEscolhida(ronda.caixas.flat().find((l) => !l.deIcones).singular)
     })
   }, [escalao, genero])
 
@@ -71,7 +72,10 @@ function JogoPlural({ escalao, genero = false, aoAcertar, aoErrar, aoProxima }) 
 
   if (!caixas) return null
   const linhas = caixas.flat()
-  const linha = linhas.find((l) => l.singular === escolhida)
+  // A linha a fazer agora (a primeira por acabar); só se veem ela e as de antes
+  const atual = linhas.find((l) => !espacosDe(l).every((e) => feitas.includes(e)))
+  const visiveis = atual ? linhas.slice(0, linhas.indexOf(atual) + 1) : linhas
+  const linha = atual && !atual.deIcones ? atual : null // a de palavras, com as 3 opções em baixo
   const total = linhas.flatMap(espacosDe).length
   const nomes = genero ? ['masculino', 'feminino'] : ['singular', 'plural']
   const ganhou = feitas.length === total
@@ -101,11 +105,7 @@ function JogoPlural({ escalao, genero = false, aoAcertar, aoErrar, aoProxima }) 
       errar()
       return
     }
-    const novas = acertar(escolhida)
-    // A seguinte por fazer (depois da última, volta à primeira), ou nenhuma
-    const i = linhas.indexOf(linha)
-    const porFazer = [...linhas.slice(i + 1), ...linhas.slice(0, i)].find((l) => !l.deIcones && !novas.includes(l.singular))
-    setEscolhida(porFazer?.singular ?? null)
+    acertar(linha.singular)
   }
 
   /** Largou um desenho: no seu quadrado, noutro (erro) ou fora (volta, sem erro). */
@@ -117,19 +117,19 @@ function JogoPlural({ escalao, genero = false, aoAcertar, aoErrar, aoProxima }) 
 
   return (
     <>
-      <div className={`${styles.caixas} ${linhas.length > 6 ? styles.muitas : ''} ${icones.length > 0 ? styles.comIcones : ''}`}>
-        {caixas.map((daCaixa, c) => (
+      <div className={`${styles.caixas} ${linhas.length > 6 ? styles.muitas : ''} ${icones.length > 0 ? styles.comIcones : ''}`} style={{ '--caixas': caixas.length }}>
+        {/* Uma caixa só aparece quando chega a sua primeira linha */}
+        {caixas.map((daCaixa, c) => daCaixa.some((l) => visiveis.includes(l)) && (
           <motion.div
             key={c}
             className={styles.caixa}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: c * 0.12 }}
           >
-            {daCaixa.map((l) => {
+            {daCaixa.filter((l) => visiveis.includes(l)).map((l) => {
               if (l.deIcones) {
                 return (
-                  <div key={l.singular} className={styles.linha}>
+                  <motion.div key={l.singular} className={styles.linha} {...APARECER}>
                     {espacosDe(l).map((espaco, i) => {
                       const cheio = feitas.includes(espaco)
                       return (
@@ -147,29 +147,26 @@ function JogoPlural({ escalao, genero = false, aoAcertar, aoErrar, aoProxima }) 
                         </div>
                       )
                     })}
-                  </div>
+                  </motion.div>
                 )
               }
               const feita = feitas.includes(l.singular)
               return (
-                <div key={l.singular} className={styles.linha}>
+                <motion.div key={l.singular} className={styles.linha} {...APARECER}>
                   <div className={styles.lado}>
                     <Lado linha={l} plural={l.daPlural} genero={genero}>
                       <span className={styles.palavra}>{l.dado}</span>
                     </Lado>
                   </div>
-                  <button
-                    type="button"
+                  <div
                     className={`${styles.lado} ${!feita && l === linha ? styles.escolhida : ''}`}
-                    disabled={feita}
-                    onClick={() => setEscolhida(l.singular)}
                     aria-label={feita ? l.certa : `${l.dado}: falta o ${nomes[l.daPlural ? 0 : 1]}`}
                   >
                     <Lado linha={l} plural={!l.daPlural} genero={genero}>
                       <span className={`${styles.palavra} ${styles.espaco} ${feita ? styles.feita : ''}`}>{feita ? l.certa : ''}</span>
                     </Lado>
-                  </button>
-                </div>
+                  </div>
+                </motion.div>
               )
             })}
           </motion.div>
@@ -178,7 +175,7 @@ function JogoPlural({ escalao, genero = false, aoAcertar, aoErrar, aoProxima }) 
 
       {/* Os desenhos espalhados, dos dois lados das caixas */}
       {icones
-        .filter((icone) => !feitas.includes(icone.espaco))
+        .filter((icone) => !feitas.includes(icone.espaco) && visiveis.some((l) => espacosDe(l).includes(icone.espaco)))
         .map((icone) => (
           <div key={icone.espaco} className={styles.sitioDoIcone} style={{ left: `${icone.x}cqw`, top: `${icone.y}cqw` }}>
             <motion.button
@@ -207,7 +204,7 @@ function JogoPlural({ escalao, genero = false, aoAcertar, aoErrar, aoProxima }) 
         <div className={styles.opcoes} role="group" aria-label="Palavras">
           {linha.opcoes.map((palavra) => (
             <motion.button
-              key={`${escolhida}-${palavra}`}
+              key={`${linha.singular}-${palavra}`}
               type="button"
               className={styles.opcao}
               onClick={() => responder(palavra)}

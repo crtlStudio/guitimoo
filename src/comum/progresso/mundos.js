@@ -71,6 +71,15 @@ export function niveisSaltados(progresso, mascoteId) {
   return MASCOTES.find((m) => m.id === mascoteId)?.niveisSaltados?.[nivel] ?? []
 }
 
+/**
+ * Um nível do mapa.js como fica na dificuldade de quem está a jogar: um
+ * campo com o nome da dificuldade (ex.: `facil: { nome, jogos }`) troca esses campos.
+ */
+export function nivelNaDificuldade(progresso, nivel) {
+  const { nivel: dificuldade } = progresso.perfis[progresso.perfilAtivo]
+  return { ...nivel, ...nivel[dificuldade] }
+}
+
 /** O número do nível a seguir, sem contar com os saltados. */
 export function nivelSeguinte(numero, saltados = []) {
   let n = numero + 1

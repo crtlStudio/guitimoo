@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 import { mudarProgresso, progressoAtual } from '../../progresso/estado'
-import { estrelasDosNiveis, nivelEstaCompleto, podeJogarNivel, somarEstrelasAoNivel } from '../../progresso/mundos'
+import { estrelasDosNiveis, nivelEstaCompleto, nivelNaDificuldade, podeJogarNivel, somarEstrelasAoNivel } from '../../progresso/mundos'
 import { useProgresso } from '../useProgresso'
 import EmConstrucao from './EmConstrucao'
 
@@ -46,9 +46,10 @@ const propsDoNivel = (mundo, nivel) => ({
 export function NivelDoMundo({ mundo, Jogo }) {
   const progresso = useProgresso()
   const numero = Number(useParams().numero)
-  const nivel = mundo.niveis.find((n) => n.numero === numero)
+  const doMapa = mundo.niveis.find((n) => n.numero === numero)
 
   if (!progresso) return null
+  const nivel = doMapa && nivelNaDificuldade(progresso, doMapa)
   if (!nivel?.jogos?.length) return <EmConstrucao mundo={mundo} />
   // Nível fechado (ex.: endereço escrito à mão): volta ao mapa
   if (!podeJogarNivel(progresso, mundo.id, numero)) {
@@ -62,7 +63,7 @@ function nivelAtualComJogos(mundo, progresso) {
   const estrelas = estrelasDosNiveis(progresso, mundo.id)
   // Um nível sem jogo (🚧) nunca é o atual: assim nenhum nível abre sem se ter jogado o anterior
   const abertos = mundo.niveis.filter((n) => n.jogos.length > 0 && podeJogarNivel(progresso, mundo.id, n.numero))
-  return abertos.find((n) => !nivelEstaCompleto(estrelas, n.numero)) ?? abertos.at(-1)
+  return nivelNaDificuldade(progresso, abertos.find((n) => !nivelEstaCompleto(estrelas, n.numero)) ?? abertos.at(-1))
 }
 
 /**

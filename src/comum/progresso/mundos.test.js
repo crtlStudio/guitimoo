@@ -111,13 +111,13 @@ describe('níveis que não existem numa dificuldade (ex.: o 6 no Fácil)', () =>
 })
 
 describe('abrir todos os níveis (Definições, só para adultos)', () => {
-  const abertos = (p, mascote) => [1, 2, 5, 10, 11].map((n) => podeJogarNivel(p, mascote, n))
+  const abertos = (p, mascote) => [1, 2, 7, 10, 11].map((n) => podeJogarNivel(p, mascote, n))
 
   it('por omissão estão fechados; abrir e fechar só muda essa mascote e não mexe nas estrelas', () => {
     const p = criarProgresso('facil')
     expect(abertos(p, 'panda')).toEqual([true, false, false, false, false])
     const aberto = repararProgresso(JSON.parse(JSON.stringify(abrirTudo(p, 'panda', true))))
-    // (o 5 não existe no Fácil do Panda)
+    // (o 7 não existe no Fácil do Panda)
     expect(abertos(aberto, 'panda')).toEqual([true, true, false, true, false])
     expect(abertos(aberto, 'sapo')).toEqual([true, false, false, false, false])
     expect(estrelasDosNiveis(somarEstrelasAoNivel(aberto, 'panda', 10, 5), 'panda')[9]).toBe(5)

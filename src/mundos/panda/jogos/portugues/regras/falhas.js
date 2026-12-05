@@ -1,5 +1,5 @@
 // ============================================================
-// "Encontra a letra": a palavra é um puzzle (uma peça por letra) com peças em
+// "Completa a palavra": a palavra é um puzzle (uma peça por letra) com peças em
 // falta (TRANSPORTE → T_ANS_O__E); as peças soltas estão num monte, umas em cima das outras.
 // TUDO o que se pode afinar está em NIVEIS_DAS_FALHAS.
 // ============================================================
@@ -17,9 +17,9 @@ const LETRAS = 'ABCDEFGHIJLMNOPQRSTUVXZ'
  * - lado: o tamanho de cada peça, em cqw
  */
 export const NIVEIS_DAS_FALHAS = {
-  '3-4': { lista: palavrasFaceis['3-4'], falhas: 1, pecas: 10, lado: 9 },
-  '5-6': { lista: palavras['5-6'], falhas: 3, pecas: 22, lado: 8.4 },
-  '7-8': { lista: palavras['7-8'], falhas: 5, pecas: 34, lado: 7 },
+  '3-4': { lista: palavrasFaceis['3-4'], falhas: 1, pecas: 6, lado: 9 },
+  '5-6': { lista: palavras['5-6'], falhas: 3, pecas: 12, lado: 8.4 },
+  '7-8': { lista: palavras['7-8'], falhas: 5, pecas: 18, lado: 7 },
 }
 
 /** A zona do monte, em cqw (o ecrã tem 100 × 56,25): as peças ficam lá dentro. */

@@ -56,7 +56,7 @@ export const MASCOTES = [
     tema: 'Português', // por cima da mascote, na escolha
     mundo: '/mundo/panda',
     // Os níveis do mundo que não existem numa dificuldade: salta-se para o seguinte
-    niveisSaltados: { facil: [5, 7, 8, 9] },
+    niveisSaltados: { facil: [7, 9] },
     chamada: 'o Panda',
     emoji: '🐼',
     projeto: 'o bosque de bambu',

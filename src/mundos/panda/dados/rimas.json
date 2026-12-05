@@ -1,0 +1,17 @@
+[
+  { "rima": "ATO", "palavras": ["GATO", "PATO", "RATO", "SAPATO"] },
+  { "rima": "ELO", "palavras": ["CASTELO", "MARTELO", "COGUMELO"] },
+  { "rima": "ADA", "palavras": ["FADA", "ESCADA"] },
+  { "rima": "OLA", "palavras": ["BOLA", "ESCOLA", "CAMISOLA"] },
+  { "rima": "ELA", "palavras": ["JANELA", "ESTRELA"] },
+  { "rima": "ÃO", "palavras": ["CÃO", "LEÃO", "AVIÃO", "FOGUETÃO"] },
+  { "rima": "INHO", "palavras": ["GOLFINHO", "PINTAINHO"] },
+  { "rima": "OLO", "palavras": ["BOLO", "TIJOLO"] },
+  { "rima": "ETA", "palavras": ["BICICLETA", "BORBOLETA"] },
+  { "rima": "ATE", "palavras": ["TOMATE", "CHOCOLATE"] },
+  { "rima": "ONE", "palavras": ["TELEFONE", "MICROFONE", "SAXOFONE"] },
+  { "rima": "EL", "palavras": ["MEL", "PINCEL", "CARROSSEL"] },
+  { "rima": "OL", "palavras": ["SOL", "CARACOL", "GIRASSOL"] },
+  { "rima": "ADO", "palavras": ["DADO", "GELADO"] },
+  { "rima": "ETE", "palavras": ["FOGUETE", "COLETE"] }
+]

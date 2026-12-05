@@ -37,7 +37,8 @@ const imagemDe = (p) => p.imagem ?? p.singular
 
 /**
  * Prepara o sorteio de um jogo destes. Cada ronda é { caixas: [[linha, ...], ...], icones }.
- * Metade das linhas de palavras pede o plural e metade o singular. Nas linhas
+ * Metade das linhas de palavras pede o plural e metade o singular (o jogo
+ * mostra-as uma a uma, à medida que a criança as faz). Nas linhas
  * `deIcones`, o que falta são os desenhos; `icones` são os espalhados (ver espalharIcones).
  */
 export function criarSorteio(saco, pares, niveis) {

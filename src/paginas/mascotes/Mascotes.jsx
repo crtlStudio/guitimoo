@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { iniciarMusicaFundo } from '../../comum/audio/musica'
 import EcraEscolha from '../../comum/componentes/EcraEscolha'
 import { usePerfil } from '../../comum/componentes/useProgresso'
 import { MASCOTES } from '../../comum/progresso/config'
@@ -25,6 +27,9 @@ const POSICAO = {
 function Mascotes() {
   const navegar = useNavigate()
   const ativa = usePerfil()?.mascoteAtiva
+
+  // Aqui toca sempre a música inicial (também ao voltar de um jogo ou de um mundo)
+  useEffect(() => iniciarMusicaFundo(), [])
 
   function escolher(id) {
     mudarProgresso((progresso) => escolherMascote(progresso, id))

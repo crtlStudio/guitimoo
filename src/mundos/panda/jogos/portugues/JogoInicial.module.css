@@ -1,0 +1,391 @@
+/*
+ * As palavras parecidas: três cenários, desenhados em CSS. Medidas em cqw
+ * (1% da largura da imagem; a altura é 56.25cqw).
+ *
+ *   Letra inicial (comboio)   Letra final (bolas de sabão)   Rimas (grua)
+ *   [chaminé][Sol ]>[  ]         (Casa) ( ? )                 ═══ lança ═══
+ *                                                               [contentor: Gato | ? ]
+ *   ══════ carris ══════
+ *   [vagão][vagão]...            (bola) (bola) ...             [palete][palete]...
+ */
+
+/* ---------- O que é comum ---------- */
+.botao {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* As 4 opções, em baixo */
+.fila {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.5cqw;
+  width: fit-content;
+  margin-inline: auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 2.4cqw;
+}
+
+.flutua {
+  display: block;
+}
+
+.palavra {
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  line-height: 1;
+  color: #2b2b2b;
+  white-space: nowrap;
+  /* Cabe sempre: as palavras compridas ficam com letra mais pequena.
+     --largura = o espaço para a palavra; cada letra tem cerca de 0,62em */
+  font-size: min(2.6cqw, calc(var(--largura, 12cqw) / (var(--letras) * 0.62)));
+}
+
+.vermelha {
+  color: #e02020;
+}
+
+.desenho {
+  font-size: 8cqw;
+  line-height: 1;
+}
+
+.desenhoPequeno {
+  font-size: 6cqw;
+  line-height: 1;
+}
+
+/* O balão da mascote: à direita, por baixo da barra da pontuação */
+.mensagem {
+  position: absolute;
+  right: 2%;
+  top: 9.5cqw;
+}
+
+/* ---------- Letra inicial: o comboio ---------- */
+/* O ecrã do jogo inteiro, a cortar o que sai dele (o comboio a partir). Não apanha
+   toques: só os vagões os apanham */
+.recorte {
+  position: absolute;
+  inset: 0;
+  z-index: 0; /* fica por trás da pontuação, do balão e dos botões do ecrã */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.recorte .botao {
+  pointer-events: auto;
+}
+
+.carris {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 34.1cqw;
+  height: 1.4cqw;
+  border-top: 0.4cqw solid #6b6b6b;
+  /* as travessas de madeira */
+  background: repeating-linear-gradient(90deg, #7a4a1f 0 1cqw, transparent 1cqw 3cqw);
+}
+
+.comboio {
+  position: absolute;
+  left: 4cqw;
+  top: 14.5cqw;
+  display: flex;
+  align-items: flex-end;
+  gap: 1.6cqw;
+}
+
+.locomotiva,
+.vagao {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.locomotiva {
+  padding-top: 4cqw; /* para a chaminé e a cabine */
+}
+
+.chamine {
+  position: absolute;
+  left: 2cqw;
+  top: 0;
+  width: 3cqw;
+  height: 5cqw;
+  border-radius: 0.6cqw 0.6cqw 0 0;
+  background: #3a3a3a;
+}
+
+.cabine {
+  position: absolute;
+  right: 0;
+  top: 0.5cqw;
+  width: 6cqw;
+  height: 5cqw;
+  border-radius: 0.6cqw 0.6cqw 0 0;
+  background: #b8322b;
+}
+
+/* A caixa colorida de um vagão (ou da locomotiva), com a palavra num painel */
+.caixaDoVagao {
+  position: relative;
+  width: 15cqw;
+  height: 14cqw;
+  padding: 0.9cqw;
+  box-sizing: border-box;
+  border-radius: 1.2cqw;
+  background: var(--cor);
+  box-shadow: inset 0 -0.8cqw 0 rgba(0, 0, 0, 0.2);
+}
+
+.painel {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3cqw;
+  border-radius: 0.8cqw;
+  background: #fffdf6;
+  --largura: 11.5cqw;
+}
+
+.rodas {
+  width: 100%;
+  margin-top: -1.6cqw;
+  display: flex;
+  justify-content: space-around;
+}
+
+.roda {
+  width: 3.2cqw;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 0.35cqw solid #222;
+  background: radial-gradient(circle, #ccc 0 25%, #3a3a3a 26%);
+}
+
+/* O gancho entre a locomotiva e o vagão engatado */
+.engate {
+  position: absolute;
+  left: -1.8cqw;
+  bottom: 3.4cqw;
+  width: 2cqw;
+  height: 0.8cqw;
+  background: #444;
+}
+
+.vagaoVazio {
+  width: 15cqw;
+  height: 15.6cqw;
+}
+
+/* ---------- Letra final: as bolas de sabão ---------- */
+.par {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 16cqw; /* por baixo do balão da mascote */
+  display: flex;
+  justify-content: center;
+  gap: 6cqw;
+}
+
+/* Uma bola de sabão: transparente, com um brilho e uma cor ao de leve */
+.bolha {
+  width: 17cqw;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 0.35cqw solid rgba(255, 255, 255, 0.85);
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.95) 0 5%, rgba(255, 255, 255, 0.3) 6% 16%, transparent 17%),
+    rgba(255, 255, 255, 0.4);
+  box-shadow:
+    inset 0 0 2.4cqw var(--cor),
+    0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.15);
+}
+
+/* As bolas paradas, em cima (a do alvo e a do lugar): um pouco maiores */
+.bolhaParada,
+.bolhaTracejada {
+  width: 19cqw;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border-radius: 50%;
+  --largura: 14cqw;
+}
+
+/* A bola da palavra principal: mais opaca, para se ler bem */
+.bolhaAlvo {
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.95) 0 5%, rgba(255, 255, 255, 0.3) 6% 16%, transparent 17%),
+    rgba(255, 255, 255, 0.75);
+}
+
+.bolhaTracejada {
+  border: 0.35cqw dashed rgba(90, 57, 18, 0.55);
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.dentroDaBolha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2cqw;
+  --largura: 12cqw;
+}
+
+.bolhaVazia {
+  position: relative;
+  width: 17cqw;
+  aspect-ratio: 1;
+}
+
+/* A bola a rebentar */
+.estouro {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 0.4cqw solid rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- Rimas: a grua ---------- */
+/* A torre e a lança, de ferro amarelo em treliça */
+.torre,
+.lanca {
+  position: absolute;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 0.8cqw, #c98c12 0.8cqw 1.1cqw),
+    repeating-linear-gradient(-45deg, transparent 0 0.8cqw, #c98c12 0.8cqw 1.1cqw),
+    #f2b01e;
+  box-shadow: inset 0 0 0 0.35cqw #c98c12;
+}
+
+.torre {
+  left: 4cqw;
+  top: 7.5cqw;
+  bottom: 3cqw;
+  width: 2.6cqw;
+}
+
+/* A lança: por baixo da pontuação e por cima do balão da mascote */
+.lanca {
+  left: 4cqw;
+  right: 10cqw;
+  top: 7.5cqw;
+  height: 2cqw;
+}
+
+/* O contentor aberto (vermelho, de chapa ondulada): duas paletes lá dentro */
+.contentor {
+  position: absolute;
+  left: 10cqw;
+  top: 23.5cqw;
+  display: flex;
+  gap: 3cqw;
+  padding: 1cqw 1.5cqw;
+  border-radius: 0.6cqw;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)) 1.5cqw 1cqw / calc(100% - 3cqw) calc(100% - 2cqw) no-repeat,
+    repeating-linear-gradient(90deg, #d2553f 0 1.4cqw, #b8432f 1.4cqw 2cqw);
+  box-shadow: 0 0.6cqw 1.2cqw rgba(0, 0, 0, 0.3);
+}
+
+/* Uma palete: a caixa de cartão em cima do estrado de madeira (16 × 13cqw) */
+.palete {
+  position: relative;
+  width: 16cqw;
+  height: 13cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.caixaDeCartao {
+  width: 14cqw;
+  height: 10.5cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2cqw;
+  box-sizing: border-box;
+  border-radius: 0.5cqw;
+  /* cartão com a fita-cola ao meio */
+  background:
+    linear-gradient(90deg, transparent 44%, rgba(255, 255, 255, 0.45) 44% 56%, transparent 56%) top / 100% 1.6cqw no-repeat,
+    #f3dcb2;
+  border: 0.3cqw solid #c9a06a;
+  --largura: 12.5cqw;
+}
+
+.estrado {
+  width: 16cqw;
+  height: 2.5cqw;
+  border-radius: 0.3cqw;
+  /* as tábuas e os pés */
+  background:
+    linear-gradient(#a8692a 0 0.7cqw, transparent 0.7cqw) top / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg, #8a5523 0 2.4cqw, transparent 2.4cqw 6.4cqw);
+}
+
+/* O lugar vazio no contentor, do tamanho de uma palete */
+.lugarDaPalete {
+  width: 16cqw;
+  height: 13cqw;
+  box-sizing: border-box;
+  border-radius: 0.6cqw;
+  border: 0.35cqw dashed rgba(255, 240, 210, 0.8);
+}
+
+/* As paletes de baixo: presas pelo topo (as contas da grua contam com isso) */
+.filaDePaletes {
+  top: 40.5cqw;
+  bottom: auto;
+  gap: 3cqw;
+}
+
+/* A palete levada pela grua passa por cima do contentor */
+.levada {
+  z-index: 3;
+}
+
+/* O cabo, do gancho até à lança (a altura muda enquanto a grua trabalha) */
+.cabo {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 0.35cqw;
+  margin-left: -0.175cqw;
+  background: #444;
+  transform-origin: top;
+}
+
+/* O gancho, na ponta do cabo */
+.cabo::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -0.6cqw;
+  width: 2cqw;
+  height: 1.4cqw;
+  translate: -50% 0;
+  border: 0.4cqw solid #444;
+  border-top: 0;
+  border-radius: 0 0 1cqw 1cqw;
+}
+

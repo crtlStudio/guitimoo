@@ -5,7 +5,7 @@ import { duracaoDoEfeito, pararEfeito, prepararEfeitos, tocarEfeito } from '../.
 import { prepararMusica, useMusicaPagina } from '../../audio/musica'
 import { NIVEIS } from '../../progresso/config'
 import { mudarProgresso } from '../../progresso/estado'
-import { ESTRELAS_PARA_PASSAR, estrelasDosNiveis, niveisSaltados, podeJogarNivel } from '../../progresso/mundos'
+import { ESTRELAS_PARA_PASSAR, estrelasDosNiveis, niveisSaltados, nivelNaDificuldade, podeJogarNivel } from '../../progresso/mundos'
 import { escolherNivel as escolherDificuldade, perfilAtivo } from '../../progresso/progresso'
 import EcraEscolha from '../EcraEscolha'
 import IconeNivel from '../IconeNivel'
@@ -373,7 +373,9 @@ function MapaMundo({ mundo }) {
 
   // Os níveis que não existem nesta dificuldade não aparecem no mapa
   const saltados = progresso ? niveisSaltados(progresso, mundo.id) : []
-  const niveis = mundo.niveis.filter((n) => !saltados.includes(n.numero))
+  const niveis = mundo.niveis
+    .filter((n) => !saltados.includes(n.numero))
+    .map((n) => (progresso ? nivelNaDificuldade(progresso, n) : n))
 
   const estaAberto = (nivel) => (progresso ? podeJogarNivel(progresso, mundo.id, nivel.numero) : nivel.numero === 1)
 

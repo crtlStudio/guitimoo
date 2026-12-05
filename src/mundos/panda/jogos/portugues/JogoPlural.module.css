@@ -10,8 +10,9 @@
   top: 8.5cqw; /* abaixo do contador de estrelas */
   height: 36.5cqw;
   display: flex;
-  justify-content: center;
-  gap: 1.6cqw;
+  justify-content: flex-start;
+  --espaco: 1.6cqw;
+  gap: var(--espaco);
   font-family: 'Fredoka', system-ui, sans-serif;
   font-weight: 600;
   color: #5a3912;
@@ -26,11 +27,12 @@
   --u: 0.94cqw;
   left: 21cqw;
   right: 21cqw;
-  gap: 1cqw;
+  --espaco: 1cqw;
 }
 
 .caixa {
-  flex: 1;
+  /* Já com a largura final (--caixas = quantas há na ronda): ao aparecer outra, as de antes não encolhem */
+  flex: 0 0 calc((100% - (var(--caixas) - 1) * var(--espaco)) / var(--caixas));
   min-width: 0;
   display: flex;
   flex-direction: column;

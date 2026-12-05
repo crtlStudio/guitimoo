@@ -215,12 +215,12 @@ export const PASSOS_CASINHA = [
 export const ORDENAR = {
   xDasCasas: [26, 38, 50, 62, 74],
   yDasCasas: 16,
+  // O 1 já vem posto no tabuleiro (como no jogo)
   fichas: [
-    { numero: 3, x: 26 },
-    { numero: 1, x: 38 },
-    { numero: 5, x: 50 },
-    { numero: 2, x: 62 },
-    { numero: 4, x: 74 },
+    { numero: 3, x: 32 },
+    { numero: 5, x: 44 },
+    { numero: 2, x: 56 },
+    { numero: 4, x: 68 },
   ],
   yDasFichas: 44,
 }
@@ -231,15 +231,15 @@ const fichaDoOrdenar = (n) => {
   return [ficha.x, ORDENAR.yDasFichas + 2]
 }
 
-/** O dedo toca no 1, no 2 e no 3: cada um voa para a casa seguinte. */
+/** O 1 já está posto; o dedo toca no 2, no 3 e no 4: cada um voa para a casa seguinte. */
 export const PASSOS_ORDENAR = [
-  { ms: 600, dedo: null, postos: 0, certo: false },
-  { ms: 900, dedo: fichaDoOrdenar(1) },
-  { ms: 500, toca: 1, postos: 1 },
-  { ms: 800, dedo: fichaDoOrdenar(2), toca: 0 },
+  { ms: 600, dedo: null, postos: 1, certo: false },
+  { ms: 900, dedo: fichaDoOrdenar(2) },
   { ms: 500, toca: 1, postos: 2 },
   { ms: 800, dedo: fichaDoOrdenar(3), toca: 0 },
   { ms: 500, toca: 1, postos: 3 },
+  { ms: 800, dedo: fichaDoOrdenar(4), toca: 0 },
+  { ms: 500, toca: 1, postos: 4 },
   { ms: 2000, dedo: null, certo: true },
 ]
 
