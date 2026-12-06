@@ -1,0 +1,122 @@
+[
+  {
+    "id": "casa",
+    "partes": [
+      { "palavra": "telhado", "x": 80, "y": 35 },
+      { "palavra": "porta", "x": 51, "y": 82 },
+      { "palavra": "janela", "x": 30, "y": 74 },
+      { "palavra": "chaminé", "x": 68, "y": 13 },
+      { "palavra": "varanda", "x": 40, "y": 53 }
+    ]
+  },
+  {
+    "id": "corpo",
+    "partes": [
+      { "palavra": "cabeça", "x": 50, "y": 18 },
+      { "palavra": "braço", "x": 35, "y": 57 },
+      { "palavra": "perna", "x": 45, "y": 84 },
+      { "palavra": "mão", "x": 67, "y": 69 },
+      { "palavra": "pé", "x": 58, "y": 95 }
+    ]
+  },
+  {
+    "id": "cara",
+    "partes": [
+      { "palavra": "olho", "x": 40, "y": 52 },
+      { "palavra": "nariz", "x": 52, "y": 62 },
+      { "palavra": "boca", "x": 50, "y": 70 },
+      { "palavra": "orelha", "x": 84, "y": 58 },
+      { "palavra": "cabelo", "x": 30, "y": 15 }
+    ]
+  },
+  {
+    "id": "carro",
+    "partes": [
+      { "palavra": "roda", "x": 56, "y": 78 },
+      { "palavra": "porta", "x": 72, "y": 58 },
+      { "palavra": "farol", "x": 35, "y": 60 },
+      { "palavra": "volante", "x": 31, "y": 39 },
+      { "palavra": "janela", "x": 70, "y": 33 }
+    ]
+  },
+  {
+    "id": "bicicleta",
+    "partes": [
+      { "palavra": "roda", "x": 85, "y": 72 },
+      { "palavra": "selim", "x": 36, "y": 32 },
+      { "palavra": "guiador", "x": 57, "y": 22 },
+      { "palavra": "pedal", "x": 43, "y": 76 },
+      { "palavra": "corrente", "x": 30, "y": 69 }
+    ]
+  },
+  {
+    "id": "arvore",
+    "partes": [
+      { "palavra": "tronco", "x": 45, "y": 75 },
+      { "palavra": "folha", "x": 30, "y": 22 },
+      { "palavra": "raiz", "x": 25, "y": 88 },
+      { "palavra": "ramo", "x": 64, "y": 51 },
+      { "palavra": "fruto", "x": 55, "y": 20 }
+    ]
+  },
+  {
+    "id": "flor",
+    "partes": [
+      { "palavra": "pétala", "x": 30, "y": 25 },
+      { "palavra": "caule", "x": 50, "y": 72 },
+      { "palavra": "folha", "x": 64, "y": 68 },
+      { "palavra": "raiz", "x": 50, "y": 90 },
+      { "palavra": "centro", "x": 50, "y": 32 }
+    ]
+  },
+  {
+    "id": "peixe",
+    "partes": [
+      { "palavra": "cauda", "x": 14, "y": 60 },
+      { "palavra": "barbatana", "x": 56, "y": 59 },
+      { "palavra": "olho", "x": 83, "y": 45 },
+      { "palavra": "boca", "x": 92, "y": 57 },
+      { "palavra": "escamas", "x": 50, "y": 40 }
+    ]
+  },
+  {
+    "id": "passaro",
+    "partes": [
+      { "palavra": "bico", "x": 60, "y": 35 },
+      { "palavra": "asa", "x": 40, "y": 66 },
+      { "palavra": "pata", "x": 64, "y": 93 },
+      { "palavra": "cauda", "x": 22, "y": 62 },
+      { "palavra": "pena", "x": 52, "y": 6 }
+    ]
+  },
+  {
+    "id": "escola",
+    "partes": [
+      { "palavra": "porta", "x": 50, "y": 78 },
+      { "palavra": "janela", "x": 23, "y": 73 },
+      { "palavra": "relógio", "x": 50, "y": 30 },
+      { "palavra": "telhado", "x": 85, "y": 45 },
+      { "palavra": "sino", "x": 50, "y": 20 }
+    ]
+  },
+  {
+    "id": "barco",
+    "partes": [
+      { "palavra": "vela", "x": 34, "y": 48 },
+      { "palavra": "mastro", "x": 56, "y": 58 },
+      { "palavra": "casco", "x": 45, "y": 90 },
+      { "palavra": "âncora", "x": 15, "y": 88 },
+      { "palavra": "bandeira", "x": 52, "y": 8 }
+    ]
+  },
+  {
+    "id": "castelo",
+    "partes": [
+      { "palavra": "torre", "x": 69, "y": 35 },
+      { "palavra": "ponte", "x": 50, "y": 92 },
+      { "palavra": "porta", "x": 50, "y": 72 },
+      { "palavra": "bandeira", "x": 22, "y": 37 },
+      { "palavra": "muralha", "x": 80, "y": 52 }
+    ]
+  }
+]

@@ -1,0 +1,43 @@
+/* A demonstração do Puzzle. Medidas em cqw da cena (100 × 63). */
+
+.modelo {
+  position: absolute;
+  left: 6cqw;
+  top: 12cqw;
+  width: 22cqw;
+  height: 22cqw;
+}
+
+.modelo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0.8cqw 1.2cqw rgba(0, 0, 0, 0.3));
+}
+
+.tabuleiro {
+  position: absolute;
+  border-radius: 1.6cqw;
+  background: rgba(255, 253, 246, 0.6);
+}
+
+/* Uma parte: a caixa com margem para as bolas (o desenho e o contorno vêm do jogo) */
+.parte {
+  position: absolute;
+}
+
+.solta,
+.levada {
+  translate: -50% -50%;
+  filter: drop-shadow(0 1cqw 1.2cqw rgba(0, 0, 0, 0.35));
+}
+
+.solta {
+  rotate: 8deg;
+}
+
+/* Na mão do dedo: o centro da parte na ponta do dedo */
+.levada {
+  left: 0.43em;
+  top: 0.07em;
+}

@@ -17,7 +17,7 @@ import { escolherSemRepetir } from '../../../../../comum/sorteio/recentes'
 import { baralhar } from '../../../../../comum/sorteio/baralho'
 import { PROFISSOES } from './profissoes'
 
-/** Quantas perguntas tem um jogo (no difícil, cada par ligado conta como uma). */
+/** Quantas perguntas tem um jogo (no difícil, cada ronda de 3 pares conta como uma). */
 export const PERGUNTAS = 5
 
 /** Quantas profissões aparecem para escolher, em cada nível. */
@@ -26,9 +26,12 @@ export const OPCOES = { '3-4': 3, '5-6': 4 }
 /** Quantos pares (profissão ↔ local) há em cada ronda do nível difícil. */
 export const PARES = 3
 
-/** Quantas perguntas de cada jogo: no difícil, o total de pares de todas as rondas. */
-export function perguntasDoJogo(escalao) {
-  return escalao === '7-8' ? PARES * Math.ceil(PERGUNTAS / PARES) : PERGUNTAS
+/**
+ * Quantas perguntas de cada jogo: 5 em todos os níveis. No difícil, cada
+ * pergunta é uma ronda inteira (só dá estrelas com os 3 pares certos à primeira).
+ */
+export function perguntasDoJogo() {
+  return PERGUNTAS
 }
 
 /** Sorteia a profissão da pergunta, sem repetir as últimas (`recentes` = ids). */

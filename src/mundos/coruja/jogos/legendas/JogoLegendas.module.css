@@ -1,0 +1,135 @@
+/*
+ * As Legendas. Medidas em cqw (1% da largura da imagem; a altura é 56.25cqw).
+ * O desenho, as setas e os espaços têm o sítio no style (vêm das regras).
+ *
+ *            [palavra] [palavra] [palavra] ...
+ *   [______] ────►  ┌ desenho ┐  ◄──── [______]
+ *   [______] ────►  └─────────┘  ◄──── [______]
+ */
+
+.desenho {
+  position: absolute;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 0.6cqw 1cqw rgba(0, 0, 0, 0.25));
+}
+
+/* As setas, por cima do desenho (não apanham toques) */
+.setas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.setas line {
+  stroke: #3d2a12;
+  stroke-width: 0.35;
+  stroke-linecap: round;
+}
+
+.setas circle {
+  fill: #3d2a12;
+}
+
+/* Um espaço para uma palavra: um cartão claro com a linha por baixo */
+.espaco {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: rgba(255, 253, 246, 0.92);
+  border: max(2px, 0.3cqw) dashed rgba(201, 145, 47, 0.9);
+  border-radius: 1cqw;
+  box-shadow: 0 0.5cqw 1cqw rgba(0, 0, 0, 0.2);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.espacoCerto {
+  cursor: default;
+  background: #d9f7c9;
+  border-style: solid;
+  border-color: #3fa34d;
+}
+
+/* Com uma palavra tocada, os espaços vazios pulsam: "põe-na aqui" */
+.aEspera {
+  animation: chamar 1.1s ease-in-out infinite;
+}
+
+@keyframes chamar {
+  50% {
+    background: rgba(255, 214, 170, 0.95);
+  }
+}
+
+/* As palavras, em cima: uma fila ao centro (abaixo do contador de estrelas) */
+.palavras {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 7cqw;
+  width: fit-content;
+  margin-inline: auto;
+  display: flex;
+  gap: 1.4cqw;
+}
+
+.palavra,
+.palavraPosta {
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 2.6cqw;
+  line-height: 1;
+  color: #2b2b2b;
+  white-space: nowrap;
+}
+
+/* Uma palavra para arrastar: um cartão azul (a cor do nível) */
+.palavra {
+  padding: 1cqw 1.8cqw;
+  cursor: grab;
+  touch-action: none; /* o dedo arrasta a palavra, não a página */
+  background: #fffdf6;
+  border: max(2px, 0.3cqw) solid #4a90e2;
+  border-radius: 1.2cqw;
+  box-shadow: 0 0.5cqw 0 #2f6db0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.palavra:active {
+  cursor: grabbing;
+}
+
+/* A palavra tocada: contorno laranja (agora toca-se no espaço) */
+.selecionada {
+  border-color: #f07c1b;
+  box-shadow: 0 0 0 0.7cqw rgba(240, 124, 27, 0.4);
+}
+
+/* A palavra que já está no seu espaço: fica apagada no sítio (as outras não mudam de lugar) */
+.usada {
+  opacity: 0.25;
+  cursor: default;
+  box-shadow: none;
+}
+
+.vermelha {
+  color: #e02020;
+}
+
+/* O balão da mascote: por cima do canto do desenho, à direita */
+.mensagem {
+  position: absolute;
+  left: 62cqw;
+  top: 13cqw;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aEspera {
+    animation: none;
+  }
+}

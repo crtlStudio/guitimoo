@@ -124,10 +124,9 @@ describe('nível difícil', () => {
 })
 
 describe('perguntas de cada jogo', () => {
-  it('5 no fácil e no médio; no difícil, rondas inteiras de pares', () => {
+  it('5 em todos os níveis (no difícil, 5 rondas de pares)', () => {
     expect(perguntasDoJogo('3-4')).toBe(PERGUNTAS)
     expect(perguntasDoJogo('5-6')).toBe(PERGUNTAS)
-    expect(perguntasDoJogo('7-8') % PARES).toBe(0)
-    expect(perguntasDoJogo('7-8')).toBeGreaterThanOrEqual(PERGUNTAS)
+    expect(perguntasDoJogo('7-8')).toBe(PERGUNTAS)
   })
 })

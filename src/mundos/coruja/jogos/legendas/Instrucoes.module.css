@@ -1,0 +1,57 @@
+/* A demonstração das Legendas. Medidas em cqw da cena (100 × 63). */
+
+.desenho {
+  position: absolute;
+  object-fit: contain;
+}
+
+.espaco {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 4.4cqw;
+  color: #2b2b2b;
+  background: #fffdf6;
+  border: 0.5cqw dashed rgba(201, 145, 47, 0.9);
+  border-radius: 1.6cqw;
+}
+
+.espacoCerto {
+  background: #d9f7c9;
+  border-style: solid;
+  border-color: #3fa34d;
+}
+
+/* Uma palavra para arrastar (como no jogo) */
+.palavra {
+  display: block;
+  padding: 1.4cqw 2.6cqw;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 4.4cqw;
+  line-height: 1;
+  color: #2b2b2b;
+  white-space: nowrap;
+  background: #fffdf6;
+  border: 0.5cqw solid #4a90e2;
+  border-radius: 1.8cqw;
+}
+
+.solta,
+.levada {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+/* Na mão do dedo: o centro da palavra na ponta do dedo */
+.levada {
+  left: 0.43em;
+  top: 0.07em;
+}
+
+.vermelha {
+  color: #e02020;
+}

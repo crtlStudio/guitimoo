@@ -3,6 +3,7 @@ import Guarda from './comum/componentes/Guarda'
 import MapaMundo from './comum/componentes/mapaMundo/MapaMundo'
 import { MAPA_SAPO } from './mundos/sapo/mapa'
 import { MAPA_PANDA } from './mundos/panda/mapa'
+import { MAPA_CORUJA } from './mundos/coruja/mapa'
 import Home from './paginas/home/Home'
 import Niveis from './paginas/niveis/Niveis'
 import Mascotes from './paginas/mascotes/Mascotes'
@@ -13,7 +14,7 @@ import { MatematicaDaIlha, NivelDaIlha } from './mundos/sapo/JogosDaIlha'
 import { NivelDaFloresta, PortuguesDaFloresta } from './mundos/panda/JogosDaFloresta'
 import Memoria from './mundos/tartaruga/jogos/memoria/Memoria'
 import Horas from './mundos/tartaruga/jogos/horas/Horas'
-import Detetive from './mundos/coruja/jogos/detetive/Detetive'
+import { DetetiveDaVila, NivelDaVila } from './mundos/coruja/JogosDaVila'
 
 // O percurso: início → mascote → nível → jogo (o Sapo: início → mascote → Ilha do Sapo).
 // A <Guarda> manda a criança para trás se faltar escolher alguma coisa
@@ -30,6 +31,7 @@ function App() {
         {/* Os mundos das mascotes: o mapa e os níveis (o config de cada mundo está na pasta dele) */}
         <Route path="/mundo/sapo" element={<MapaMundo key="sapo" mundo={MAPA_SAPO} />} />
         <Route path="/mundo/panda" element={<MapaMundo key="panda" mundo={MAPA_PANDA} />} />
+        <Route path="/mundo/coruja" element={<MapaMundo key="coruja" mundo={MAPA_CORUJA} />} />
       </Route>
       <Route element={<Guarda nivel mascote />}>
         <Route path="/objetivo" element={<Objetivo />} />
@@ -38,11 +40,12 @@ function App() {
         {/* Os níveis da Ilha (o jogo do nível, ou 🚧) e o Jogar: precisam da dificuldade */}
         <Route path="/mundo/sapo/nivel/:numero" element={<NivelDaIlha />} />
         <Route path="/mundo/panda/nivel/:numero" element={<NivelDaFloresta />} />
+        <Route path="/mundo/coruja/nivel/:numero" element={<NivelDaVila />} />
         <Route path="/matematica" element={<MatematicaDaIlha />} />
         <Route path="/portugues" element={<PortuguesDaFloresta />} />
         <Route path="/memoria" element={<Memoria />} />
         <Route path="/horas" element={<Horas />} />
-        <Route path="/detetive" element={<Detetive />} />
+        <Route path="/detetive" element={<DetetiveDaVila />} />
       </Route>
     </Routes>
   )

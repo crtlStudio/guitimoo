@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
+import { tocarEfeito } from '../../../../comum/audio/efeitos'
 import BalaoMascote from '../../../../comum/componentes/BalaoMascote'
 import Festa from '../../../../comum/componentes/Festa'
 import { lembrarProfissoes, lerRecentes } from './regras/memoria'
@@ -22,8 +23,8 @@ function estaPorCima(ponto, elemento) {
  * Nível difícil (7–8): "Onde trabalha?"
  * Em cima, 3 locais (hospital, escola, ...); em baixo, 3 pessoas.
  * A criança arrasta cada pessoa para onde trabalha (ou toca na pessoa e
- * depois no local). Cada par certo conta como uma pergunta; com os 3 pares
- * feitos, vem a ronda seguinte.
+ * depois no local). A ronda inteira conta como uma pergunta: as 5 estrelas
+ * só vêm com os 3 pares certos sem nenhum erro. Com os 3 feitos, vem a seguinte.
  * Props: aoAcertar() e aoErrar() — avisam a página (sons e estrelas)
  */
 function Jogo78({ aoAcertar, aoErrar }) {
@@ -74,12 +75,16 @@ function Jogo78({ aoAcertar, aoErrar }) {
       setSelecionada(null)
       return
     }
-    const acabou = aoAcertar?.() // true = era a última: vem aí o ecrã de fim
     const novas = [...colocadas, profissao.id]
+    const rondaFeita = novas.length === ronda.profissoes.length
+    // Só a ronda completa conta para o jogo (true = era a última: vem aí o ecrã
+    // de fim); um par certo antes disso só toca o som
+    let acabou = false
+    if (rondaFeita) acabou = aoAcertar?.()
+    else tocarEfeito('certo')
     setColocadas(novas)
     setSelecionada(null)
     setErro(null)
-    const rondaFeita = novas.length === ronda.profissoes.length
     setMensagem((anterior) => ({ tipo: rondaFeita ? 'fim' : 'boa', vez: (anterior?.vez ?? 0) + 1 }))
     if (rondaFeita && !acabou) temporizador.current = setTimeout(novaRonda, ESPERA_ENTRE_RONDAS)
   }

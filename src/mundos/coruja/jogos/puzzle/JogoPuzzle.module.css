@@ -1,0 +1,168 @@
+/*
+ * O Puzzle. Medidas em cqw (1% da largura da imagem; a altura é 56.25cqw).
+ *
+ *   [modelo]        ┌ tabuleiro ┐        [parte] [parte]
+ *                   │  lugares  │        [ parte larga ]
+ *   [parte][parte]  │           │        [parte] [parte]
+ *   [ parte larga ] └───────────┘        ...
+ *
+ * As partes soltas e o modelo ficam com o centro (left/top) no ponto dado.
+ */
+
+/* A figura inteira, em cima à esquerda (abaixo do botão de voltar) */
+.modelo {
+  position: absolute;
+  left: 4cqw;
+  top: 5cqw;
+  width: 13cqw;
+  height: 13cqw;
+  display: grid;
+  place-items: center;
+}
+
+/* Sem cartão: só a figura, com uma sombra para se destacar do fundo */
+.modelo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0.5cqw 0.8cqw rgba(0, 0, 0, 0.3));
+}
+
+/* O tabuleiro, ao centro, abaixo do contador de estrelas */
+.tabuleiro {
+  position: absolute;
+  left: 35cqw;
+  top: 9.5cqw;
+  border-radius: 1.2cqw;
+  background: rgba(255, 253, 246, 0.6);
+  box-shadow: 0 0.8cqw 1.6cqw rgba(0, 0, 0, 0.2);
+}
+
+/* Completo: um contorno verde à volta */
+.tabuleiroFeito {
+  box-shadow:
+    0 0 0 0.6cqw #3fa34d,
+    0 0.8cqw 1.6cqw rgba(0, 0, 0, 0.2);
+}
+
+/* Um lugar vazio: a caixa da parte (com margem para as bolas), recortada com
+   a forma da peça; lá dentro, o contorno tracejado */
+.lugar {
+  position: absolute;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* O retângulo da parte, dentro da caixa (invisível: só para saber onde se largou) */
+.alvo {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Uma parte já no seu lugar */
+.posta {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Uma parte solta: a caixa (com margem para as bolas) com o centro no ponto
+   dado. Só a forma da peça apanha o dedo (a caixa à volta deixa passar). */
+.parte {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 0;
+  cursor: grab;
+  touch-action: none; /* o dedo arrasta a parte, não a página */
+  background: none;
+  border: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0.6cqw 0.8cqw rgba(0, 0, 0, 0.35));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.parte:active {
+  cursor: grabbing;
+}
+
+.parte .recortada {
+  pointer-events: auto;
+}
+
+/* O pedaço da figura, recortado com a forma da peça */
+.recortada {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fffdf6;
+}
+
+/* A figura inteira, do tamanho do tabuleiro, por trás do recorte */
+.figuraDaParte {
+  position: absolute;
+  max-width: none;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* O contorno da forma da peça (o SVG ocupa a caixa toda) */
+.contorno {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.contornoCheio path {
+  fill: none;
+  stroke: #4a90e2;
+  stroke-width: max(2px, 0.25cqw);
+}
+
+/* A parte tocada: contorno laranja (agora toca-se no lugar) */
+.selecionada .contornoCheio path {
+  stroke: #f07c1b;
+  stroke-width: max(3px, 0.45cqw);
+}
+
+.contornoVazio path {
+  fill: rgba(255, 253, 246, 0.35);
+  stroke: rgba(201, 145, 47, 0.9);
+  stroke-width: max(2px, 0.25cqw);
+  stroke-dasharray: 6 4;
+}
+
+/* Com uma parte tocada, os lugares vazios pulsam: "põe-na aqui" */
+.aEspera .contornoVazio path {
+  animation: chamar 1.1s ease-in-out infinite;
+}
+
+@keyframes chamar {
+  50% {
+    fill: rgba(240, 124, 27, 0.3);
+  }
+}
+
+/* O SVG que só guarda o recorte (não ocupa lugar) */
+.semTamanho {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* O balão da mascote: entre o modelo e o tabuleiro */
+.mensagem {
+  position: absolute;
+  left: 18.5cqw;
+  top: 10cqw;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aEspera .contornoVazio path {
+    animation: none;
+  }
+}

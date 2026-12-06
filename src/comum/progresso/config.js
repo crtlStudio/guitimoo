@@ -72,6 +72,7 @@ export const MASCOTES = [
     id: 'coruja',
     nome: 'Coruja sábia',
     tema: 'Memória e Detetive de Profissões', // por cima da mascote, na escolha
+    mundo: '/mundo/coruja',
     chamada: 'a Coruja',
     emoji: '🦉',
     projeto: 'a biblioteca',
