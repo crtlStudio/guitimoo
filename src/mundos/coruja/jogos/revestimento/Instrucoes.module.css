@@ -1,0 +1,21 @@
+/* A demonstração do "Qual é a minha família?". Medidas em cqw da cena (100 × 63). */
+
+/* O cartão solto e o que o dedo leva: o dobro do tamanho do jogo */
+.solto,
+.levado {
+  position: absolute;
+  translate: -50% -50%;
+  scale: 2;
+}
+
+/* Na mão do dedo: o centro do cartão na ponta do dedo */
+.levado {
+  left: 0.43em;
+  top: 0.07em;
+}
+
+/* Uma casinha: o sítio é o centro de cima */
+.casinha {
+  position: absolute;
+  translate: -50% 0;
+}

@@ -7,7 +7,7 @@
 //
 // Posições em % do palco 16:9 (x, y: os pés da Coruja, em cima do telhado).
 // Afinadas sobrepondo a Coruja ao fundo: não mexer sem voltar a ver.
-// - jogos: 'detetive' (o Detetive das Profissões), 'puzzle' ou 'legendas'. Lista vazia: abre o ecrã 🚧.
+// - jogos: 'detetive' (o Detetive das Profissões), 'puzzle', 'legendas', 'revestimento' (Qual é a minha família?) ou 'memoria' (a Memória da Tartaruga, ligada no App.jsx). Lista vazia: abre o ecrã 🚧.
 // ============================================================
 import fundo from './imagens/fundo_coruja.webp'
 import coruja from './imagens/coruja_sentada.webp'
@@ -63,13 +63,13 @@ export const MAPA_CORUJA = {
       marcador: { x: 42, y: 48 },
     },
     {
-      numero: 4, ...EM_BREVE, cor: '#e5483f',
+      numero: 4, nome: 'Memória', jogos: ['memoria'], cor: '#e5483f',
       x: 68.5, y: 46.5, fator: 0.62, // a polícia
       etiqueta: { lado: 'esquerda', x: 65.5, y: 42 },
       marcador: { x: 65, y: 42 },
     },
     {
-      numero: 5, ...EM_BREVE, cor: '#9b6ad6',
+      numero: 5, nome: 'Qual é a minha família?', jogos: ['revestimento'], cor: '#9b6ad6',
       x: 27.5, y: 36.8, fator: 0.58, // a casa amarela
       etiqueta: { lado: 'esquerda', x: 24.5, y: 32.5 },
       marcador: { x: 24, y: 32.5 },

@@ -14,7 +14,10 @@ import { MatematicaDaIlha, NivelDaIlha } from './mundos/sapo/JogosDaIlha'
 import { NivelDaFloresta, PortuguesDaFloresta } from './mundos/panda/JogosDaFloresta'
 import Memoria from './mundos/tartaruga/jogos/memoria/Memoria'
 import Horas from './mundos/tartaruga/jogos/horas/Horas'
-import { DetetiveDaVila, NivelDaVila } from './mundos/coruja/JogosDaVila'
+import { criarJogosDaVila } from './mundos/coruja/JogosDaVila'
+
+// A Vila da Coruja também usa a Memória (da Tartaruga) no nível 4
+const { DetetiveDaVila, NivelDaVila } = criarJogosDaVila({ memoria: Memoria })
 
 // O percurso: início → mascote → nível → jogo (o Sapo: início → mascote → Ilha do Sapo).
 // A <Guarda> manda a criança para trás se faltar escolher alguma coisa
